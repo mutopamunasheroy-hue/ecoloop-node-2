@@ -2,27 +2,34 @@
 # ============================================================
 # ECOLOOP NODE - ACCOUNT SYSTEM
 # File: account_system.py
-# Version: 1.0
+# Version: 2.0
 #
-# Handles:
-# - Individual, Business and Organisation registration
+# Supports:
+# - Individual, Business and Organisation accounts
 # - Existing Supabase authentication
-# - Login and logout
-# - Session restoration during Streamlit sessions
-# - Existing profiles and member_profiles integration
-# - Username preservation
+# - Login and registration
+# - Shared Streamlit session state
+# - Existing profiles and member_profiles
+# - Existing username preservation
 # - Country and location preferences
 # - Time zone preferences
 # - Local date and time formatting
 #
+# Preserves:
+# - Existing user IDs
+# - Existing administrative roles
+# - Existing usernames
+# - Existing profile pictures
+# - Existing bios and member information
+#
 # Does not:
-# - Create a second username system
-# - Change administrative roles
-# - Replace existing profile-picture functionality
-# - Delete user accounts
+# - Create another username system
+# - Change administrative permissions
+# - Delete accounts
 # ============================================================
 
 import streamlit as st
+
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo, available_timezones
 
@@ -53,6 +60,7 @@ def initialise_account_session():
         "user": None,
         "user_id": None,
         "profile": None,
+        "member_profile": None,
         "access_token": None,
         "refresh_token": None,
         "account_type": None,
@@ -72,13 +80,16 @@ def initialise_account_session():
 
 def get_main_profile(supabase, user_id):
 
+    if not supabase or not user_id:
+        return {}
+
     try:
 
         response = (
             supabase
             .table("profiles")
             .select("*")
-            .eq("id", user_id)
+            .eq("id", str(user_id))
             .maybe_single()
             .execute()
         )
@@ -91,13 +102,16 @@ def get_main_profile(supabase, user_id):
 
 def get_member_profile(supabase, user_id):
 
+    if not supabase or not user_id:
+        return {}
+
     try:
 
         response = (
             supabase
             .table("member_profiles")
             .select("*")
-            .eq("user_id", user_id)
+            .eq("user_id", str(user_id))
             .maybe_single()
             .execute()
         )
@@ -108,11 +122,31 @@ def get_member_profile(supabase, user_id):
         return {}
 
 
+def load_account_profiles(supabase, user_id):
+
+    profile = get_main_profile(supabase, user_id)
+
+    member_profile = get_member_profile(
+        supabase,
+        user_id
+    )
+
+    st.session_state["profile"] = profile
+    st.session_state["member_profile"] = member_profile
+
+    st.session_state["account_type"] = (
+        profile.get("account_type")
+        or "individual"
+    )
+
+    return profile, member_profile
+
+
 # ============================================================
 # SESSION MANAGEMENT
 # ============================================================
 
-def establish_session(auth_response):
+def establish_session(auth_response, supabase=None):
 
     user = getattr(auth_response, "user", None)
     session = getattr(auth_response, "session", None)
@@ -120,14 +154,28 @@ def establish_session(auth_response):
     if not user:
         return False
 
+    initialise_account_session()
+
     st.session_state["user"] = user
     st.session_state["user_id"] = str(user.id)
     st.session_state["logged_in"] = True
 
     if session:
 
-        st.session_state["access_token"] = session.access_token
-        st.session_state["refresh_token"] = session.refresh_token
+        st.session_state["access_token"] = (
+            session.access_token
+        )
+
+        st.session_state["refresh_token"] = (
+            session.refresh_token
+        )
+
+    if supabase:
+
+        load_account_profiles(
+            supabase,
+            str(user.id)
+        )
 
     return True
 
@@ -150,6 +198,7 @@ def restore_account_session(supabase):
         )
 
         user = getattr(response, "user", None)
+        session = getattr(response, "session", None)
 
         if not user:
             return False
@@ -158,10 +207,24 @@ def restore_account_session(supabase):
         st.session_state["user_id"] = str(user.id)
         st.session_state["logged_in"] = True
 
+        if session:
+
+            st.session_state["access_token"] = (
+                session.access_token
+            )
+
+            st.session_state["refresh_token"] = (
+                session.refresh_token
+            )
+
+        load_account_profiles(
+            supabase,
+            str(user.id)
+        )
+
         return True
 
     except Exception:
-
         clear_account_session(supabase)
         return False
 
@@ -181,12 +244,15 @@ def clear_account_session(supabase=None):
         "user": None,
         "user_id": None,
         "profile": None,
+        "member_profile": None,
         "access_token": None,
         "refresh_token": None,
         "account_type": None,
+        "current_page": "Home",
     }
 
     for key, value in keys.items():
+
         st.session_state[key] = value
 
 
@@ -210,6 +276,12 @@ def register_account(
 
         return False, "Please select a valid account type."
 
+    display_name = (display_name or "").strip()
+    username = (username or "").strip().lstrip("@")
+    email = (email or "").strip().lower()
+    country = (country or "").strip()
+    location = (location or "").strip()
+
     if not all([
         display_name,
         username,
@@ -221,10 +293,6 @@ def register_account(
     ]):
 
         return False, "Please complete all required fields."
-
-    display_name = display_name.strip()
-    username = username.strip().lstrip("@")
-    email = email.strip().lower()
 
     if len(username) < 3:
 
@@ -238,6 +306,10 @@ def register_account(
 
         return False, "Password must contain at least 8 characters."
 
+    if "@" not in email:
+
+        return False, "Please enter a valid email address."
+
     try:
         ZoneInfo(timezone_name)
 
@@ -250,8 +322,8 @@ def register_account(
         "display_name": display_name,
         "username": username,
         "account_type": account_type.lower(),
-        "country": country.strip(),
-        "location": location.strip(),
+        "country": country,
+        "location": location,
         "timezone": timezone_name
     }
 
@@ -278,16 +350,23 @@ def register_account(
         session = getattr(response, "session", None)
 
         if session:
-            establish_session(response)
+
+            establish_session(
+                response,
+                supabase
+            )
 
         return True, (
             "Your EcoLoop Node account has been created. "
-            "Please check your email if email verification is required."
+            "Please check your email if verification is required."
         )
 
-    except Exception as error:
+    except Exception:
 
-        return False, f"Registration failed: {str(error)}"
+        return False, (
+            "Registration failed. Please check your details "
+            "or try again."
+        )
 
 
 # ============================================================
@@ -295,6 +374,8 @@ def register_account(
 # ============================================================
 
 def login_account(supabase, email, password):
+
+    email = (email or "").strip().lower()
 
     if not email or not password:
 
@@ -304,45 +385,24 @@ def login_account(supabase, email, password):
 
         response = supabase.auth.sign_in_with_password({
 
-            "email": email.strip().lower(),
+            "email": email,
 
             "password": password
 
         })
 
-        if not establish_session(response):
+        if not establish_session(response, supabase):
 
             return False, "Authentication was unsuccessful."
 
-        user_id = st.session_state["user_id"]
-
-        profile = get_main_profile(supabase, user_id)
-
-        member_profile = get_member_profile(
-            supabase,
-            user_id
-        )
-
-        st.session_state["profile"] = profile
-
-        metadata = getattr(
-            response.user,
-            "user_metadata",
-            None
-        ) or {}
-
-        st.session_state["account_type"] = (
-            profile.get("account_type")
-            or metadata.get("account_type")
-        )
-
-        st.session_state["member_profile"] = member_profile
-
         return True, "Welcome back to EcoLoop Node."
 
-    except Exception as error:
+    except Exception:
 
-        return False, f"Login failed: {str(error)}"
+        return False, (
+            "Login failed. Check your email and password "
+            "and try again."
+        )
 
 
 # ============================================================
@@ -358,9 +418,13 @@ def save_location_preferences(
 ):
 
     if not user_id:
+
         return False, "User account not found."
 
-    if not country.strip() or not location.strip():
+    country = (country or "").strip()
+    location = (location or "").strip()
+
+    if not country or not location:
 
         return False, "Please enter your country and location."
 
@@ -368,36 +432,80 @@ def save_location_preferences(
 
         ZoneInfo(timezone_name)
 
-        response = (
-            supabase
-            .table("member_profiles")
-            .upsert(
-                {
-                    "user_id": user_id,
-                    "country": country.strip(),
-                    "location": location.strip(),
-                    "timezone": timezone_name
-                },
-                on_conflict="user_id"
+        user_id = str(user_id)
+
+        existing_profile = get_member_profile(
+            supabase,
+            user_id
+        )
+
+        update_data = {
+            "country": country,
+            "location": location,
+            "timezone": timezone_name,
+            "updated_at": datetime.now(
+                timezone.utc
+            ).isoformat()
+        }
+
+        if existing_profile:
+
+            # Update only these fields.
+            # Preserve username, avatar, bio, interests,
+            # social links and all other existing information.
+
+            (
+                supabase
+                .table("member_profiles")
+                .update(update_data)
+                .eq("user_id", user_id)
+                .execute()
             )
-            .execute()
+
+        else:
+
+            # Create a member profile only when one does not exist.
+
+            insert_data = {
+                "user_id": user_id,
+                **update_data
+            }
+
+            (
+                supabase
+                .table("member_profiles")
+                .insert(insert_data)
+                .execute()
+            )
+
+        load_account_profiles(
+            supabase,
+            user_id
         )
 
         return True, "Location and time zone preferences saved."
 
-    except Exception as error:
+    except Exception:
 
-        return False, f"Unable to save preferences: {str(error)}"
+        return False, (
+            "Unable to save preferences. Please try again."
+        )
 
 
 def get_location_preferences(supabase, user_id):
 
-    profile = get_member_profile(supabase, user_id)
+    profile = get_member_profile(
+        supabase,
+        user_id
+    )
 
     return {
         "country": profile.get("country") or "",
         "location": profile.get("location") or "",
-        "timezone": profile.get("timezone") or DEFAULT_TIMEZONE
+        "timezone": (
+            profile.get("timezone")
+            or DEFAULT_TIMEZONE
+        )
     }
 
 
@@ -419,10 +527,15 @@ def get_local_datetime(timezone_name):
 
         return datetime.now(
             timezone.utc
-        ).astimezone(ZoneInfo(DEFAULT_TIMEZONE))
+        ).astimezone(
+            ZoneInfo(DEFAULT_TIMEZONE)
+        )
 
 
-def format_local_time(timezone_name, use_24_hour=True):
+def format_local_time(
+    timezone_name,
+    use_24_hour=True
+):
 
     local_time = get_local_datetime(timezone_name)
 
@@ -430,30 +543,34 @@ def format_local_time(timezone_name, use_24_hour=True):
 
         return local_time.strftime("%H:%M")
 
-    return local_time.strftime("%I:%M %p").lstrip("0")
+    return local_time.strftime(
+        "%I:%M %p"
+    ).lstrip("0")
 
 
 def format_local_datetime(timezone_name):
 
     local_time = get_local_datetime(timezone_name)
 
-    return local_time.strftime("%d %B %Y, %H:%M")
+    return local_time.strftime(
+        "%d %B %Y, %H:%M"
+    )
 
 
 # ============================================================
-# ACCOUNT TYPE DISPLAY
+# ACCOUNT TYPE
 # ============================================================
 
-def get_account_type(user, profile=None):
+def get_account_type(user=None, profile=None):
+
+    if profile is None:
+        profile = {}
 
     metadata = getattr(
         user,
         "user_metadata",
         None
     ) or {}
-
-    if profile is None:
-        profile = {}
 
     return (
         profile.get("account_type")
@@ -534,7 +651,7 @@ def render_registration(supabase):
     st.markdown("#### Location preferences")
 
     country = st.text_input(
-        "Country",
+        "Current country",
         key="registration_country"
     )
 
@@ -543,14 +660,16 @@ def render_registration(supabase):
         key="registration_location"
     )
 
+    timezone_index = (
+        TIMEZONES.index(DEFAULT_TIMEZONE)
+        if DEFAULT_TIMEZONE in TIMEZONES
+        else 0
+    )
+
     timezone_name = st.selectbox(
         "Time zone",
         TIMEZONES,
-        index=(
-            TIMEZONES.index(DEFAULT_TIMEZONE)
-            if DEFAULT_TIMEZONE in TIMEZONES
-            else 0
-        ),
+        index=timezone_index,
         key="registration_timezone"
     )
 
@@ -579,6 +698,10 @@ def render_registration(supabase):
         if success:
 
             st.success(message)
+
+            if st.session_state.get("logged_in"):
+
+                st.rerun()
 
         else:
 
@@ -643,7 +766,7 @@ def render_location_settings(supabase, user_id):
     )
 
     country = st.text_input(
-        "Country",
+        "Current country",
         value=preferences["country"],
         key="account_settings_country"
     )
@@ -657,6 +780,7 @@ def render_location_settings(supabase, user_id):
     current_timezone = preferences["timezone"]
 
     if current_timezone not in TIMEZONES:
+
         current_timezone = DEFAULT_TIMEZONE
 
     timezone_name = st.selectbox(
@@ -673,7 +797,8 @@ def render_location_settings(supabase, user_id):
 
     if st.button(
         "Save preferences",
-        use_container_width=True
+        use_container_width=True,
+        key="save_account_location_preferences"
     ):
 
         success, message = save_location_preferences(
@@ -685,9 +810,57 @@ def render_location_settings(supabase, user_id):
         )
 
         if success:
+
             st.success(message)
+
         else:
+
             st.error(message)
+
+
+# ============================================================
+# AUTHENTICATED ACCOUNT SETTINGS
+# ============================================================
+
+def render_account_settings(supabase, user_id=None):
+
+    initialise_account_session()
+
+    if not supabase:
+
+        st.error("Supabase connection is unavailable.")
+        return
+
+    if user_id is None:
+
+        user_id = st.session_state.get("user_id")
+
+    if not user_id:
+
+        st.warning("Please log in to access account settings.")
+        return
+
+    profile = get_main_profile(
+        supabase,
+        user_id
+    )
+
+    account_type = profile.get(
+        "account_type",
+        "individual"
+    )
+
+    st.subheader("Account information")
+
+    st.write(
+        "**Account type:** "
+        + str(account_type).capitalize()
+    )
+
+    render_location_settings(
+        supabase,
+        user_id
+    )
 
 
 # ============================================================
@@ -708,31 +881,30 @@ def render_account_system(
         return
 
     if user_id is None:
+
         user_id = st.session_state.get("user_id")
 
     if user_id:
 
-        st.markdown("### Account settings")
-
-        render_location_settings(
+        render_account_settings(
             supabase,
             user_id
         )
 
-    else:
+        return
 
-        login_tab, register_tab = st.tabs([
-            "Sign in",
-            "Create account"
-        ])
+    login_tab, register_tab = st.tabs([
+        "Sign in",
+        "Create account"
+    ])
 
-        with login_tab:
+    with login_tab:
 
-            render_login(
-                supabase,
-                on_login
-            )
+        render_login(
+            supabase,
+            on_login
+        )
 
-        with register_tab:
+    with register_tab:
 
-            render_registration(supabase)
+        render_registration(supabase)
