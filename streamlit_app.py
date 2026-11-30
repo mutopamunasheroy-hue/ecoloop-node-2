@@ -265,7 +265,17 @@ if (
 
     restore_auth_session()
 
-   
+# =====================================================
+# ACCOUNT SYSTEM CONNECTION
+# =====================================================
+
+if not is_logged_in():
+
+    render_account_system(
+        supabase=supabase
+    )
+
+    st.stop() 
 # =====================================================
 # ECOLOOP NODE — VISUAL DESIGN SYSTEM
 # =====================================================
