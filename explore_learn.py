@@ -1359,6 +1359,7 @@ def _quiz_centre(
             st.rerun()
 
 
+
 # ============================================================
 # 7. RESOURCE LIBRARY AND MEMBER UPLOADS
 # ============================================================
@@ -1387,14 +1388,17 @@ def _resource_library(
         resources = response.data or []
 
     except Exception as e:
-        resources = []
         st.error(
             f"Could not load the resource library: {e}"
         )
+        resources = []
 
     if resources:
+
         for resource in resources:
+
             with st.container(border=True):
+
                 st.markdown(
                     f"### 📖 "
                     f"{resource.get('title', 'Learning resource')}"
@@ -1405,42 +1409,79 @@ def _resource_library(
                 )
 
                 st.write(
-                    resource.get("description", "")
+                    resource.get("description") or ""
                 )
 
                 file_path = resource.get("file_path")
 
                 if file_path:
-                    try:
-                        pdf_bytes = (
-                            supabase.storage
-                            .from_("learning-resources")
-                            .download(file_path)
-                        )
 
-                        st.download_button(
-                            "⬇️ Download PDF",
-                            data=pdf_bytes,
-                            file_name=(
-                                resource.get(
-                                    "title",
-                                    "EcoLoop resource"
-                                ).replace("/", "-") + ".pdf"
-                            ),
-                            mime="application/pdf",
-                            key=(
-                                f"download_resource_"
-                                f"{resource['id']}"
-                            ),
-                            use_container_width=True
-                        )
-
-                    except Exception:
+                    if not user_id:
                         st.warning(
-                            "This PDF could not be downloaded."
+                            "Please sign in to download this resource."
                         )
+
+                    else:
+                        try:
+                            # Download the PDF from the private
+                            # Supabase Storage bucket.
+                            pdf_bytes = (
+                                supabase.storage
+                                .from_("learning-resources")
+                                .download(file_path)
+                            )
+
+                            if not pdf_bytes:
+                                st.warning(
+                                    "This resource returned an empty PDF file."
+                                )
+
+                            else:
+                                # Verify that the returned content
+                                # is a PDF before offering download.
+                                if not pdf_bytes.startswith(b"%PDF-"):
+                                    st.error(
+                                        "The stored file does not appear "
+                                        "to be a valid PDF."
+                                    )
+
+                                else:
+                                    safe_filename = (
+                                        resource.get(
+                                            "title",
+                                            "EcoLoop resource"
+                                        )
+                                        .replace("/", "-")
+                                        .replace("\\", "-")
+                                        .strip()
+                                    )
+
+                                    st.download_button(
+                                        label="⬇️ Download PDF",
+                                        data=pdf_bytes,
+                                        file_name=(
+                                            f"{safe_filename}.pdf"
+                                        ),
+                                        mime="application/pdf",
+                                        key=(
+                                            f"download_resource_"
+                                            f"{resource['id']}"
+                                        ),
+                                        use_container_width=True
+                                    )
+
+                        except Exception as e:
+                            st.error(
+                                "PDF download failed. "
+                                "Please try again later."
+                            )
+
+                            st.caption(
+                                f"Storage error: {str(e)}"
+                            )
 
                 if resource.get("resource_url"):
+
                     st.link_button(
                         "🔗 Open online resource",
                         resource["resource_url"],
@@ -1448,23 +1489,28 @@ def _resource_library(
                     )
 
                 if resource.get("licence"):
+
                     st.caption(
                         f"Licence: {resource['licence']}"
                     )
 
     else:
+
         st.info(
             "The approved resource library is currently growing."
         )
 
     st.divider()
 
-    st.markdown("### 📤 Contribute a learning resource")
+    st.markdown(
+        "### 📤 Contribute a learning resource"
+    )
 
     with st.form(
         "learning_resource_upload",
         clear_on_submit=True
     ):
+
         title = st.text_input("Resource title")
 
         description = st.text_area(
@@ -1496,42 +1542,57 @@ def _resource_library(
         )
 
         if submitted:
+
             if not user_id:
+
                 st.error(
                     "Please sign in before submitting a resource."
                 )
 
             elif not title.strip() or not description.strip():
+
                 st.warning(
                     "Please enter a title and description."
                 )
 
             elif not licence.strip():
+
                 st.warning(
                     "Please provide copyright or licence information."
                 )
 
             elif not resource_url.strip() and uploaded_file is None:
+
                 st.warning(
                     "Please provide a link or upload a PDF."
                 )
 
             else:
+
                 file_path = None
 
                 try:
+
                     if uploaded_file is not None:
+
                         file_path = (
                             f"{user_id}/"
                             f"{uuid.uuid4().hex}_"
                             f"{uploaded_file.name}"
                         )
 
+                        file_content = uploaded_file.getvalue()
+
+                        if not file_content.startswith(b"%PDF-"):
+                            raise ValueError(
+                                "The uploaded file is not a valid PDF."
+                            )
+
                         supabase.storage.from_(
                             "learning-resources"
                         ).upload(
                             file_path,
-                            uploaded_file.getvalue(),
+                            file_content,
                             {
                                 "content-type": "application/pdf"
                             }
@@ -1540,16 +1601,25 @@ def _resource_library(
                     supabase.table(
                         "learning_resources"
                     ).insert({
+
                         "title": title.strip(),
+
                         "description": description.strip(),
+
                         "category": category,
+
                         "licence": licence.strip(),
+
                         "resource_url": (
                             resource_url.strip() or None
                         ),
+
                         "file_path": file_path,
+
                         "submitted_by": user_id,
+
                         "status": "pending"
+
                     }).execute()
 
                     st.success(
@@ -1559,6 +1629,7 @@ def _resource_library(
                     st.rerun()
 
                 except Exception as e:
+
                     st.error(
                         f"Resource submission failed: {e}"
                     )
