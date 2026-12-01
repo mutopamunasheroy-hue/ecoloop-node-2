@@ -3701,13 +3701,6 @@ selected_page = PAGE_ROUTES.get(
 
 selected_page()
 
-# ---------------------------------------------
-# RENDER NAVIGATION
-# ---------------------------------------------
-
-render_navigation()
-show_app_header()
-
 
 # ---------------------------------------------
 # DISPLAY SELECTED PAGE
