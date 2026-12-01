@@ -55,6 +55,8 @@ def render_ecoloop_market(*args, **kwargs):
         st.warning("Please log in to access EcoLoop Market.")
         return
 
+    uid = str(uid)
+
     # --------------------------------------------------------
     # SESSION STATE
     # --------------------------------------------------------
@@ -318,8 +320,8 @@ def render_ecoloop_market(*args, **kwargs):
             if listing_type:
                 query = query.eq("listing_type", listing_type)
 
-            if owner_id:
-                query = query.eq("seller_id", owner_id)
+            if owner_id is not None:
+                query = query.eq("seller_id", str(owner_id))
 
             result = query.execute()
 
@@ -330,6 +332,38 @@ def render_ecoloop_market(*args, **kwargs):
                 f"EcoLoop Market database error: {str(error)}"
             )
             return []
+
+    def get_all_visible_listings():
+        """
+        Fetch general market listings and the current user's listings
+        separately, then combine them without duplicate records.
+
+        This ensures the user's own listings are not lost when the
+        general market query is restricted by database read policies.
+        """
+
+        public_listings = get_listings()
+        own_listings = get_listings(owner_id=uid)
+
+        combined = {}
+        listings_without_id = []
+
+        for listing in public_listings + own_listings:
+            listing_id = listing.get("id")
+
+            if listing_id is None:
+                listings_without_id.append(listing)
+            else:
+                combined[str(listing_id)] = listing
+
+        merged = list(combined.values()) + listings_without_id
+
+        merged.sort(
+            key=lambda item: str(item.get("created_at") or ""),
+            reverse=True,
+        )
+
+        return merged
 
     def get_saved_ids():
         try:
@@ -560,7 +594,10 @@ def render_ecoloop_market(*args, **kwargs):
     </div>
     """, unsafe_allow_html=True)
 
-    all_listings = get_listings()
+    # IMPORTANT:
+    # Load the current user's listings separately and merge them
+    # with the general market results.
+    all_listings = get_all_visible_listings()
 
     active_listings = [
         item for item in all_listings
@@ -661,6 +698,9 @@ def render_ecoloop_market(*args, **kwargs):
                 f'<span class="market-tag">{esc(status)}</span>',
                 unsafe_allow_html=True,
             )
+
+            if own_listing:
+                st.caption("Your listing")
 
             st.markdown(
                 f'<div class="market-section-title">'
@@ -1244,7 +1284,7 @@ def render_ecoloop_market(*args, **kwargs):
                 key="market_browse_sort",
             )
 
-        # Includes the current user's active listings as well.
+        # Includes the current user's active listings.
         results = list(active_listings)
 
         if category_filter != "All Categories":
@@ -1326,10 +1366,9 @@ def render_ecoloop_market(*args, **kwargs):
             st.session_state["market_section_pending"] = "Create Listing"
             st.rerun()
 
-        mine = [
-            item for item in all_listings
-            if str(item.get("seller_id")) == str(uid)
-        ]
+        # Fetch the user's listings directly instead of relying
+        # only on the general market query.
+        mine = get_listings(owner_id=uid)
 
         if not mine:
             st.markdown("""
