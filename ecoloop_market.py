@@ -1,4 +1,3 @@
-
 import streamlit as st
 import uuid
 import html
@@ -62,6 +61,8 @@ def render_ecoloop_market(*args, **kwargs):
 
     defaults = {
         "market_section": "Browse Market",
+        "market_section_radio": "Browse Market",
+        "market_section_pending": None,
         "market_selected_listing": None,
         "market_edit_listing": None,
         "market_notice": None,
@@ -80,8 +81,21 @@ def render_ecoloop_market(*args, **kwargs):
         "Wanted Materials",
     ]
 
+    pending_section = st.session_state.get("market_section_pending")
+
+    if pending_section in sections:
+        st.session_state["market_section"] = pending_section
+        st.session_state["market_section_radio"] = pending_section
+        st.session_state["market_section_pending"] = None
+
     if st.session_state["market_section"] not in sections:
         st.session_state["market_section"] = "Browse Market"
+        st.session_state["market_section_radio"] = "Browse Market"
+
+    def sync_market_section():
+        st.session_state["market_section"] = (
+            st.session_state["market_section_radio"]
+        )
 
     # --------------------------------------------------------
     # DESIGN
@@ -602,7 +616,8 @@ def render_ecoloop_market(*args, **kwargs):
         "Market sections",
         sections,
         horizontal=True,
-        key="market_section",
+        key="market_section_radio",
+        on_change=sync_market_section,
         label_visibility="collapsed",
     )
 
@@ -862,7 +877,7 @@ def render_ecoloop_market(*args, **kwargs):
                         )
 
                     except Exception as error:
-                        st.error(f"Could not submit report: {error}")
+                        st.error(f"Could not submit your report: {error}")
 
         return
 
@@ -1136,7 +1151,7 @@ def render_ecoloop_market(*args, **kwargs):
 
             st.session_state["market_upload_version"] += 1
             st.session_state["market_edit_listing"] = None
-            st.session_state["market_section"] = "My Listings"
+            st.session_state["market_section_pending"] = "My Listings"
             st.rerun()
 
         except Exception as error:
@@ -1229,10 +1244,8 @@ def render_ecoloop_market(*args, **kwargs):
                 key="market_browse_sort",
             )
 
-        results = [
-            item for item in active_listings
-            if str(item.get("seller_id")) != str(uid)
-        ]
+        # Includes the current user's active listings as well.
+        results = list(active_listings)
 
         if category_filter != "All Categories":
             results = [
@@ -1310,7 +1323,7 @@ def render_ecoloop_market(*args, **kwargs):
             type="primary",
             use_container_width=True,
         ):
-            st.session_state["market_section"] = "Create Listing"
+            st.session_state["market_section_pending"] = "Create Listing"
             st.rerun()
 
         mine = [
