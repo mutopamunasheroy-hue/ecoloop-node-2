@@ -675,6 +675,22 @@ ADMIN_PAGES = [
 
 def navigate_to(page):
 
+    market_pages = [
+        "Browse Market",
+        "Create Listing",
+        "My Listings",
+        "Saved Listings",
+        "Wanted Materials"
+    ]
+
+    if page in market_pages:
+
+        st.session_state["current_page"] = "EcoLoop Market"
+        st.session_state["market_section"] = page
+        st.session_state["main_category"] = "EcoLoop Market"
+
+        return
+
     st.session_state["current_page"] = page
 
     for category, pages in NAVIGATION.items():
@@ -725,10 +741,20 @@ def render_navigation():
 
                 for page in pages:
 
-                    is_current = (
-                        st.session_state.get("current_page")
-                        == page
-                    )
+                    if category == "EcoLoop Market":
+                        is_current = (
+                            st.session_state.get("current_page")
+                            == "EcoLoop Market"
+                            and st.session_state.get(
+                                "market_section",
+                                "Browse Market"
+                            ) == page
+                        )
+                    else:
+                        is_current = (
+                            st.session_state.get("current_page")
+                            == page
+                        )
 
                     if st.button(
                         f"{'● ' if is_current else ''}{page}",
@@ -1053,27 +1079,27 @@ def home_page():
     col1, col2, col3 = st.columns(3)
 
     with col1:
-
         if st.button(
             "♻️ Record Waste",
+            key="home_quick_record_waste",
             use_container_width=True
         ):
             navigate_to("Record Waste")
             st.rerun()
 
     with col2:
-
         if st.button(
             "📊 View Impact",
+            key="home_quick_view_impact",
             use_container_width=True
         ):
             navigate_to("Environmental Impact")
             st.rerun()
 
     with col3:
-
         if st.button(
             "🏆 Leaderboard",
+            key="home_quick_leaderboard",
             use_container_width=True
         ):
             navigate_to("Leaderboard")
@@ -3683,23 +3709,6 @@ PAGE_ROUTES = {
 
 render_navigation()
 show_app_header()
-
-
-# ---------------------------------------------
-# DISPLAY SELECTED PAGE
-# ---------------------------------------------
-
-current_page = st.session_state.get(
-    "current_page",
-    "Home"
-)
-
-selected_page = PAGE_ROUTES.get(
-    current_page,
-    home_page
-)
-
-selected_page()
 
 
 # ---------------------------------------------
