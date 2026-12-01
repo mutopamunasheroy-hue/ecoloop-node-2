@@ -67,6 +67,7 @@ def render_ecoloop_market(*args, **kwargs):
         "market_section_pending": None,
         "market_selected_listing": None,
         "market_edit_listing": None,
+        "market_confirm_delete_listing": None,
         "market_notice": None,
         "market_upload_version": 0,
     }
@@ -337,9 +338,6 @@ def render_ecoloop_market(*args, **kwargs):
         """
         Fetch general market listings and the current user's listings
         separately, then combine them without duplicate records.
-
-        This ensures the user's own listings are not lost when the
-        general market query is restricted by database read policies.
         """
 
         public_listings = get_listings()
@@ -486,6 +484,66 @@ def render_ecoloop_market(*args, **kwargs):
             return None
 
     # --------------------------------------------------------
+    # DELETE LISTING
+    # --------------------------------------------------------
+
+    def delete_own_listing(listing):
+        """
+        Delete only a listing owned by the authenticated user.
+        Database permissions and RLS must also allow this operation.
+        """
+
+        listing_id = listing.get("id")
+
+        if not listing_id:
+            st.error("This listing does not have a valid ID.")
+            return
+
+        if str(listing.get("seller_id")) != str(uid):
+            st.error("You can only delete your own listings.")
+            return
+
+        try:
+            (
+                supabase.table("market_listings")
+                .delete()
+                .eq("id", listing_id)
+                .eq("seller_id", uid)
+                .execute()
+            )
+
+            # Clear any saved references belonging to this user.
+            # Other members' saved references are left to the database
+            # relationship and its configured foreign-key behaviour.
+            try:
+                (
+                    supabase.table("market_saved_listings")
+                    .delete()
+                    .eq("user_id", uid)
+                    .eq("listing_id", listing_id)
+                    .execute()
+                )
+            except Exception:
+                pass
+
+            st.session_state["market_notice"] = (
+                "Your listing has been deleted."
+            )
+            st.session_state["market_edit_listing"] = None
+            st.session_state["market_selected_listing"] = None
+            st.session_state["market_confirm_delete_listing"] = None
+            st.session_state["market_section_pending"] = "My Listings"
+            st.rerun()
+
+        except Exception as error:
+            st.error(
+                "The listing could not be deleted. "
+                "Check that Supabase allows authenticated users to delete "
+                "their own rows and that no database relationship is "
+                f"blocking deletion. Database message: {error}"
+            )
+
+    # --------------------------------------------------------
     # EXISTING COMMUNITY CHAT INTEGRATION
     # --------------------------------------------------------
 
@@ -577,6 +635,7 @@ def render_ecoloop_market(*args, **kwargs):
                 kwargs.get("dashboard_page", "Dashboard"),
             "market_selected_listing": None,
             "market_edit_listing": None,
+            "market_confirm_delete_listing": None,
         }),
     )
 
@@ -594,9 +653,6 @@ def render_ecoloop_market(*args, **kwargs):
     </div>
     """, unsafe_allow_html=True)
 
-    # IMPORTANT:
-    # Load the current user's listings separately and merge them
-    # with the general market results.
     all_listings = get_all_visible_listings()
 
     active_listings = [
@@ -762,6 +818,7 @@ def render_ecoloop_market(*args, **kwargs):
                         use_container_width=True,
                     ):
                         st.session_state["market_edit_listing"] = listing_id
+                        st.session_state["market_confirm_delete_listing"] = None
                         st.rerun()
 
     # --------------------------------------------------------
@@ -857,7 +914,8 @@ def render_ecoloop_market(*args, **kwargs):
                 key="market_detail_manage",
                 use_container_width=True,
             ):
-                st.session_state["market_edit_listing"] = listing_id
+                st.session_state["market_edit_listing"] = selected_listing_id
+                st.session_state["market_confirm_delete_listing"] = None
                 st.rerun()
 
         else:
@@ -878,7 +936,7 @@ def render_ecoloop_market(*args, **kwargs):
                 key="market_detail_save",
                 use_container_width=True,
             ):
-                toggle_saved(listing_id)
+                toggle_saved(selected_listing_id)
 
             with st.expander("Report this listing"):
                 report_reason = st.selectbox(
@@ -906,7 +964,7 @@ def render_ecoloop_market(*args, **kwargs):
                         supabase.table(
                             "market_listing_reports"
                         ).insert({
-                            "listing_id": listing_id,
+                            "listing_id": selected_listing_id,
                             "reporter_id": uid,
                             "reason": report_reason,
                             "details": report_details.strip(),
@@ -1191,6 +1249,7 @@ def render_ecoloop_market(*args, **kwargs):
 
             st.session_state["market_upload_version"] += 1
             st.session_state["market_edit_listing"] = None
+            st.session_state["market_confirm_delete_listing"] = None
             st.session_state["market_section_pending"] = "My Listings"
             st.rerun()
 
@@ -1214,7 +1273,7 @@ def render_ecoloop_market(*args, **kwargs):
         return
 
     # --------------------------------------------------------
-    # EDIT LISTING
+    # EDIT AND MANAGE LISTING
     # --------------------------------------------------------
 
     edit_id = st.session_state.get("market_edit_listing")
@@ -1223,19 +1282,72 @@ def render_ecoloop_market(*args, **kwargs):
         existing = get_listing(edit_id)
 
         if not existing or str(existing.get("seller_id")) != str(uid):
-            st.error("You cannot edit this listing.")
+            st.error("You cannot manage this listing.")
             st.session_state["market_edit_listing"] = None
+            st.session_state["market_confirm_delete_listing"] = None
             return
 
         st.button(
             "← Back to My Listings",
             key="market_edit_back",
             on_click=lambda: st.session_state.update({
-                "market_edit_listing": None
+                "market_edit_listing": None,
+                "market_confirm_delete_listing": None,
             }),
         )
 
         render_listing_form(existing)
+
+        st.divider()
+
+        st.markdown("### Delete Listing")
+        st.caption(
+            "If you no longer want this listing to appear in EcoLoop Market, "
+            "you can permanently delete it."
+        )
+
+        confirm_id = st.session_state.get(
+            "market_confirm_delete_listing"
+        )
+
+        if str(confirm_id) == str(existing.get("id")):
+
+            st.warning(
+                "Are you sure you want to permanently delete "
+                "this listing? This action cannot be undone."
+            )
+
+            confirm_col, cancel_col = st.columns(2)
+
+            with confirm_col:
+                if st.button(
+                    "Yes, Delete Listing",
+                    key="market_confirm_delete_button",
+                    type="primary",
+                    use_container_width=True,
+                ):
+                    delete_own_listing(existing)
+
+            with cancel_col:
+                if st.button(
+                    "Cancel",
+                    key="market_cancel_delete_button",
+                    use_container_width=True,
+                ):
+                    st.session_state["market_confirm_delete_listing"] = None
+                    st.rerun()
+
+        else:
+            if st.button(
+                "Delete This Listing",
+                key="market_start_delete_button",
+                use_container_width=True,
+            ):
+                st.session_state["market_confirm_delete_listing"] = str(
+                    existing.get("id")
+                )
+                st.rerun()
+
         return
 
     # --------------------------------------------------------
@@ -1284,7 +1396,6 @@ def render_ecoloop_market(*args, **kwargs):
                 key="market_browse_sort",
             )
 
-        # Includes the current user's active listings.
         results = list(active_listings)
 
         if category_filter != "All Categories":
@@ -1366,8 +1477,6 @@ def render_ecoloop_market(*args, **kwargs):
             st.session_state["market_section_pending"] = "Create Listing"
             st.rerun()
 
-        # Fetch the user's listings directly instead of relying
-        # only on the general market query.
         mine = get_listings(owner_id=uid)
 
         if not mine:
