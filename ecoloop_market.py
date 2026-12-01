@@ -1,3 +1,4 @@
+
 import streamlit as st
 import uuid
 import html
@@ -237,6 +238,7 @@ def render_ecoloop_market(*args, **kwargs):
                     or result.get("signedUrl")
                     or ""
                 )
+
         except Exception:
             try:
                 return supabase.storage.from_(BUCKET).get_public_url(
@@ -286,7 +288,12 @@ def render_ecoloop_market(*args, **kwargs):
             st.error(f"Image upload failed: {error}")
             return None
 
+    # --------------------------------------------------------
+    # GET MARKET LISTINGS
+    # --------------------------------------------------------
+
     def get_listings(listing_type=None, owner_id=None):
+
         try:
             query = (
                 supabase.table("market_listings")
@@ -300,12 +307,13 @@ def render_ecoloop_market(*args, **kwargs):
             if owner_id:
                 query = query.eq("seller_id", owner_id)
 
-            return query.execute().data or []
+            result = query.execute()
 
-        except Exception:
+            return result.data or []
+
+        except Exception as error:
             st.error(
-                "Market listings could not be loaded. "
-                "Please complete the Market database setup."
+                f"EcoLoop Market database error: {str(error)}"
             )
             return []
 
@@ -321,7 +329,8 @@ def render_ecoloop_market(*args, **kwargs):
                 str(row.get("listing_id"))
                 for row in (result.data or [])
             }
-        except Exception:
+        except Exception as error:
+            st.error(f"Could not load saved listings: {error}")
             return set()
 
     def is_saved(listing_id):
@@ -424,7 +433,8 @@ def render_ecoloop_market(*args, **kwargs):
                 .execute()
             )
             return result.data[0] if result.data else None
-        except Exception:
+        except Exception as error:
+            st.error(f"Could not load this listing: {error}")
             return None
 
     # --------------------------------------------------------
