@@ -3663,9 +3663,9 @@ PAGE_ROUTES = {
 
     "EcoLoop Market": lambda: render_ecoloop_market(
         supabase=supabase,
-        dashboard_state_key="page",
-        dashboard_page="Dashboard",
-        community_page="Community"
+        dashboard_state_key="current_page",
+        dashboard_page="Home",
+        community_page="Community Groups"
     ),
 
     "Verify Contributions": verify_contributions_page,
@@ -3675,6 +3675,31 @@ PAGE_ROUTES = {
     "My Profile": account_page,
     "About NGIH": about_ngih_page
 }
+
+
+# ---------------------------------------------
+# RENDER NAVIGATION
+# ---------------------------------------------
+
+render_navigation()
+show_app_header()
+
+
+# ---------------------------------------------
+# DISPLAY SELECTED PAGE
+# ---------------------------------------------
+
+current_page = st.session_state.get(
+    "current_page",
+    "Home"
+)
+
+selected_page = PAGE_ROUTES.get(
+    current_page,
+    home_page
+)
+
+selected_page()
 
 # ---------------------------------------------
 # RENDER NAVIGATION
