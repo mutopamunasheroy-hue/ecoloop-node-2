@@ -296,8 +296,11 @@ NGIH_PURPLE = "#7654A6"
 
 LOGO_FILE = "IMG-20261028-WA0000.jpg"
 
+
+
 # -----------------------------------------------------
-# GLOBAL VISUAL STYLING
+# GLOBAL VISUAL STYLING — ECOLOOP NODE
+# OFFICIAL NGIH BRAND IDENTITY
 # -----------------------------------------------------
 
 st.markdown("""
@@ -307,199 +310,389 @@ st.markdown("""
     'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap'
 );
 
+/* ================================================
+   1. OFFICIAL BRAND COLOURS
+================================================ */
+
 :root {
     --eco-green: #176B45;
     --eco-lime: #A8D94F;
     --eco-teal: #168C83;
     --eco-amber: #E9A23B;
     --eco-purple: #7654A6;
+
+    --eco-forest: #123D2B;
+    --eco-ink: #17231D;
+    --eco-muted: #52645A;
+    --eco-paper: #F5F7F2;
+    --eco-white: #FFFFFF;
+    --eco-line: #DCE5DC;
+
+    --eco-radius: 16px;
+    --eco-shadow: 0 4px 18px rgba(18, 61, 43, 0.06);
+    --eco-shadow-hover: 0 8px 26px rgba(18, 61, 43, 0.12);
 }
 
-/* GLOBAL TYPOGRAPHY */
+/* ================================================
+   2. GLOBAL APPLICATION
+================================================ */
 
 html, body, [class*="css"] {
     font-family: 'DM Sans', sans-serif;
 }
 
-/* MAIN BACKGROUND */
-
 .stApp {
-    background-color: var(--background-color);
+    background-color: var(--eco-paper);
+    color: var(--eco-ink);
 }
 
-/* HEADINGS */
+[data-testid="stAppViewContainer"] {
+    background: var(--eco-paper);
+}
 
-h1, h2, h3 {
+[data-testid="stMain"] {
+    background: var(--eco-paper);
+}
+
+.block-container {
+    max-width: 1440px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+}
+
+/* ================================================
+   3. TYPOGRAPHY
+================================================ */
+
+h1, h2, h3, h4 {
+    font-family: 'DM Sans', sans-serif !important;
+    color: var(--eco-ink);
     font-weight: 800 !important;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.6px;
 }
 
 h1 {
     color: var(--eco-green) !important;
+    font-size: 2.25rem !important;
 }
 
-h2, h3 {
-    color: var(--text-color) !important;
+h2 {
+    font-size: 1.65rem !important;
 }
 
-/* BODY TEXT */
-
-p, label, .stMarkdown, .stCaption {
-    line-height: 1.6;
+h3 {
+    font-size: 1.25rem !important;
 }
 
-/* BUTTONS */
-
-.stButton > button {
-    border-radius: 12px;
-    min-height: 46px;
-    font-weight: 700;
-    border: 1px solid var(--eco-green);
-    transition: 0.2s ease;
+p, label, .stMarkdown {
+    line-height: 1.65;
 }
 
-.stButton > button[kind="primary"] {
-    background-color: var(--eco-green);
-    color: white;
-    border: 1px solid var(--eco-green);
+[data-testid="stCaptionContainer"] {
+    color: var(--eco-muted);
 }
 
-.stButton > button:hover {
-    border-color: var(--eco-lime);
-    color: var(--eco-green);
-}
-
-/* INPUT FIELDS */
-
-.stTextInput input,
-.stNumberInput input,
-.stSelectbox div[data-baseweb="select"],
-.stTextArea textarea {
-    border-radius: 10px;
-}
-
-/* SIDEBAR */
+/* ================================================
+   4. SIDEBAR
+================================================ */
 
 section[data-testid="stSidebar"] {
+    background: var(--eco-white);
+    border-right: 1px solid var(--eco-line);
     min-width: 260px;
 }
 
-section[data-testid="stSidebar"] button {
-    width: 100%;
-    min-height: 44px;
-    border-radius: 10px;
-    font-weight: 600;
-    text-align: left;
+section[data-testid="stSidebar"] > div {
+    background: var(--eco-white);
 }
 
-/* SIDEBAR MENU CONTROL */
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] {
+    color: var(--eco-ink);
+}
+
+section[data-testid="stSidebar"] .stButton > button {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--eco-ink);
+    font-weight: 600;
+    text-align: left;
+    transition: all 0.2s ease;
+}
+
+section[data-testid="stSidebar"] .stButton > button:hover {
+    background: rgba(168, 217, 79, 0.15);
+    border-color: var(--eco-line);
+    color: var(--eco-green);
+}
+
+/* SIDEBAR EXPANDERS */
+
+section[data-testid="stSidebar"] [data-testid="stExpander"] {
+    border: 1px solid var(--eco-line);
+    border-radius: 12px;
+    background: var(--eco-white);
+    margin-bottom: 8px;
+}
+
+/* SIDEBAR COLLAPSE CONTROLS */
 
 button[data-testid="stSidebarCollapsedControl"],
 button[data-testid="stSidebarCollapseButton"] {
-    min-width: 48px !important;
-    min-height: 48px !important;
-    width: 48px !important;
-    height: 48px !important;
     border-radius: 10px !important;
-    border: 2px solid #A8D94F !important;
-    background-color: #176B45 !important;
+    border: 1px solid var(--eco-lime) !important;
+    background: var(--eco-green) !important;
     color: white !important;
-    opacity: 1 !important;
-    visibility: visible !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
 }
 
 button[data-testid="stSidebarCollapsedControl"] svg,
 button[data-testid="stSidebarCollapseButton"] svg {
-    width: 25px !important;
-    height: 25px !important;
     color: white !important;
     stroke: white !important;
 }
 
-/* ECOLOOP CARDS */
+/* ================================================
+   5. BUTTON SYSTEM
+================================================ */
+
+.stButton > button {
+    min-height: 44px;
+    padding: 0.55rem 1.1rem;
+    border-radius: 11px;
+    font-weight: 700;
+    border: 1px solid var(--eco-line);
+    transition: all 0.2s ease;
+}
+
+.stButton > button[kind="primary"] {
+    background: var(--eco-green);
+    color: white;
+    border: 1px solid var(--eco-green);
+}
+
+.stButton > button[kind="primary"]:hover {
+    background: var(--eco-forest);
+    border-color: var(--eco-forest);
+    color: white;
+    box-shadow: var(--eco-shadow);
+    transform: translateY(-1px);
+}
+
+.stButton > button:hover {
+    border-color: var(--eco-green);
+    color: var(--eco-green);
+}
+
+/* ================================================
+   6. INPUTS AND FORMS
+================================================ */
+
+.stTextInput input,
+.stNumberInput input,
+.stTextArea textarea,
+.stSelectbox div[data-baseweb="select"],
+.stMultiSelect div[data-baseweb="select"] {
+    border-radius: 11px;
+}
+
+.stTextInput input:focus,
+.stNumberInput input:focus,
+.stTextArea textarea:focus {
+    border-color: var(--eco-green);
+    box-shadow: 0 0 0 1px var(--eco-green);
+}
+
+[data-testid="stForm"] {
+    background: var(--eco-white);
+    border: 1px solid var(--eco-line);
+    border-radius: var(--eco-radius);
+    padding: 20px;
+}
+
+/* ================================================
+   7. ECOLOOP CARDS
+================================================ */
 
 .eco-card {
-    padding: 20px;
-    border-radius: 16px;
-    border: 1px solid rgba(128, 128, 128, 0.2);
-    border-left: 5px solid var(--eco-lime);
-    background: var(--secondary-background-color);
+    padding: 22px;
+    border-radius: var(--eco-radius);
+    border: 1px solid var(--eco-line);
+    border-left: 4px solid var(--eco-lime);
+    background: var(--eco-white);
     margin-bottom: 16px;
+    box-shadow: var(--eco-shadow);
+    transition: all 0.2s ease;
+}
+
+.eco-card:hover {
+    box-shadow: var(--eco-shadow-hover);
+    transform: translateY(-2px);
 }
 
 .eco-card-title {
     font-size: 18px;
     font-weight: 800;
+    color: var(--eco-green);
     margin-bottom: 8px;
 }
 
 .eco-card-description {
     font-size: 14px;
+    color: var(--eco-muted);
     line-height: 1.7;
 }
 
-/* METRIC CARDS */
+/* ================================================
+   8. DASHBOARD METRICS
+================================================ */
 
 [data-testid="stMetric"] {
-    background: var(--secondary-background-color);
-    padding: 16px;
-    border-radius: 14px;
-    border: 1px solid rgba(128, 128, 128, 0.2);
+    background: var(--eco-white);
+    padding: 20px;
+    border-radius: var(--eco-radius);
+    border: 1px solid var(--eco-line);
     border-top: 3px solid var(--eco-green);
+    box-shadow: var(--eco-shadow);
 }
 
-/* ALERTS */
+[data-testid="stMetricLabel"] {
+    color: var(--eco-muted);
+    font-weight: 600;
+}
+
+[data-testid="stMetricValue"] {
+    color: var(--eco-green);
+    font-weight: 800;
+}
+
+/* ================================================
+   9. ALERTS AND NOTIFICATIONS
+================================================ */
 
 div[data-testid="stAlert"] {
-    border-radius: 12px;
+    border-radius: 13px;
+    border: 1px solid var(--eco-line);
 }
 
-/* TABLES */
+/* ================================================
+   10. TABLES
+================================================ */
 
 [data-testid="stDataFrame"] {
-    border-radius: 12px;
+    border-radius: 13px;
     overflow: hidden;
+    border: 1px solid var(--eco-line);
+    background: var(--eco-white);
 }
 
-/* LINKS */
+/* ================================================
+   11. EXPANDERS AND TABS
+================================================ */
+
+[data-testid="stExpander"] {
+    border: 1px solid var(--eco-line);
+    border-radius: 13px;
+    background: var(--eco-white);
+}
+
+.stTabs [data-baseweb="tab-list"] {
+    gap: 8px;
+}
+
+.stTabs [data-baseweb="tab"] {
+    border-radius: 9px 9px 0 0;
+    font-weight: 600;
+}
+
+/* ================================================
+   12. LINKS
+================================================ */
 
 a {
     color: var(--eco-teal);
+    text-decoration: none;
 }
 
-/* MOBILE LAYOUT */
+a:hover {
+    color: var(--eco-green);
+    text-decoration: underline;
+}
+
+/* ================================================
+   13. DIVIDERS
+================================================ */
+
+hr {
+    border-color: var(--eco-line);
+    opacity: 0.8;
+}
+
+/* ================================================
+   14. MOBILE AND TABLET EXPERIENCE
+================================================ */
 
 @media (max-width: 768px) {
 
-    section[data-testid="stSidebar"] {
-        min-width: 0;
-    }
-
     .block-container {
         padding-top: 1.2rem;
+        padding-bottom: 2rem;
         padding-left: 1rem;
         padding-right: 1rem;
     }
 
     h1 {
-        font-size: 1.8rem !important;
+        font-size: 1.75rem !important;
     }
 
     h2 {
         font-size: 1.4rem !important;
     }
 
+    h3 {
+        font-size: 1.15rem !important;
+    }
+
     .eco-card {
-        padding: 15px;
+        padding: 16px;
+    }
+
+    [data-testid="stMetric"] {
+        padding: 14px;
     }
 
     .stButton > button {
-        min-height: 48px;
+        min-height: 46px;
+    }
+
+    section[data-testid="stSidebar"] {
+        min-width: 0;
+    }
+}
+
+/* ================================================
+   15. ACCESSIBILITY AND MOTION
+================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }
 
 </style>
 """, unsafe_allow_html=True)
+
+
 
 
 
