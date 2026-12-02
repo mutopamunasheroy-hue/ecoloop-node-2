@@ -1,9 +1,10 @@
+
 # ============================================================
 # ECOLOOP NODE — ACTION GALLERY 2.1
 # Next Gen Impact Hub (NGIH)
 # ============================================================
 
-ACTION_GALLERY_BUILD = "DEC02_V2"
+ACTION_GALLERY_BUILD = "DEC02_V3"
 
 import streamlit as st
 import uuid
@@ -131,15 +132,6 @@ def _inject_gallery_styles():
         font-weight:700;
         margin:12px 0 4px;
     }
-    .gallery-location {
-        border:1px solid rgba(128,128,128,.22);
-        border-radius:12px;
-        padding:10px 12px;
-        margin-bottom:8px;
-    }
-    div[data-testid="stPopover"] button {
-        border-radius:18px;
-    }
     div[data-testid="stExpander"] {
         border-radius:12px;
     }
@@ -173,7 +165,6 @@ def _rows(response):
 def _safe_text(value, fallback=""):
     if value is None:
         return fallback
-
     return str(value).strip()
 
 
@@ -203,15 +194,10 @@ def _profile_names(supabase, user_ids):
 
 
 # ============================================================
-# REGISTERED MEMBER LOCATION
+# MEMBER LOCATIONS
 # ============================================================
 
 def _normalise_location(location, country=None):
-    """
-    Combines registered location and country without duplicating
-    a country already included in the location field.
-    """
-
     location = _safe_text(location)
     country = _safe_text(country)
 
@@ -228,14 +214,6 @@ def _normalise_location(location, country=None):
 
 
 def _profile_location(supabase, user_id):
-    """
-    Correct source:
-    member_profiles.location
-    member_profiles.country
-
-    profiles does not contain these fields.
-    """
-
     if not user_id:
         return None
 
@@ -253,11 +231,9 @@ def _profile_location(supabase, user_id):
         if not rows:
             return None
 
-        profile = rows[0]
-
         return _normalise_location(
-            profile.get("location"),
-            profile.get("country"),
+            rows[0].get("location"),
+            rows[0].get("country"),
         )
 
     except Exception:
@@ -265,11 +241,6 @@ def _profile_location(supabase, user_id):
 
 
 def _registered_locations(supabase, user_ids):
-    """
-    Bulk lookup for older posts that do not yet have a saved
-    location. Uses member_profiles, not profiles.
-    """
-
     user_ids = list(set(str(uid) for uid in user_ids if uid))
 
     if not user_ids:
@@ -286,15 +257,15 @@ def _registered_locations(supabase, user_ids):
         locations = {}
 
         for row in _rows(result):
-            user_id = str(row.get("user_id") or "")
+            uid = str(row.get("user_id") or "")
 
             location = _normalise_location(
                 row.get("location"),
                 row.get("country"),
             )
 
-            if user_id and location:
-                locations[user_id] = location
+            if uid and location:
+                locations[uid] = location
 
         return locations
 
@@ -303,12 +274,6 @@ def _registered_locations(supabase, user_ids):
 
 
 def _enrich_post_locations(supabase, posts):
-    """
-    Keep a post's saved location where available.
-    For older posts with no location, use the member's
-    registered location.
-    """
-
     missing_ids = [
         post.get("user_id")
         for post in posts
@@ -322,8 +287,8 @@ def _enrich_post_locations(supabase, posts):
 
     for post in posts:
         if not post.get("location"):
-            user_id = str(post.get("user_id") or "")
-            post["location"] = registered.get(user_id)
+            uid = str(post.get("user_id") or "")
+            post["location"] = registered.get(uid)
 
     return posts
 
@@ -360,7 +325,7 @@ def _is_moderator(user_role):
 
 
 # ============================================================
-# STORAGE AND MEDIA HELPERS
+# STORAGE AND MEDIA
 # ============================================================
 
 def _signed_media_url(supabase, path):
@@ -390,12 +355,6 @@ def _signed_media_url(supabase, path):
 
 
 def _media_items(post):
-    """
-    Supports:
-    - New multi-photo media_items JSONB
-    - Legacy image_path/media_type posts
-    """
-
     raw = post.get("media_items")
 
     if isinstance(raw, str):
@@ -408,7 +367,6 @@ def _media_items(post):
 
     if isinstance(raw, list):
         for item in raw:
-
             if isinstance(item, str):
                 items.append({
                     "path": item,
@@ -452,10 +410,8 @@ def _validate_uploads(files):
 
         if extension in IMAGE_TYPES:
             media_types.append("image")
-
         elif extension in VIDEO_TYPES:
             media_types.append("video")
-
         else:
             return False, f"Unsupported file format: {file.name}"
 
@@ -467,14 +423,12 @@ def _validate_uploads(files):
 
         if media_type == "image" and size_mb > MAX_IMAGE_MB:
             return False, (
-                f"{file.name} exceeds the "
-                f"{MAX_IMAGE_MB} MB image limit."
+                f"{file.name} exceeds the {MAX_IMAGE_MB} MB image limit."
             )
 
         if media_type == "video" and size_mb > MAX_VIDEO_MB:
             return False, (
-                f"{file.name} exceeds the "
-                f"{MAX_VIDEO_MB} MB video limit."
+                f"{file.name} exceeds the {MAX_VIDEO_MB} MB video limit."
             )
 
     return True, ""
@@ -487,23 +441,14 @@ def _cleanup_uploaded_files(supabase, media_items):
         if item.get("path")
     ]
 
-    if not paths:
-        return
-
-    try:
-        supabase.storage.from_(BUCKET).remove(paths)
-    except Exception:
-        pass
+    if paths:
+        try:
+            supabase.storage.from_(BUCKET).remove(paths)
+        except Exception:
+            pass
 
 
 def _upload_files(supabase, user_id, files):
-    """
-    Uploads media to the member's own UUID folder.
-
-    If an upload fails partway through, already uploaded files
-    are cleaned up before the error is returned.
-    """
-
     uploaded = []
 
     try:
@@ -547,13 +492,7 @@ def _upload_files(supabase, user_id, files):
 # CREATE POSTS
 # ============================================================
 
-def _create_post(
-    supabase,
-    user_id,
-    caption,
-    category,
-    files,
-):
+def _create_post(supabase, user_id, caption, category, files):
     caption = _safe_text(caption)
 
     if not caption:
@@ -568,8 +507,6 @@ def _create_post(
 
     location = _profile_location(supabase, user_id)
     uploaded = []
-
-    progress = None
 
     try:
         progress = st.progress(
@@ -614,9 +551,7 @@ def _create_post(
             )
 
         except Exception as error:
-            error_text = str(error).lower()
-
-            if "media_items" not in error_text:
+            if "media_items" not in str(error).lower():
                 raise
 
             post_data.pop("media_items", None)
@@ -636,8 +571,7 @@ def _create_post(
 
         if not _rows(result):
             raise RuntimeError(
-                "The database did not return a saved post. "
-                "The post could not be confirmed."
+                "The database did not return a saved post."
             )
 
         progress.progress(
@@ -647,35 +581,20 @@ def _create_post(
 
         st.session_state["gallery_publish_success"] = True
 
-        st.session_state.pop(
-            "gallery_new_caption",
-            None,
-        )
-
-        st.session_state.pop(
-            "gallery_new_media",
-            None,
-        )
+        st.session_state.pop("gallery_new_caption", None)
+        st.session_state.pop("gallery_new_media", None)
 
         st.rerun()
         return True
 
     except Exception as error:
-        _cleanup_uploaded_files(
-            supabase,
-            uploaded,
-        )
-
-        st.error(
-            f"Could not publish your action: {error}"
-        )
-
+        _cleanup_uploaded_files(supabase, uploaded)
+        st.error(f"Could not publish your action: {error}")
         return False
 
 
 def _post_creation_form(supabase, user_id):
     with st.container(border=True):
-
         st.markdown("### ➕ Share a community action")
 
         st.caption(
@@ -702,10 +621,7 @@ def _post_creation_form(supabase, user_id):
             type=IMAGE_TYPES + VIDEO_TYPES,
             accept_multiple_files=True,
             key="gallery_new_media",
-            help=(
-                "Choose up to 8 photos, or one video. "
-                "Photos and videos cannot be mixed."
-            ),
+            help="Choose up to 8 photos, or one video.",
         )
 
         if files:
@@ -713,7 +629,6 @@ def _post_creation_form(supabase, user_id):
 
             if not valid:
                 st.warning(message)
-
             else:
                 st.markdown("**Selected media preview**")
 
@@ -725,7 +640,6 @@ def _post_creation_form(supabase, user_id):
 
                 if is_video:
                     st.video(files[0])
-
                 else:
                     preview_cols = st.columns(2)
 
@@ -738,8 +652,7 @@ def _post_creation_form(supabase, user_id):
                             )
 
                 st.caption(
-                    f"{len(files)} file(s) selected. "
-                    "You can change or remove files using the uploader."
+                    f"{len(files)} file(s) selected."
                 )
 
         if st.button(
@@ -749,12 +662,8 @@ def _post_creation_form(supabase, user_id):
             key="gallery_publish_button",
             disabled=not files,
         ):
-
             if not caption.strip():
-                st.error(
-                    "Please write something about your action."
-                )
-
+                st.error("Please write something about your action.")
             else:
                 _create_post(
                     supabase,
@@ -791,7 +700,7 @@ def _record_view(supabase, post_id, user_id):
 
 
 # ============================================================
-# ENGAGEMENT
+# REACTIONS
 # ============================================================
 
 def _reaction_counts(supabase, post_id):
@@ -809,9 +718,7 @@ def _reaction_counts(supabase, post_id):
             reaction = row.get("reaction")
 
             if reaction:
-                counts[reaction] = (
-                    counts.get(reaction, 0) + 1
-                )
+                counts[reaction] = counts.get(reaction, 0) + 1
 
         return counts
 
@@ -832,22 +739,13 @@ def _get_my_reaction(supabase, post_id, user_id):
 
         rows = _rows(result)
 
-        return (
-            rows[0].get("reaction")
-            if rows
-            else None
-        )
+        return rows[0].get("reaction") if rows else None
 
     except Exception:
         return None
 
 
-def _set_reaction(
-    supabase,
-    post_id,
-    user_id,
-    reaction,
-):
+def _set_reaction(supabase, post_id, user_id, reaction):
     try:
         existing = (
             supabase.table("action_post_reactions")
@@ -864,21 +762,19 @@ def _set_reaction(
             old = rows[0]
 
             if old.get("reaction") == reaction:
-                query = (
+                (
                     supabase.table("action_post_reactions")
                     .delete()
                     .eq("id", old["id"])
+                    .execute()
                 )
-
             else:
-                query = (
+                (
                     supabase.table("action_post_reactions")
                     .update({"reaction": reaction})
                     .eq("id", old["id"])
+                    .execute()
                 )
-
-            query.execute()
-
         else:
             supabase.table("action_post_reactions").insert({
                 "post_id": post_id,
@@ -893,43 +789,27 @@ def _set_reaction(
 
 
 def _show_reactions(supabase, post_id, user_id):
-    counts = _reaction_counts(
-        supabase,
-        post_id,
-    )
-
-    current = _get_my_reaction(
-        supabase,
-        post_id,
-        user_id,
-    )
-
+    counts = _reaction_counts(supabase, post_id)
+    current = _get_my_reaction(supabase, post_id, user_id)
     total = sum(counts.values())
 
     with st.popover(
         f"{current} Reacted" if current else "😊 React"
     ):
-
         st.caption("Choose a reaction")
 
         cols = st.columns(5)
 
         for index, emoji in enumerate(ALL_REACTIONS):
             with cols[index % 5]:
-
                 count = counts.get(emoji, 0)
 
                 if st.button(
                     f"{emoji} {count}",
                     key=f"reaction_{post_id}_{index}",
-                    type=(
-                        "primary"
-                        if current == emoji
-                        else "secondary"
-                    ),
+                    type="primary" if current == emoji else "secondary",
                     use_container_width=True,
                 ):
-
                     _set_reaction(
                         supabase,
                         post_id,
@@ -954,7 +834,6 @@ def _show_reactions(supabase, post_id, user_id):
             f'{summary} · {total} reactions</div>',
             unsafe_allow_html=True,
         )
-
     else:
         st.caption("Be the first to react.")
 
@@ -971,9 +850,7 @@ def _share_post(supabase, post, user_id):
         PUBLIC_APP_URL,
     ).strip()
 
-    share_url = (
-        f"{public_url.rstrip('/')}/?post={post_id}"
-    )
+    share_url = f"{public_url.rstrip('/')}/?post={post_id}"
 
     caption = _safe_text(post.get("caption"))
 
@@ -990,16 +867,10 @@ def _share_post(supabase, post, user_id):
     encoded_caption = quote(caption, safe="")
 
     st.markdown("### ↗ Share this community action")
-
-    st.caption(
-        "Choose a platform or copy the EcoLoop link."
-    )
+    st.caption("Choose a platform or copy the EcoLoop link.")
 
     links = [
-        (
-            "🟢 WhatsApp",
-            f"https://wa.me/?text={encoded_text}",
-        ),
+        ("🟢 WhatsApp", f"https://wa.me/?text={encoded_text}"),
         (
             "🔵 Facebook",
             "https://www.facebook.com/sharer/sharer.php"
@@ -1020,18 +891,13 @@ def _share_post(supabase, post, user_id):
             f"mailto:?subject={quote('EcoLoop Node Community Action')}"
             f"&body={encoded_text}",
         ),
-        (
-            "🌍 Open EcoLoop",
-            share_url,
-        ),
+        ("🌍 Open EcoLoop", share_url),
     ]
 
     for start in range(0, len(links), 2):
         cols = st.columns(2)
 
-        for offset, (label, url) in enumerate(
-            links[start:start + 2]
-        ):
+        for offset, (label, url) in enumerate(links[start:start + 2]):
             with cols[offset]:
                 st.link_button(
                     label,
@@ -1040,19 +906,14 @@ def _share_post(supabase, post, user_id):
                 )
 
     st.divider()
-
     st.markdown("**Direct link to this action**")
-
     st.code(share_url, language=None)
-
-    st.caption(f"Community Action ID: {post_id}")
 
     if st.button(
         "Record share",
         key=f"record_share_{post_id}",
         use_container_width=True,
     ):
-
         try:
             supabase.table("action_post_shares").insert({
                 "post_id": post_id,
@@ -1062,9 +923,7 @@ def _share_post(supabase, post, user_id):
             st.success("Share recorded.")
 
         except Exception as error:
-            st.error(
-                f"Could not record share: {error}"
-            )
+            st.error(f"Could not record share: {error}")
 
 
 # ============================================================
@@ -1088,12 +947,7 @@ def _has_reposted(supabase, post_id, user_id):
         return False
 
 
-def _repost_post(
-    supabase,
-    post,
-    user_id,
-    user_name,
-):
+def _repost_post(supabase, post, user_id, user_name):
     post_id = post.get("id")
 
     if not post_id:
@@ -1101,20 +955,12 @@ def _repost_post(
         return
 
     if post.get("is_repost"):
-        st.info(
-            "You cannot repost an action that is already a repost."
-        )
+        st.info("You cannot repost an action that is already a repost.")
         return
 
     try:
-        if _has_reposted(
-            supabase,
-            post_id,
-            user_id,
-        ):
-            st.info(
-                "You have already reposted this action."
-            )
+        if _has_reposted(supabase, post_id, user_id):
+            st.info("You have already reposted this action.")
             return
 
         names = _profile_names(
@@ -1131,12 +977,7 @@ def _repost_post(
         }
 
         media_items = _media_items(post)
-
-        first_item = (
-            media_items[0]
-            if media_items
-            else {}
-        )
+        first_item = media_items[0] if media_items else {}
 
         data = {
             "user_id": user_id,
@@ -1155,44 +996,18 @@ def _repost_post(
             "media_items": media_items,
         }
 
-        try:
-            result = (
-                supabase.table("action_posts")
-                .insert(data)
-                .select("id")
-                .execute()
-            )
-
-        except Exception as error:
-            if "media_items" not in str(error).lower():
-                raise
-
-            data.pop("media_items", None)
-
-            if len(media_items) > 1:
-                st.error(
-                    "Multi-photo reposting requires the "
-                    "media_items database column."
-                )
-                return
-
-            result = (
-                supabase.table("action_posts")
-                .insert(data)
-                .select("id")
-                .execute()
-            )
-
-        if not _rows(result):
-            st.error(
-                "The repost could not be confirmed."
-            )
-            return
-
-        st.success(
-            "Successfully reposted to your feed!"
+        result = (
+            supabase.table("action_posts")
+            .insert(data)
+            .select("id")
+            .execute()
         )
 
+        if not _rows(result):
+            st.error("The repost could not be confirmed.")
+            return
+
+        st.success("Successfully reposted to your feed!")
         st.rerun()
 
     except Exception as error:
@@ -1221,22 +1036,15 @@ def _report_item(
             "status": "pending",
         }).execute()
 
-        st.success(
-            "Report submitted for moderator review."
-        )
+        st.success("Report submitted for moderator review.")
 
     except Exception as error:
         message = str(error).lower()
 
         if "duplicate" in message or "unique" in message:
-            st.info(
-                "You have already reported this item."
-            )
-
+            st.info("You have already reported this item.")
         else:
-            st.error(
-                f"Could not submit report: {error}"
-            )
+            st.error(f"Could not submit report: {error}")
 
 
 def _report_form(
@@ -1269,7 +1077,6 @@ def _report_form(
         key=f"{key}_submit",
         use_container_width=True,
     ):
-
         _report_item(
             supabase,
             user_id,
@@ -1302,11 +1109,7 @@ def _hidden_comment_ids(supabase, user_id):
         return set()
 
 
-def _hide_comment(
-    supabase,
-    comment_id,
-    user_id,
-):
+def _hide_comment(supabase, comment_id, user_id):
     try:
         supabase.table("action_hidden_comments").insert({
             "comment_id": comment_id,
@@ -1316,16 +1119,10 @@ def _hide_comment(
         st.rerun()
 
     except Exception as error:
-        st.error(
-            f"Could not hide comment: {error}"
-        )
+        st.error(f"Could not hide comment: {error}")
 
 
-def _unhide_comment(
-    supabase,
-    comment_id,
-    user_id,
-):
+def _unhide_comment(supabase, comment_id, user_id):
     try:
         (
             supabase.table("action_hidden_comments")
@@ -1338,9 +1135,7 @@ def _unhide_comment(
         st.rerun()
 
     except Exception as error:
-        st.error(
-            f"Could not restore comment: {error}"
-        )
+        st.error(f"Could not restore comment: {error}")
 
 
 # ============================================================
@@ -1353,22 +1148,14 @@ def _spam_reason(text, recent_comments):
     if len(content) > 2000:
         return "Unusually long comment"
 
-    if len(
-        re.findall(
-            r"https?://|www\.",
-            content.lower(),
-        )
-    ) >= 3:
+    if len(re.findall(r"https?://|www\.", content.lower())) >= 3:
         return "Multiple links detected"
 
     if re.search(r"(.)\1{9,}", content):
         return "Repeated characters detected"
 
     for row in recent_comments:
-        if (
-            row.get("comment", "").strip().lower()
-            == content.lower()
-        ):
+        if row.get("comment", "").strip().lower() == content.lower():
             return "Repeated comment detected"
 
     return None
@@ -1384,15 +1171,11 @@ def _submit_comment(
     comment = comment.strip()
 
     if not comment:
-        st.warning(
-            "Please write a comment first."
-        )
+        st.warning("Please write a comment first.")
         return
 
     if len(comment) > 2000:
-        st.warning(
-            "Your comment is too long."
-        )
+        st.warning("Your comment is too long.")
         return
 
     try:
@@ -1405,10 +1188,7 @@ def _submit_comment(
             .execute()
         )
 
-        reason = _spam_reason(
-            comment,
-            _rows(recent),
-        )
+        reason = _spam_reason(comment, _rows(recent))
 
         supabase.table("action_post_comments").insert({
             "post_id": post_id,
@@ -1422,26 +1202,18 @@ def _submit_comment(
 
         if reason:
             st.info(
-                "Your comment was submitted and flagged "
-                "for moderator review."
+                "Your comment was submitted and flagged for moderator review."
             )
-
         else:
             st.success("Comment added.")
 
         st.rerun()
 
     except Exception as error:
-        st.error(
-            f"Could not add comment: {error}"
-        )
+        st.error(f"Could not add comment: {error}")
 
 
-def _delete_own_comment(
-    supabase,
-    comment_id,
-    user_id,
-):
+def _delete_own_comment(supabase, comment_id, user_id):
     try:
         (
             supabase.table("action_post_comments")
@@ -1454,15 +1226,10 @@ def _delete_own_comment(
         st.rerun()
 
     except Exception as error:
-        st.error(
-            f"Could not delete comment: {error}"
-        )
+        st.error(f"Could not delete comment: {error}")
 
 
-def _moderator_remove_comment(
-    supabase,
-    comment_id,
-):
+def _moderator_remove_comment(supabase, comment_id):
     try:
         (
             supabase.table("action_post_comments")
@@ -1475,9 +1242,7 @@ def _moderator_remove_comment(
         st.rerun()
 
     except Exception as error:
-        st.error(
-            f"Could not remove comment: {error}"
-        )
+        st.error(f"Could not remove comment: {error}")
 
 
 def _comment_options(
@@ -1493,7 +1258,6 @@ def _comment_options(
         st.caption("Comment options")
 
         if str(author_id) == str(user_id):
-
             if st.button(
                 "🗑️ Delete comment",
                 key=f"delete_comment_{comment_id}",
@@ -1504,9 +1268,7 @@ def _comment_options(
                     comment_id,
                     user_id,
                 )
-
         else:
-
             if st.button(
                 "Hide comment",
                 key=f"hide_comment_{comment_id}",
@@ -1519,7 +1281,6 @@ def _comment_options(
                 )
 
         st.divider()
-
         st.markdown("**Report comment**")
 
         _report_form(
@@ -1554,13 +1315,10 @@ def _show_one_comment(
 ):
     comment_id = comment["id"]
     comment_key = str(comment_id)
-
     author_id = str(comment.get("user_id") or "")
 
     if comment_key in hidden_ids:
-        st.caption(
-            "You have hidden this comment."
-        )
+        st.caption("You have hidden this comment.")
 
         if st.button(
             "Show comment",
@@ -1609,10 +1367,7 @@ def _show_one_comment(
 
     st.write(comment.get("comment", ""))
 
-    st.markdown(
-        "</div>",
-        unsafe_allow_html=True,
-    )
+    st.markdown("</div>", unsafe_allow_html=True)
 
     visible_replies = [
         reply for reply in replies
@@ -1623,14 +1378,10 @@ def _show_one_comment(
     ]
 
     if visible_replies:
-        st.caption(
-            f"↳ {len(visible_replies)} replies"
-        )
+        st.caption(f"↳ {len(visible_replies)} replies")
 
         for reply in visible_replies:
-            reply_author = str(
-                reply.get("user_id") or ""
-            )
+            reply_author = str(reply.get("user_id") or "")
 
             with st.container():
                 st.markdown(
@@ -1644,11 +1395,8 @@ def _show_one_comment(
                     st.markdown(
                         f"**{html.escape(names.get(reply_author, 'EcoLoop Member'))}**"
                     )
-
                     st.caption(
-                        _format_timestamp(
-                            reply.get("created_at")
-                        )
+                        _format_timestamp(reply.get("created_at"))
                     )
 
                 with cols[1]:
@@ -1659,14 +1407,9 @@ def _show_one_comment(
                         user_role,
                     )
 
-                st.write(
-                    reply.get("comment", "")
-                )
+                st.write(reply.get("comment", ""))
 
-                st.markdown(
-                    "</div>",
-                    unsafe_allow_html=True,
-                )
+                st.markdown("</div>", unsafe_allow_html=True)
 
     with st.expander("↩ Reply"):
         reply_text = st.text_area(
@@ -1690,15 +1433,9 @@ def _show_one_comment(
             )
 
 
-def _show_comments(
-    supabase,
-    post_id,
-    user_id,
-    user_role,
-):
+def _show_comments(supabase, post_id, user_id, user_role):
     st.markdown(
-        '<div class="gallery-section-label">'
-        '💬 Comments</div>',
+        '<div class="gallery-section-label">💬 Comments</div>',
         unsafe_allow_html=True,
     )
 
@@ -1714,9 +1451,7 @@ def _show_comments(
         comments = _rows(result)
 
     except Exception as error:
-        st.error(
-            f"Could not load comments: {error}"
-        )
+        st.error(f"Could not load comments: {error}")
         comments = []
 
     roots = [
@@ -1733,35 +1468,23 @@ def _show_comments(
         parent = row.get("parent_comment_id")
 
         if parent:
-            replies_by_parent.setdefault(
-                str(parent),
-                [],
-            ).append(row)
+            replies_by_parent.setdefault(str(parent), []).append(row)
 
     names = _profile_names(
         supabase,
         [row.get("user_id") for row in comments],
     )
 
-    hidden_ids = _hidden_comment_ids(
-        supabase,
-        user_id,
-    )
+    hidden_ids = _hidden_comment_ids(supabase, user_id)
 
     if not roots:
-        st.caption(
-            "No comments yet. Start the conversation."
-        )
-
+        st.caption("No comments yet. Start the conversation.")
     else:
         for comment in roots[:2]:
             _show_one_comment(
                 supabase,
                 comment,
-                replies_by_parent.get(
-                    str(comment["id"]),
-                    [],
-                ),
+                replies_by_parent.get(str(comment["id"]), []),
                 names,
                 user_id,
                 user_role,
@@ -1769,17 +1492,12 @@ def _show_comments(
             )
 
         if len(roots) > 2:
-            with st.expander(
-                f"View all {len(roots)} comments"
-            ):
+            with st.expander(f"View all {len(roots)} comments"):
                 for comment in roots[2:]:
                     _show_one_comment(
                         supabase,
                         comment,
-                        replies_by_parent.get(
-                            str(comment["id"]),
-                            [],
-                        ),
+                        replies_by_parent.get(str(comment["id"]), []),
                         names,
                         user_id,
                         user_role,
@@ -1813,17 +1531,7 @@ def _show_comments(
 # POST DELETION
 # ============================================================
 
-def _media_path_is_referenced(
-    supabase,
-    path,
-):
-    """
-    Protect media used by reposts or other posts.
-
-    If a reference check fails, return True so the file is
-    retained rather than accidentally deleting shared media.
-    """
-
+def _media_path_is_referenced(supabase, path):
     try:
         legacy_refs = (
             supabase.table("action_posts")
@@ -1843,10 +1551,7 @@ def _media_path_is_referenced(
         json_refs = (
             supabase.table("action_posts")
             .select("id")
-            .contains(
-                "media_items",
-                [{"path": path}],
-            )
+            .contains("media_items", [{"path": path}])
             .limit(1)
             .execute()
         )
@@ -1855,19 +1560,20 @@ def _media_path_is_referenced(
             return True
 
     except Exception:
-        # If JSON reference checking is unavailable,
-        # keep the storage object for safety.
         return True
 
     return False
 
 
-def _delete_post(
-    supabase,
-    post,
-    user_id,
-):
+def _delete_post(supabase, post, user_id, user_role):
     post_id = post["id"]
+
+    owner = str(post.get("user_id")) == str(user_id)
+    moderator = _is_moderator(user_role)
+
+    if not owner and not moderator:
+        st.error("You do not have permission to delete this post.")
+        return
 
     try:
         paths = list({
@@ -1876,73 +1582,58 @@ def _delete_post(
             if item.get("path")
         })
 
-        (
+        result = (
             supabase.table("action_posts")
             .delete()
             .eq("id", post_id)
+            .select("id")
             .execute()
         )
+
+        deleted_rows = _rows(result)
+
+        if not deleted_rows:
+            st.error(
+                "The post was not deleted. "
+                "The database did not confirm the deletion. "
+                "Check the account's delete permissions."
+            )
+            return
 
         safe_to_remove = []
 
         for path in paths:
-            if not _media_path_is_referenced(
-                supabase,
-                path,
-            ):
+            if not _media_path_is_referenced(supabase, path):
                 safe_to_remove.append(path)
 
         if safe_to_remove:
             try:
-                supabase.storage.from_(BUCKET).remove(
-                    safe_to_remove
-                )
+                supabase.storage.from_(BUCKET).remove(safe_to_remove)
             except Exception:
                 pass
 
-        st.success("Post deleted.")
+        st.success("Post deleted successfully.")
         st.rerun()
 
     except Exception as error:
-        st.error(
-            f"Could not delete post: {error}"
-        )
+        st.error(f"Could not delete post: {error}")
 
 
 # ============================================================
 # POST OPTIONS
 # ============================================================
 
-def _post_tools(
-    supabase,
-    post,
-    user_id,
-    user_role,
-):
+def _post_tools(supabase, post, user_id, user_role):
     post_id = post["id"]
 
-    owner = (
-        str(post.get("user_id"))
-        == str(user_id)
-    )
-
+    owner = str(post.get("user_id")) == str(user_id)
     moderator = _is_moderator(user_role)
 
-    with st.popover("⋯ Post options"):
-        st.caption("Post options")
-
-        st.markdown("**Report this post**")
-
-        _report_form(
-            supabase,
-            user_id,
-            post_id=post_id,
-            key=f"post_report_{post_id}",
-        )
+    # This expander is visible on mobile and desktop.
+    # Owners and moderators get their relevant controls.
+    with st.expander("⋯ Post options"):
 
         if owner:
-            st.divider()
-
             st.markdown("**Edit your post**")
 
             new_caption = st.text_area(
@@ -1956,12 +1647,8 @@ def _post_tools(
                 key=f"save_caption_{post_id}",
                 use_container_width=True,
             ):
-
                 if not new_caption.strip():
-                    st.warning(
-                        "A post caption cannot be empty."
-                    )
-
+                    st.warning("A post caption cannot be empty.")
                 else:
                     try:
                         (
@@ -1978,9 +1665,7 @@ def _post_tools(
                         st.rerun()
 
                     except Exception as error:
-                        st.error(
-                            f"Could not update caption: {error}"
-                        )
+                        st.error(f"Could not update caption: {error}")
 
             st.divider()
 
@@ -2006,19 +1691,38 @@ def _post_tools(
                         .execute()
                     )
 
-                    st.success(
-                        "Preview setting updated."
-                    )
-
+                    st.success("Preview setting updated.")
                     st.rerun()
 
                 except Exception as error:
-                    st.error(
-                        f"Could not update setting: {error}"
-                    )
+                    st.error(f"Could not update setting: {error}")
+
+            st.divider()
+
+            st.markdown("**Delete your post**")
+
+            confirm_delete = st.checkbox(
+                "I confirm that I want to permanently delete this post.",
+                key=f"confirm_delete_{post_id}",
+            )
+
+            if st.button(
+                "🗑️ Delete my post",
+                key=f"delete_post_{post_id}",
+                disabled=not confirm_delete,
+                type="primary",
+                use_container_width=True,
+            ):
+                _delete_post(
+                    supabase,
+                    post,
+                    user_id,
+                    user_role,
+                )
 
         if moderator:
             st.divider()
+            st.markdown("**Moderator controls**")
 
             if st.button(
                 "🛡️ Remove post from public feed",
@@ -2033,57 +1737,51 @@ def _post_tools(
                         .execute()
                     )
 
-                    st.success("Post removed.")
+                    st.success("Post removed from the public feed.")
                     st.rerun()
 
                 except Exception as error:
-                    st.error(
-                        f"Could not remove post: {error}"
+                    st.error(f"Could not remove post: {error}")
+
+            if not owner:
+                confirm_moderator_delete = st.checkbox(
+                    "Confirm permanent deletion",
+                    key=f"moderator_confirm_delete_{post_id}",
+                )
+
+                if st.button(
+                    "🗑️ Delete post",
+                    key=f"moderator_delete_post_{post_id}",
+                    disabled=not confirm_moderator_delete,
+                    use_container_width=True,
+                ):
+                    _delete_post(
+                        supabase,
+                        post,
+                        user_id,
+                        user_role,
                     )
 
-        if owner or moderator:
-            st.divider()
+        st.divider()
+        st.markdown("**Report this post**")
 
-            st.markdown("**Delete post**")
-
-            st.caption(
-                "This permanently deletes the post."
-            )
-
-            confirm_delete = st.checkbox(
-                "Confirm permanent deletion",
-                key=f"confirm_delete_{post_id}",
-            )
-
-            if st.button(
-                "🗑️ Delete post",
-                key=f"delete_post_{post_id}",
-                disabled=not confirm_delete,
-                use_container_width=True,
-            ):
-                _delete_post(
-                    supabase,
-                    post,
-                    user_id,
-                )
+        _report_form(
+            supabase,
+            user_id,
+            post_id=post_id,
+            key=f"post_report_{post_id}",
+        )
 
 
 # ============================================================
 # MODERATOR REPORT QUEUE
 # ============================================================
 
-def _moderator_report_queue(
-    supabase,
-    user_role,
-    user_id,
-):
+def _moderator_report_queue(supabase, user_role, user_id):
     if not _is_moderator(user_role):
         return
 
-    with st.expander(
-        "🛡️ Community moderation reports"
-    ):
-
+    with st.expander("🛡️ Community moderation reports"):
         try:
             result = (
                 supabase.table("action_gallery_reports")
@@ -2096,39 +1794,29 @@ def _moderator_report_queue(
             reports = _rows(result)
 
         except Exception as error:
-            st.error(
-                f"Could not load reports: {error}"
-            )
+            st.error(f"Could not load reports: {error}")
             return
 
         if not reports:
-            st.success(
-                "There are no pending reports."
-            )
+            st.success("There are no pending reports.")
             return
 
         for report in reports:
             with st.container(border=True):
-
                 st.markdown(
                     f"**Report reason:** {report.get('reason')}"
                 )
 
                 st.write(
-                    report.get("details")
-                    or "No extra details."
+                    report.get("details") or "No extra details."
                 )
 
                 st.caption(
-                    _format_timestamp(
-                        report.get("created_at")
-                    )
+                    _format_timestamp(report.get("created_at"))
                 )
 
                 if report.get("post_id"):
-                    st.caption(
-                        f"Reported post: {report['post_id']}"
-                    )
+                    st.caption(f"Reported post: {report['post_id']}")
 
                 if report.get("comment_id"):
                     st.caption(
@@ -2270,49 +1958,34 @@ def _display_media(supabase, post):
         )
 
         if not url:
-            st.caption(
-                "Media is currently unavailable."
-            )
+            st.caption("Media is currently unavailable.")
             return
 
         if item.get("type") == "video":
             st.video(url)
-
         else:
-            st.image(
-                url,
-                use_container_width=True,
-            )
+            st.image(url, use_container_width=True)
 
         return
 
     for start in range(0, len(items), 2):
         cols = st.columns(2)
 
-        for offset, item in enumerate(
-            items[start:start + 2]
-        ):
+        for offset, item in enumerate(items[start:start + 2]):
             with cols[offset]:
-
                 url = _signed_media_url(
                     supabase,
                     item.get("path"),
                 )
 
                 if not url:
-                    st.caption(
-                        "This photo is unavailable."
-                    )
+                    st.caption("This photo is unavailable.")
                     continue
 
                 if item.get("type") == "video":
                     st.video(url)
-
                 else:
-                    st.image(
-                        url,
-                        use_container_width=True,
-                    )
+                    st.image(url, use_container_width=True)
 
 
 # ============================================================
@@ -2330,9 +2003,7 @@ def _display_post(
 ):
     post_id = post["id"]
 
-    author_id = str(
-        post.get("user_id") or ""
-    )
+    author_id = str(post.get("user_id") or "")
 
     author_name = names.get(
         author_id,
@@ -2347,21 +2018,14 @@ def _display_post(
             )
         )
 
-    is_repost = bool(
-        post.get("is_repost")
-    )
+    is_repost = bool(post.get("is_repost"))
 
     already_reposted = (
-        _has_reposted(
-            supabase,
-            post_id,
-            user_id,
-        )
+        _has_reposted(supabase, post_id, user_id)
         if not is_repost
         else False
     )
 
-    # POST HEADER
     header_cols = st.columns([.84, .16])
 
     with header_cols[0]:
@@ -2381,6 +2045,8 @@ def _display_post(
         )
 
     with header_cols[1]:
+        # The post options control is now an expander.
+        # It is no longer hidden inside a small popover.
         _post_tools(
             supabase,
             post,
@@ -2391,22 +2057,14 @@ def _display_post(
     if is_repost:
         original_author = (
             (post.get("social_handles") or {})
-            .get(
-                "original_author_name",
-                "EcoLoop Member",
-            )
+            .get("original_author_name", "EcoLoop Member")
         )
 
-        st.caption(
-            f"🔁 Reposted from {original_author}"
-        )
+        st.caption(f"🔁 Reposted from {original_author}")
 
     if post.get("location"):
-        st.caption(
-            f"📍 {post['location']}"
-        )
+        st.caption(f"📍 {post['location']}")
 
-    # CAPTION
     st.markdown(
         f'<div class="gallery-caption">'
         f'{html.escape(post.get("caption", ""))}'
@@ -2414,38 +2072,18 @@ def _display_post(
         unsafe_allow_html=True,
     )
 
-    # MEDIA
-    _display_media(
-        supabase,
-        post,
-    )
+    _display_media(supabase, post)
 
-    # RECORD VIEW
-    _record_view(
-        supabase,
-        post_id,
-        user_id,
-    )
+    _record_view(supabase, post_id, user_id)
 
-    # REACTIONS
-    _show_reactions(
-        supabase,
-        post_id,
-        user_id,
-    )
+    _show_reactions(supabase, post_id, user_id)
 
-    counts = _reaction_counts(
-        supabase,
-        post_id,
-    )
-
+    counts = _reaction_counts(supabase, post_id)
     total_reactions = sum(counts.values())
 
-    # SOCIAL ACTIONS
     action_cols = st.columns([1.2, 1, 1])
 
     with action_cols[0]:
-
         if is_repost:
             st.button(
                 "Repost unavailable",
@@ -2475,22 +2113,12 @@ def _display_post(
             )
 
     with action_cols[1]:
-        with st.popover(
-            "↗ Share",
-            use_container_width=True,
-        ):
-            _share_post(
-                supabase,
-                post,
-                user_id,
-            )
+        with st.popover("↗ Share", use_container_width=True):
+            _share_post(supabase, post, user_id)
 
     with action_cols[2]:
-        st.caption(
-            f"💬 {total_reactions} reactions"
-        )
+        st.caption(f"💬 {total_reactions} reactions")
 
-    # COMMENTS
     _show_comments(
         supabase,
         post_id,
@@ -2502,94 +2130,36 @@ def _display_post(
 
 
 # ============================================================
-# LOCATION DISCOVERY
+# LOCATION FILTERING
 # ============================================================
 
 def _location_options(posts):
     locations = set()
 
     for post in posts:
-        location = _safe_text(
-            post.get("location")
-        )
+        location = _safe_text(post.get("location"))
 
         if location:
             locations.add(location)
 
-    return sorted(
-        locations,
-        key=str.lower,
-    )
+    return sorted(locations, key=str.lower)
 
 
-def _filter_posts_by_location(
-    posts,
-    selected_location,
-):
+def _filter_posts_by_location(posts, selected_location):
     if selected_location == "All locations":
         return posts
 
     return [
         post for post in posts
-        if (
-            _safe_text(post.get("location"))
-            == selected_location
-        )
+        if _safe_text(post.get("location")) == selected_location
     ]
-
-
-def _show_location_discovery(posts):
-    locations = _location_options(posts)
-
-    if not locations:
-        st.caption(
-            "Location discovery will appear as members "
-            "publish actions using their registered location."
-        )
-        return
-
-    st.markdown("### 📍 Explore by Location")
-
-    location_counts = {}
-
-    for post in posts:
-        location = _safe_text(
-            post.get("location")
-        )
-
-        if location:
-            location_counts[location] = (
-                location_counts.get(location, 0) + 1
-            )
-
-    cols = st.columns(2)
-
-    for index, location in enumerate(locations):
-        with cols[index % 2]:
-
-            st.markdown(
-                f'<div class="gallery-location">'
-                f'<strong>📍 {html.escape(location)}</strong><br>'
-                f'<span style="opacity:.7;font-size:.82rem">'
-                f'{location_counts.get(location, 0)} actions'
-                f'</span></div>',
-                unsafe_allow_html=True,
-            )
 
 
 # ============================================================
 # FEED DISCOVERY
 # ============================================================
 
-def _engagement_score(
-    supabase,
-    post_id,
-):
-    """
-    Top Actions ranks community engagement.
-    It does not claim to measure verified environmental impact.
-    """
-
+def _engagement_score(supabase, post_id):
     reactions = 0
     comments = 0
 
@@ -2623,19 +2193,11 @@ def _engagement_score(
     return reactions + comments
 
 
-def _sort_posts(
-    posts,
-    feed_mode,
-    supabase,
-):
+def _sort_posts(posts, feed_mode, supabase):
     if feed_mode == "Top Actions":
-
         scored = [
             (
-                _engagement_score(
-                    supabase,
-                    post["id"],
-                ),
+                _engagement_score(supabase, post["id"]),
                 index,
                 post,
             )
@@ -2643,23 +2205,15 @@ def _sort_posts(
         ]
 
         scored.sort(
-            key=lambda item: (
-                item[0],
-                item[1],
-            ),
+            key=lambda item: (item[0], item[1]),
             reverse=True,
         )
 
-        return [
-            item[2]
-            for item in scored
-        ]
+        return [item[2] for item in scored]
 
     return sorted(
         posts,
-        key=lambda post: (
-            post.get("created_at") or ""
-        ),
+        key=lambda post: post.get("created_at") or "",
         reverse=True,
     )
 
@@ -2693,21 +2247,14 @@ def render_action_gallery(
         unsafe_allow_html=True,
     )
 
-    if st.session_state.pop(
-        "gallery_publish_success",
-        False,
-    ):
+    if st.session_state.pop("gallery_publish_success", False):
         st.success(
             "Your action has been published successfully!"
         )
 
     st.divider()
 
-    # SIMPLIFIED COMPOSER
-    _post_creation_form(
-        supabase,
-        user_id,
-    )
+    _post_creation_form(supabase, user_id)
 
     st.divider()
 
@@ -2724,9 +2271,7 @@ def render_action_gallery(
         all_posts = _rows(result)
 
     except Exception as error:
-        st.error(
-            f"Could not load the Action Gallery: {error}"
-        )
+        st.error(f"Could not load the Action Gallery: {error}")
         return
 
     if not all_posts:
@@ -2744,22 +2289,17 @@ def render_action_gallery(
 
         return
 
-    # REGISTERED LOCATION FALLBACK FOR OLDER POSTS
+    # Use registered member locations for older posts
+    # that do not have a saved location.
     all_posts = _enrich_post_locations(
         supabase,
         all_posts,
     )
 
-    # DISCOVERY AREAS
-    _show_location_discovery(
-        all_posts,
-    )
+    # The separate Explore by Location card has been removed.
+    # Location discovery remains in the filters below.
 
-    st.divider()
-
-    st.markdown(
-        "### 🌱 Discover Community Actions"
-    )
+    st.markdown("### 🌱 Discover Community Actions")
 
     filter_cols = st.columns(2)
 
@@ -2789,6 +2329,10 @@ def render_action_gallery(
         "Explore by city or location",
         locations,
         key="gallery_location_filter",
+        help=(
+            "Locations are based on members' registered locations "
+            "around the world."
+        ),
     )
 
     # FILTER POSTS
@@ -2797,10 +2341,7 @@ def render_action_gallery(
     if selected_category != "All categories":
         posts = [
             post for post in posts
-            if (
-                post.get("category")
-                == selected_category
-            )
+            if post.get("category") == selected_category
         ]
 
     posts = _filter_posts_by_location(
@@ -2808,8 +2349,6 @@ def render_action_gallery(
         selected_location,
     )
 
-    # Keep legacy group posts visible.
-    # New group publishing is not offered here.
     posts = _sort_posts(
         posts,
         feed_mode,
@@ -2853,7 +2392,6 @@ def render_action_gallery(
                 {},
             )
 
-    # MODERATOR TOOLS
     if _is_moderator(user_role):
         st.divider()
 
