@@ -1041,6 +1041,28 @@ def home_page():
     st.divider()
 
     # -----------------------------------------------
+    # ECOLOOP AI ASSISTANT
+    # -----------------------------------------------
+
+    st.divider()
+
+    st.subheader("🤖 EcoLoop Assistant")
+
+    st.write(
+        "Have questions about recycling, waste management, "
+        "environmental learning or using EcoLoop Node? "
+        "Your EcoLoop Assistant is here to help."
+    )
+
+    if st.button(
+        "Open EcoLoop Assistant",
+        key="home_open_ai_assistant",
+        use_container_width=True
+    ):
+        navigate_to("EcoLoop Assistant")
+        st.rerun()
+
+    # -----------------------------------------------
     # RECENT CONTRIBUTIONS
     # -----------------------------------------------
 
