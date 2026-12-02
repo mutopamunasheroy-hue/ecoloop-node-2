@@ -19,6 +19,7 @@ from profile import render_profile_page, get_member_profile, render_member_profi
 from admin_studio import admin_studio_page as render_admin_studio_module
 from account_system import render_account_system
 from ecoloop_market import render_ecoloop_market
+from ai_assistant import render_ai_assistant
 
 
 # =====================================================
@@ -614,8 +615,9 @@ def show_app_header():
 
     st.divider()
 
+
 # =====================================================
-# ECOLOOP NODE — NAVIGATION STRUCTURE
+# ECOLOOP — NAVIGATION STRUCTURE
 # =====================================================
 
 NAVIGATION = {
@@ -651,11 +653,16 @@ NAVIGATION = {
         "Wanted Materials"
     ],
 
+    "AI Assistant": [
+        "EcoLoop Assistant"
+    ],
+
     "Account": [
         "My Profile",
         "About NGIH"
     ]
 }
+
 
 
 # =====================================================
