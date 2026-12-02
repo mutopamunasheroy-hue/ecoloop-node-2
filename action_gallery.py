@@ -4,7 +4,7 @@
 # Next Gen Impact Hub (NGIH)
 # ============================================================
 
-ACTION_GALLERY_BUILD = "DEC02_V3"
+ACTION_GALLERY_BUILD = "DEC02_V4"
 
 import streamlit as st
 import uuid
@@ -168,6 +168,10 @@ def _safe_text(value, fallback=""):
     return str(value).strip()
 
 
+def _normalise_id(value):
+    return str(value or "").strip().lower()
+
+
 def _profile_names(supabase, user_ids):
     user_ids = list(set(str(uid) for uid in user_ids if uid))
 
@@ -319,7 +323,7 @@ def _format_timestamp(value):
 
 def _is_moderator(user_role):
     return (
-        str(user_role or "").lower()
+        str(user_role or "").strip().lower()
         in MODERATOR_ROLES
     )
 
@@ -1257,7 +1261,7 @@ def _comment_options(
     with st.popover("⋯"):
         st.caption("Comment options")
 
-        if str(author_id) == str(user_id):
+        if _normalise_id(author_id) == _normalise_id(user_id):
             if st.button(
                 "🗑️ Delete comment",
                 key=f"delete_comment_{comment_id}",
@@ -1568,11 +1572,17 @@ def _media_path_is_referenced(supabase, path):
 def _delete_post(supabase, post, user_id, user_role):
     post_id = post["id"]
 
-    owner = str(post.get("user_id")) == str(user_id)
+    owner = (
+        _normalise_id(post.get("user_id"))
+        == _normalise_id(user_id)
+    )
     moderator = _is_moderator(user_role)
 
     if not owner and not moderator:
-        st.error("You do not have permission to delete this post.")
+        st.error(
+            "You do not have permission to delete this post. "
+            "The post owner ID and signed-in account ID do not match."
+        )
         return
 
     try:
@@ -1596,7 +1606,7 @@ def _delete_post(supabase, post, user_id, user_role):
             st.error(
                 "The post was not deleted. "
                 "The database did not confirm the deletion. "
-                "Check the account's delete permissions."
+                "We will check the authenticated account in the main app."
             )
             return
 
@@ -1626,12 +1636,18 @@ def _delete_post(supabase, post, user_id, user_role):
 def _post_tools(supabase, post, user_id, user_role):
     post_id = post["id"]
 
-    owner = str(post.get("user_id")) == str(user_id)
+    post_owner_id = _normalise_id(post.get("user_id"))
+    current_user_id = _normalise_id(user_id)
+
+    owner = bool(
+        post_owner_id
+        and current_user_id
+        and post_owner_id == current_user_id
+    )
+
     moderator = _is_moderator(user_role)
 
-    # This expander is visible on mobile and desktop.
-    # Owners and moderators get their relevant controls.
-    with st.expander("⋯ Post options"):
+    with st.expander("⋯ Post options", expanded=False):
 
         if owner:
             st.markdown("**Edit your post**")
@@ -1651,18 +1667,27 @@ def _post_tools(supabase, post, user_id, user_role):
                     st.warning("A post caption cannot be empty.")
                 else:
                     try:
-                        (
+                        result = (
                             supabase.table("action_posts")
                             .update({
-                                "caption": new_caption.strip()
+                                "caption": new_caption.strip(),
+                                "updated_at": datetime.now(
+                                    timezone.utc
+                                ).isoformat(),
                             })
                             .eq("id", post_id)
                             .eq("user_id", user_id)
+                            .select("id")
                             .execute()
                         )
 
-                        st.success("Caption updated.")
-                        st.rerun()
+                        if _rows(result):
+                            st.success("Caption updated.")
+                            st.rerun()
+                        else:
+                            st.error(
+                                "The database did not confirm the caption update."
+                            )
 
                     except Exception as error:
                         st.error(f"Could not update caption: {error}")
@@ -1681,18 +1706,27 @@ def _post_tools(supabase, post, user_id, user_role):
                 use_container_width=True,
             ):
                 try:
-                    (
+                    result = (
                         supabase.table("action_posts")
                         .update({
-                            "public_preview": public_preview
+                            "public_preview": public_preview,
+                            "updated_at": datetime.now(
+                                timezone.utc
+                            ).isoformat(),
                         })
                         .eq("id", post_id)
                         .eq("user_id", user_id)
+                        .select("id")
                         .execute()
                     )
 
-                    st.success("Preview setting updated.")
-                    st.rerun()
+                    if _rows(result):
+                        st.success("Preview setting updated.")
+                        st.rerun()
+                    else:
+                        st.error(
+                            "The database did not confirm the setting update."
+                        )
 
                 except Exception as error:
                     st.error(f"Could not update setting: {error}")
@@ -1720,6 +1754,17 @@ def _post_tools(supabase, post, user_id, user_role):
                     user_role,
                 )
 
+        elif not moderator:
+            st.caption(
+                "This post belongs to another account."
+            )
+            st.caption(
+                f"Post owner ID: {post_owner_id or 'Not available'}"
+            )
+            st.caption(
+                f"Current account ID: {current_user_id or 'Not available'}"
+            )
+
         if moderator:
             st.divider()
             st.markdown("**Moderator controls**")
@@ -1730,15 +1775,24 @@ def _post_tools(supabase, post, user_id, user_role):
                 use_container_width=True,
             ):
                 try:
-                    (
+                    result = (
                         supabase.table("action_posts")
-                        .update({"status": "removed"})
+                        .update({
+                            "status": "removed",
+                            "updated_at": datetime.now(
+                                timezone.utc
+                            ).isoformat(),
+                        })
                         .eq("id", post_id)
+                        .select("id")
                         .execute()
                     )
 
-                    st.success("Post removed from the public feed.")
-                    st.rerun()
+                    if _rows(result):
+                        st.success("Post removed from the public feed.")
+                        st.rerun()
+                    else:
+                        st.error("The database did not confirm the update.")
 
                 except Exception as error:
                     st.error(f"Could not remove post: {error}")
@@ -2026,33 +2080,28 @@ def _display_post(
         else False
     )
 
-    header_cols = st.columns([.84, .16])
+    # Full-width header and post controls.
+    st.markdown(
+        f'<div class="gallery-author">'
+        f'🌿 {html.escape(author_name)}'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
 
-    with header_cols[0]:
-        st.markdown(
-            f'<div class="gallery-author">'
-            f'🌿 {html.escape(author_name)}'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
+    st.markdown(
+        f'<div class="gallery-meta">'
+        f'{html.escape(post.get("category", "Community action"))}'
+        f' · {_format_timestamp(post.get("created_at"))}'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
 
-        st.markdown(
-            f'<div class="gallery-meta">'
-            f'{html.escape(post.get("category", "Community action"))}'
-            f' · {_format_timestamp(post.get("created_at"))}'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
-
-    with header_cols[1]:
-        # The post options control is now an expander.
-        # It is no longer hidden inside a small popover.
-        _post_tools(
-            supabase,
-            post,
-            user_id,
-            user_role,
-        )
+    _post_tools(
+        supabase,
+        post,
+        user_id,
+        user_role,
+    )
 
     if is_repost:
         original_author = (
@@ -2289,15 +2338,10 @@ def render_action_gallery(
 
         return
 
-    # Use registered member locations for older posts
-    # that do not have a saved location.
     all_posts = _enrich_post_locations(
         supabase,
         all_posts,
     )
-
-    # The separate Explore by Location card has been removed.
-    # Location discovery remains in the filters below.
 
     st.markdown("### 🌱 Discover Community Actions")
 
@@ -2335,7 +2379,6 @@ def render_action_gallery(
         ),
     )
 
-    # FILTER POSTS
     posts = list(all_posts)
 
     if selected_category != "All categories":
