@@ -301,6 +301,7 @@ LOGO_FILE = "IMG-20261028-WA0000.jpg"
 # -----------------------------------------------------
 # GLOBAL VISUAL STYLING — ECOLOOP NODE
 # OFFICIAL NGIH BRAND IDENTITY
+# LIGHT MODE + DARK MODE
 # -----------------------------------------------------
 
 st.markdown("""
@@ -310,9 +311,9 @@ st.markdown("""
     'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap'
 );
 
-/* ================================================
-   1. OFFICIAL BRAND COLOURS
-================================================ */
+/* =====================================================
+   1. OFFICIAL NGIH BRAND COLOURS
+===================================================== */
 
 :root {
     --eco-green: #176B45;
@@ -320,62 +321,103 @@ st.markdown("""
     --eco-teal: #168C83;
     --eco-amber: #E9A23B;
     --eco-purple: #7654A6;
-
     --eco-forest: #123D2B;
-    --eco-ink: #17231D;
-    --eco-muted: #52645A;
-    --eco-paper: #F5F7F2;
-    --eco-white: #FFFFFF;
-    --eco-line: #DCE5DC;
 
     --eco-radius: 16px;
-    --eco-shadow: 0 4px 18px rgba(18, 61, 43, 0.06);
-    --eco-shadow-hover: 0 8px 26px rgba(18, 61, 43, 0.12);
+    --eco-radius-sm: 11px;
+
+    --eco-shadow: 0 4px 18px rgba(18, 61, 43, 0.07);
+    --eco-shadow-hover: 0 10px 28px rgba(18, 61, 43, 0.13);
+
+    color-scheme: light;
 }
 
-/* ================================================
-   2. GLOBAL APPLICATION
-================================================ */
+/* =====================================================
+   2. LIGHT MODE
+===================================================== */
 
-html, body, [class*="css"] {
+html[data-theme="light"],
+[data-theme="light"] {
+
+    --eco-bg: #F5F7F2;
+    --eco-surface: #FFFFFF;
+    --eco-surface-alt: #EDF3EC;
+
+    --eco-text: #17231D;
+    --eco-muted: #52645A;
+
+    --eco-border: #DCE5DC;
+    --eco-heading: #176B45;
+
+    --eco-input-bg: #FFFFFF;
+    --eco-sidebar-bg: #FFFFFF;
+
+    --eco-card-shadow: 0 4px 18px rgba(18, 61, 43, 0.06);
+
+    color-scheme: light;
+}
+
+/* =====================================================
+   3. DARK MODE
+===================================================== */
+
+html[data-theme="dark"],
+[data-theme="dark"] {
+
+    --eco-bg: #101914;
+    --eco-surface: #19251E;
+    --eco-surface-alt: #223229;
+
+    --eco-text: #EDF5EF;
+    --eco-muted: #B2C1B6;
+
+    --eco-border: #34483A;
+    --eco-heading: #A8D94F;
+
+    --eco-input-bg: #19251E;
+    --eco-sidebar-bg: #16221B;
+
+    --eco-card-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
+
+    color-scheme: dark;
+}
+
+/* =====================================================
+   4. GLOBAL APPLICATION
+===================================================== */
+
+html,
+body,
+[class*="css"] {
     font-family: 'DM Sans', sans-serif;
 }
 
-.stApp {
-    background-color: var(--eco-paper);
-    color: var(--eco-ink);
-}
-
-[data-testid="stAppViewContainer"] {
-    background: var(--eco-paper);
-}
-
-[data-testid="stMain"] {
-    background: var(--eco-paper);
+.stApp,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"],
+[data-testid="stMainBlockContainer"] {
+    background: var(--eco-bg) !important;
+    color: var(--eco-text) !important;
 }
 
 .block-container {
     max-width: 1440px;
-    padding-top: 2rem;
-    padding-bottom: 3rem;
-    padding-left: 2.5rem;
-    padding-right: 2.5rem;
+    padding: 2rem 2.5rem 3rem;
 }
 
-/* ================================================
-   3. TYPOGRAPHY
-================================================ */
+/* =====================================================
+   5. TYPOGRAPHY
+===================================================== */
 
-h1, h2, h3, h4 {
+h1, h2, h3, h4, h5 {
     font-family: 'DM Sans', sans-serif !important;
-    color: var(--eco-ink);
+    color: var(--eco-heading) !important;
     font-weight: 800 !important;
-    letter-spacing: -0.6px;
+    letter-spacing: -0.5px;
 }
 
 h1 {
-    color: var(--eco-green) !important;
-    font-size: 2.25rem !important;
+    font-size: 2.2rem !important;
 }
 
 h2 {
@@ -387,29 +429,30 @@ h3 {
 }
 
 p, label, .stMarkdown {
+    color: var(--eco-text);
     line-height: 1.65;
 }
 
 [data-testid="stCaptionContainer"] {
-    color: var(--eco-muted);
+    color: var(--eco-muted) !important;
 }
 
-/* ================================================
-   4. SIDEBAR
-================================================ */
+/* =====================================================
+   6. SIDEBAR
+===================================================== */
 
 section[data-testid="stSidebar"] {
-    background: var(--eco-white);
-    border-right: 1px solid var(--eco-line);
+    background: var(--eco-sidebar-bg) !important;
+    border-right: 1px solid var(--eco-border);
     min-width: 260px;
 }
 
 section[data-testid="stSidebar"] > div {
-    background: var(--eco-white);
+    background: var(--eco-sidebar-bg) !important;
 }
 
 section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] {
-    color: var(--eco-ink);
+    color: var(--eco-text);
 }
 
 section[data-testid="stSidebar"] .stButton > button {
@@ -418,28 +461,26 @@ section[data-testid="stSidebar"] .stButton > button {
     border-radius: 11px;
     border: 1px solid transparent;
     background: transparent;
-    color: var(--eco-ink);
+    color: var(--eco-text);
     font-weight: 600;
     text-align: left;
     transition: all 0.2s ease;
 }
 
 section[data-testid="stSidebar"] .stButton > button:hover {
-    background: rgba(168, 217, 79, 0.15);
-    border-color: var(--eco-line);
-    color: var(--eco-green);
+    background: rgba(168, 217, 79, 0.13);
+    border-color: var(--eco-border);
+    color: var(--eco-heading);
 }
 
-/* SIDEBAR EXPANDERS */
-
 section[data-testid="stSidebar"] [data-testid="stExpander"] {
-    border: 1px solid var(--eco-line);
+    border: 1px solid var(--eco-border);
     border-radius: 12px;
-    background: var(--eco-white);
+    background: var(--eco-surface);
     margin-bottom: 8px;
 }
 
-/* SIDEBAR COLLAPSE CONTROLS */
+/* Sidebar controls */
 
 button[data-testid="stSidebarCollapsedControl"],
 button[data-testid="stSidebarCollapseButton"] {
@@ -457,76 +498,80 @@ button[data-testid="stSidebarCollapseButton"] svg {
     stroke: white !important;
 }
 
-/* ================================================
-   5. BUTTON SYSTEM
-================================================ */
+/* =====================================================
+   7. BUTTON SYSTEM
+===================================================== */
 
 .stButton > button {
     min-height: 44px;
     padding: 0.55rem 1.1rem;
     border-radius: 11px;
     font-weight: 700;
-    border: 1px solid var(--eco-line);
+    border: 1px solid var(--eco-border);
+    background: var(--eco-surface);
+    color: var(--eco-text);
     transition: all 0.2s ease;
 }
 
 .stButton > button[kind="primary"] {
     background: var(--eco-green);
-    color: white;
+    color: #FFFFFF;
     border: 1px solid var(--eco-green);
 }
 
 .stButton > button[kind="primary"]:hover {
     background: var(--eco-forest);
     border-color: var(--eco-forest);
-    color: white;
+    color: #FFFFFF;
     box-shadow: var(--eco-shadow);
     transform: translateY(-1px);
 }
 
 .stButton > button:hover {
     border-color: var(--eco-green);
-    color: var(--eco-green);
+    color: var(--eco-heading);
 }
 
-/* ================================================
-   6. INPUTS AND FORMS
-================================================ */
+/* =====================================================
+   8. INPUTS AND FORMS
+===================================================== */
 
 .stTextInput input,
 .stNumberInput input,
 .stTextArea textarea,
+.stDateInput input {
+    background: var(--eco-input-bg) !important;
+    color: var(--eco-text) !important;
+    border-radius: 11px;
+    border-color: var(--eco-border) !important;
+}
+
 .stSelectbox div[data-baseweb="select"],
 .stMultiSelect div[data-baseweb="select"] {
+    background: var(--eco-input-bg);
     border-radius: 11px;
 }
 
-.stTextInput input:focus,
-.stNumberInput input:focus,
-.stTextArea textarea:focus {
-    border-color: var(--eco-green);
-    box-shadow: 0 0 0 1px var(--eco-green);
-}
-
 [data-testid="stForm"] {
-    background: var(--eco-white);
-    border: 1px solid var(--eco-line);
+    background: var(--eco-surface);
+    border: 1px solid var(--eco-border);
     border-radius: var(--eco-radius);
     padding: 20px;
 }
 
-/* ================================================
-   7. ECOLOOP CARDS
-================================================ */
+/* =====================================================
+   9. EXISTING ECOLOOP CARDS
+===================================================== */
 
 .eco-card {
     padding: 22px;
     border-radius: var(--eco-radius);
-    border: 1px solid var(--eco-line);
+    border: 1px solid var(--eco-border);
     border-left: 4px solid var(--eco-lime);
-    background: var(--eco-white);
+    background: var(--eco-surface);
+    color: var(--eco-text);
     margin-bottom: 16px;
-    box-shadow: var(--eco-shadow);
+    box-shadow: var(--eco-card-shadow);
     transition: all 0.2s ease;
 }
 
@@ -538,7 +583,7 @@ button[data-testid="stSidebarCollapseButton"] svg {
 .eco-card-title {
     font-size: 18px;
     font-weight: 800;
-    color: var(--eco-green);
+    color: var(--eco-heading);
     margin-bottom: 8px;
 }
 
@@ -548,57 +593,195 @@ button[data-testid="stSidebarCollapseButton"] svg {
     line-height: 1.7;
 }
 
-/* ================================================
-   8. DASHBOARD METRICS
-================================================ */
+/* =====================================================
+   10. DASHBOARD METRICS
+===================================================== */
 
 [data-testid="stMetric"] {
-    background: var(--eco-white);
+    background: var(--eco-surface);
     padding: 20px;
     border-radius: var(--eco-radius);
-    border: 1px solid var(--eco-line);
+    border: 1px solid var(--eco-border);
     border-top: 3px solid var(--eco-green);
-    box-shadow: var(--eco-shadow);
+    box-shadow: var(--eco-card-shadow);
 }
 
 [data-testid="stMetricLabel"] {
-    color: var(--eco-muted);
+    color: var(--eco-muted) !important;
     font-weight: 600;
 }
 
 [data-testid="stMetricValue"] {
-    color: var(--eco-green);
+    color: var(--eco-heading) !important;
     font-weight: 800;
 }
 
-/* ================================================
-   9. ALERTS AND NOTIFICATIONS
-================================================ */
+/* =====================================================
+   11. NEW HOME DASHBOARD COMPONENTS
+===================================================== */
 
-div[data-testid="stAlert"] {
-    border-radius: 13px;
-    border: 1px solid var(--eco-line);
+/* Main welcome area */
+
+.eco-home-hero {
+    background: linear-gradient(
+        125deg,
+        #123D2B,
+        #176B45 65%,
+        #168C83
+    );
+    color: #FFFFFF;
+    padding: 30px;
+    border-radius: 22px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 26px rgba(18, 61, 43, 0.18);
 }
 
-/* ================================================
-   10. TABLES
-================================================ */
+.eco-home-hero h1,
+.eco-home-hero h2,
+.eco-home-hero p {
+    color: #FFFFFF !important;
+}
+
+.eco-home-hero p {
+    opacity: 0.92;
+}
+
+/* Section headings */
+
+.eco-section-heading {
+    color: var(--eco-heading);
+    font-size: 21px;
+    font-weight: 800;
+    margin: 24px 0 14px;
+}
+
+/* Impact panel */
+
+.eco-impact-panel {
+    background: var(--eco-surface);
+    color: var(--eco-text);
+    border: 1px solid var(--eco-border);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: var(--eco-card-shadow);
+    margin-bottom: 22px;
+}
+
+/* Preview cards */
+
+.eco-preview-card {
+    height: 100%;
+    min-height: 150px;
+    padding: 20px;
+    border: 1px solid var(--eco-border);
+    border-radius: 18px;
+    background: var(--eco-surface);
+    color: var(--eco-text);
+    box-shadow: var(--eco-card-shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.eco-preview-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--eco-shadow-hover);
+}
+
+.eco-preview-card h3 {
+    font-size: 17px !important;
+    margin-bottom: 8px;
+}
+
+.eco-preview-card p {
+    color: var(--eco-muted);
+    font-size: 14px;
+}
+
+/* Preview card colour accents */
+
+.eco-accent-green {
+    border-top: 4px solid var(--eco-green);
+}
+
+.eco-accent-lime {
+    border-top: 4px solid var(--eco-lime);
+}
+
+.eco-accent-teal {
+    border-top: 4px solid var(--eco-teal);
+}
+
+.eco-accent-amber {
+    border-top: 4px solid var(--eco-amber);
+}
+
+.eco-accent-purple {
+    border-top: 4px solid var(--eco-purple);
+}
+
+/* =====================================================
+   12. ADVERTISEMENT PLACEMENTS
+===================================================== */
+
+.eco-ad-slot {
+    background: var(--eco-surface);
+    color: var(--eco-text);
+    border: 1px solid var(--eco-border);
+    border-radius: 18px;
+    padding: 18px;
+    margin: 20px 0;
+    box-shadow: var(--eco-card-shadow);
+    overflow: hidden;
+}
+
+.eco-ad-label {
+    color: var(--eco-muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.eco-ad-slot img,
+.eco-ad-slot video {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+/* =====================================================
+   13. ACTIVITY AND TABLES
+===================================================== */
+
+.eco-activity {
+    background: var(--eco-surface);
+    border: 1px solid var(--eco-border);
+    border-radius: 16px;
+    padding: 18px;
+    color: var(--eco-text);
+}
 
 [data-testid="stDataFrame"] {
     border-radius: 13px;
     overflow: hidden;
-    border: 1px solid var(--eco-line);
-    background: var(--eco-white);
+    border: 1px solid var(--eco-border);
+    background: var(--eco-surface);
 }
 
-/* ================================================
-   11. EXPANDERS AND TABS
-================================================ */
+/* =====================================================
+   14. ALERTS, EXPANDERS AND TABS
+===================================================== */
+
+div[data-testid="stAlert"] {
+    border-radius: 13px;
+    border: 1px solid var(--eco-border);
+}
 
 [data-testid="stExpander"] {
-    border: 1px solid var(--eco-line);
+    border: 1px solid var(--eco-border);
     border-radius: 13px;
-    background: var(--eco-white);
+    background: var(--eco-surface);
 }
 
 .stTabs [data-baseweb="tab-list"] {
@@ -608,11 +791,12 @@ div[data-testid="stAlert"] {
 .stTabs [data-baseweb="tab"] {
     border-radius: 9px 9px 0 0;
     font-weight: 600;
+    color: var(--eco-text);
 }
 
-/* ================================================
-   12. LINKS
-================================================ */
+/* =====================================================
+   15. LINKS AND DIVIDERS
+===================================================== */
 
 a {
     color: var(--eco-teal);
@@ -624,26 +808,19 @@ a:hover {
     text-decoration: underline;
 }
 
-/* ================================================
-   13. DIVIDERS
-================================================ */
-
 hr {
-    border-color: var(--eco-line);
+    border-color: var(--eco-border);
     opacity: 0.8;
 }
 
-/* ================================================
-   14. MOBILE AND TABLET EXPERIENCE
-================================================ */
+/* =====================================================
+   16. MOBILE AND TABLET RESPONSIVENESS
+===================================================== */
 
 @media (max-width: 768px) {
 
     .block-container {
-        padding-top: 1.2rem;
-        padding-bottom: 2rem;
-        padding-left: 1rem;
-        padding-right: 1rem;
+        padding: 1.2rem 1rem 2rem;
     }
 
     h1 {
@@ -658,8 +835,18 @@ hr {
         font-size: 1.15rem !important;
     }
 
-    .eco-card {
+    .eco-card,
+    .eco-preview-card {
         padding: 16px;
+    }
+
+    .eco-home-hero {
+        padding: 21px;
+        border-radius: 17px;
+    }
+
+    .eco-impact-panel {
+        padding: 17px;
     }
 
     [data-testid="stMetric"] {
@@ -675,11 +862,12 @@ hr {
     }
 }
 
-/* ================================================
-   15. ACCESSIBILITY AND MOTION
-================================================ */
+/* =====================================================
+   17. ACCESSIBILITY AND REDUCED MOTION
+===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
@@ -691,9 +879,6 @@ hr {
 
 </style>
 """, unsafe_allow_html=True)
-
-
-
 
 
 # =====================================================
