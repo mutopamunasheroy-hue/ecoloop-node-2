@@ -3646,6 +3646,7 @@ def collection_management_page():
         supabase,
         user_role=user_role
     )
+
 # ---------------------------------------------
 # PAGE ROUTING
 # ---------------------------------------------
@@ -3673,6 +3674,8 @@ PAGE_ROUTES = {
     "Action Gallery": action_gallery_page,
     "Leaderboard": leaderboard_page,
     "Notifications Centre": notifications_page,
+
+    "EcoLoop Assistant": render_ai_assistant,
 
     "Explore & Learn": lambda: render_explore_learn(
         supabase,
