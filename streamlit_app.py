@@ -881,6 +881,87 @@ hr {
 """, unsafe_allow_html=True)
 
 
+
+# -----------------------------------------------------
+# ECOLOOP NODE — BACKGROUND VISIBILITY REPAIR
+# -----------------------------------------------------
+
+st.markdown("""
+<style>
+
+/* Safe default theme variables */
+:root {
+    --eco-bg: #F5F7F2;
+    --eco-surface: #FFFFFF;
+    --eco-surface-alt: #EDF3EC;
+    --eco-text: #17231D;
+    --eco-muted: #52645A;
+    --eco-border: #DCE5DC;
+    --eco-heading: #176B45;
+    --eco-sidebar-bg: #FFFFFF;
+}
+
+/* Dark theme overrides */
+html[data-theme="dark"],
+[data-theme="dark"] {
+    --eco-bg: #101914;
+    --eco-surface: #19251E;
+    --eco-surface-alt: #223229;
+    --eco-text: #EDF5EF;
+    --eco-muted: #B2C1B6;
+    --eco-border: #34483A;
+    --eco-heading: #A8D94F;
+    --eco-sidebar-bg: #16221B;
+}
+
+/* Restore solid application backgrounds */
+html,
+body,
+.stApp,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"],
+[data-testid="stMainBlockContainer"] {
+    background-color: var(--eco-bg) !important;
+    color: var(--eco-text) !important;
+}
+
+/* Restore solid sidebar */
+section[data-testid="stSidebar"],
+section[data-testid="stSidebar"] > div {
+    background-color: var(--eco-sidebar-bg) !important;
+}
+
+/* Restore visible cards and panels */
+.eco-card,
+.eco-preview-card,
+.eco-impact-panel,
+.eco-ad-slot,
+.eco-activity,
+[data-testid="stMetric"],
+[data-testid="stForm"],
+[data-testid="stExpander"] {
+    background-color: var(--eco-surface) !important;
+    color: var(--eco-text) !important;
+    border-color: var(--eco-border) !important;
+}
+
+/* Restore readable text */
+p,
+label,
+[data-testid="stMarkdownContainer"],
+[data-testid="stMetricLabel"] {
+    color: var(--eco-text);
+}
+
+/* Keep headings visible */
+h1, h2, h3, h4 {
+    color: var(--eco-heading) !important;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
 # =====================================================
 # REUSABLE PAGE DESIGN COMPONENTS
 # =====================================================
