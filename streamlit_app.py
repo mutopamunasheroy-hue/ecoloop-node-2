@@ -1164,31 +1164,13 @@ def navigate_to(page):
 
         if page in pages:
             st.session_state["main_category"] = category
-            break
-
-
-
+            break  
 
 
 
 # =====================================================
 # ECOPULSE — RESPONSIVE NAVIGATION
 # =====================================================
-
-def _open_ecoloop_section(category):
-
-    if category == "Home":
-        st.session_state.pop("navigation_parent", None)
-        navigate_to("Home")
-        st.rerun()
-        return
-
-    st.session_state["current_page"] = (
-        f"__section__:{category}"
-    )
-    st.session_state["main_category"] = category
-    st.rerun()
-
 
 def render_navigation():
 
@@ -1210,9 +1192,10 @@ def render_navigation():
 
     .ecopulse-nav-heading {
         color: #24243B;
-        font-size: 14px;
-        font-weight: 800;
-        margin: 8px 0 12px 0;
+        font-size: 16px;
+        font-weight: 900;
+        margin: 12px 0 16px 0;
+        letter-spacing: .4px;
     }
 
     /* Four columns on larger screens */
@@ -1225,7 +1208,7 @@ def render_navigation():
     ) {
         display: grid !important;
         grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-        gap: 10px !important;
+        gap: 12px !important;
     }
 
     div[data-testid="stHorizontalBlock"]:has(
@@ -1239,65 +1222,75 @@ def render_navigation():
         flex: unset !important;
     }
 
-    /* Colourful navigation cards */
+    /* Individual section colours */
 
     .st-key-ecopulse_nav_home button {
         background: #7544D8 !important;
-        color: white !important;
     }
 
     .st-key-ecopulse_nav_ecoloop button {
         background: #16864B !important;
-        color: white !important;
     }
 
     .st-key-ecopulse_nav_community button {
         background: #E34B91 !important;
-        color: white !important;
     }
 
     .st-key-ecopulse_nav_learn button {
         background: #3188D8 !important;
-        color: white !important;
     }
 
     .st-key-ecopulse_nav_market button {
         background: #E69A27 !important;
-        color: white !important;
     }
 
     .st-key-ecopulse_nav_assistant button {
         background: #159E9A !important;
-        color: white !important;
     }
 
     .st-key-ecopulse_nav_account button {
         background: #8B5CC7 !important;
-        color: white !important;
     }
 
     .st-key-ecopulse_nav_admin button {
         background: #C58A24 !important;
-        color: white !important;
     }
 
+    /* Extra-bold, prominent navigation cards */
+
     [class*="st-key-ecopulse_nav_"] button {
-        min-height: 58px !important;
+        min-height: 112px !important;
+        height: 112px !important;
+        padding: 16px 10px !important;
         border: none !important;
-        border-radius: 15px !important;
-        font-size: 13px !important;
-        font-weight: 800 !important;
-        box-shadow: 0 4px 12px rgba(35, 35, 70, .10);
-        transition: transform .2s ease, box-shadow .2s ease;
+        border-radius: 19px !important;
+        color: #FFFFFF !important;
+        font-size: 19px !important;
+        font-weight: 900 !important;
+        line-height: 1.3 !important;
+        box-shadow: 0 6px 16px rgba(35, 35, 70, .15) !important;
+        transition: transform .2s ease, box-shadow .2s ease !important;
+    }
+
+    [class*="st-key-ecopulse_nav_"] button p {
+        color: #FFFFFF !important;
+        font-size: 19px !important;
+        font-weight: 900 !important;
+        line-height: 1.3 !important;
     }
 
     [class*="st-key-ecopulse_nav_"] button:hover {
         filter: brightness(1.08);
-        transform: translateY(-2px);
-        box-shadow: 0 7px 16px rgba(35, 35, 70, .16);
+        transform: translateY(-3px);
+        box-shadow: 0 9px 20px rgba(35, 35, 70, .20) !important;
     }
 
-    /* Phone: two columns, four rows */
+    [class*="st-key-ecopulse_nav_"] button:focus {
+        border: 2px solid #FFFFFF !important;
+        outline: 2px solid #24243B !important;
+    }
+
+    /* Phone: two columns and four rows */
 
     @media (max-width: 700px) {
 
@@ -1308,60 +1301,21 @@ def render_navigation():
             .st-key-ecopulse_nav_market
         ) {
             grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            gap: 8px !important;
+            gap: 9px !important;
         }
 
         [class*="st-key-ecopulse_nav_"] button {
-            min-height: 55px !important;
-            font-size: 12px !important;
-            border-radius: 13px !important;
+            min-height: 100px !important;
+            height: 100px !important;
+            padding: 12px 6px !important;
+            border-radius: 16px !important;
+            font-size: 16px !important;
         }
-    }
 
-    /* Section landing pages */
-
-    .ecopulse-section-hero {
-        padding: 25px;
-        border-radius: 20px;
-        margin: 10px 0 22px 0;
-        color: white;
-        box-shadow: 0 8px 22px rgba(35, 35, 70, .10);
-    }
-
-    .ecopulse-section-hero h2 {
-        color: white !important;
-        font-size: 26px;
-        font-weight: 850;
-        margin: 0 0 7px 0;
-    }
-
-    .ecopulse-section-hero p {
-        color: white !important;
-        font-size: 14px;
-        margin: 0;
-        opacity: .94;
-    }
-
-    .ecopulse-subsection-card {
-        background: white;
-        border: 1px solid #E9EAF2;
-        border-radius: 16px;
-        padding: 17px;
-        min-height: 95px;
-        margin-bottom: 8px;
-    }
-
-    .ecopulse-subsection-card h4 {
-        color: #24243B;
-        font-size: 16px;
-        font-weight: 800;
-        margin: 0 0 5px 0;
-    }
-
-    .ecopulse-subsection-card p {
-        color: #73758A;
-        font-size: 12px;
-        margin: 0;
+        [class*="st-key-ecopulse_nav_"] button p {
+            font-size: 16px !important;
+            font-weight: 900 !important;
+        }
     }
 
     </style>
@@ -1451,8 +1405,6 @@ def render_navigation():
                 use_container_width=True
             ):
                 _open_ecoloop_section("Administration")
-
-
 
 
 
