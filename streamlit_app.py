@@ -1166,105 +1166,450 @@ def navigate_to(page):
             break
 
 
+
+
+
+
 # =====================================================
-# SIDEBAR NAVIGATION
+# ECOPULSE — RESPONSIVE NAVIGATION
 # =====================================================
+
+def _open_ecoloop_section(category):
+
+    if category == "Home":
+        navigate_to("Home")
+        st.rerun()
+        return
+
+    st.session_state["current_page"] = (
+        f"__section__:{category}"
+    )
+    st.session_state["main_category"] = category
+    st.rerun()
+
 
 def render_navigation():
 
-    with st.sidebar:
+    # -----------------------------------------------
+    # RESPONSIVE NAVIGATION STYLES
+    # -----------------------------------------------
 
-        st.markdown(
-            f"""
-            <div style="padding: 10px 4px 18px 4px;">
-                <h2 style="margin-bottom:0;">
-                    ♻️ EcoLoop Node
-                </h2>
-                <p style="font-size:12px; opacity:0.75;">
-                    Powered by NGIH
-                </p>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
+    st.markdown("""
+    <style>
 
-        st.divider()
+    .ecopulse-nav-heading {
+        color: #24243B;
+        font-size: 14px;
+        font-weight: 800;
+        margin: 8px 0 12px 0;
+    }
 
-        selected_category = st.session_state.get(
-            "main_category",
-            "Home"
-        )
+    /* Four columns on larger screens */
 
-        if selected_category not in NAVIGATION:
-            selected_category = "Home"
+    div[data-testid="stHorizontalBlock"]:has(
+        .st-key-ecopulse_nav_home
+    ),
+    div[data-testid="stHorizontalBlock"]:has(
+        .st-key-ecopulse_nav_market
+    ) {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
 
-        for category, pages in NAVIGATION.items():
+    div[data-testid="stHorizontalBlock"]:has(
+        .st-key-ecopulse_nav_home
+    ) > div,
+    div[data-testid="stHorizontalBlock"]:has(
+        .st-key-ecopulse_nav_market
+    ) > div {
+        width: auto !important;
+        min-width: 0 !important;
+        flex: unset !important;
+    }
 
-            with st.expander(
-                category,
-                expanded=(selected_category == category)
-            ):
+    /* Colourful navigation cards */
 
-                for page in pages:
+    .st-key-ecopulse_nav_home button {
+        background: #7544D8 !important;
+        color: white !important;
+    }
 
-                    if category == "EcoLoop Market":
-                        is_current = (
-                            st.session_state.get("current_page")
-                            == "EcoLoop Market"
-                            and st.session_state.get(
-                                "market_section",
-                                "Browse Market"
-                            ) == page
-                        )
-                    else:
-                        is_current = (
-                            st.session_state.get("current_page")
-                            == page
-                        )
+    .st-key-ecopulse_nav_ecoloop button {
+        background: #16864B !important;
+        color: white !important;
+    }
 
-                    if st.button(
-                        f"{'● ' if is_current else ''}{page}",
-                        key=f"nav_{page}",
-                        use_container_width=True
-                    ):
-                        navigate_to(page)
-                        st.rerun()
+    .st-key-ecopulse_nav_community button {
+        background: #E34B91 !important;
+        color: white !important;
+    }
 
-        # Administrator navigation
+    .st-key-ecopulse_nav_learn button {
+        background: #3188D8 !important;
+        color: white !important;
+    }
+
+    .st-key-ecopulse_nav_market button {
+        background: #E69A27 !important;
+        color: white !important;
+    }
+
+    .st-key-ecopulse_nav_assistant button {
+        background: #159E9A !important;
+        color: white !important;
+    }
+
+    .st-key-ecopulse_nav_account button {
+        background: #8B5CC7 !important;
+        color: white !important;
+    }
+
+    .st-key-ecopulse_nav_admin button {
+        background: #C58A24 !important;
+        color: white !important;
+    }
+
+    [class*="st-key-ecopulse_nav_"] button {
+        min-height: 58px !important;
+        border: none !important;
+        border-radius: 15px !important;
+        font-size: 13px !important;
+        font-weight: 800 !important;
+        box-shadow: 0 4px 12px rgba(35, 35, 70, .10);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    [class*="st-key-ecopulse_nav_"] button:hover {
+        filter: brightness(1.08);
+        transform: translateY(-2px);
+        box-shadow: 0 7px 16px rgba(35, 35, 70, .16);
+    }
+
+    /* Phone: two columns, four rows */
+
+    @media (max-width: 700px) {
+
+        div[data-testid="stHorizontalBlock"]:has(
+            .st-key-ecopulse_nav_home
+        ),
+        div[data-testid="stHorizontalBlock"]:has(
+            .st-key-ecopulse_nav_market
+        ) {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+        }
+
+        [class*="st-key-ecopulse_nav_"] button {
+            min-height: 55px !important;
+            font-size: 12px !important;
+            border-radius: 13px !important;
+        }
+    }
+
+    /* Section landing pages */
+
+    .ecopulse-section-hero {
+        padding: 25px;
+        border-radius: 20px;
+        margin: 10px 0 22px 0;
+        color: white;
+        box-shadow: 0 8px 22px rgba(35, 35, 70, .10);
+    }
+
+    .ecopulse-section-hero h2 {
+        color: white !important;
+        font-size: 26px;
+        font-weight: 850;
+        margin: 0 0 7px 0;
+    }
+
+    .ecopulse-section-hero p {
+        color: white !important;
+        font-size: 14px;
+        margin: 0;
+        opacity: .94;
+    }
+
+    .ecopulse-subsection-card {
+        background: white;
+        border: 1px solid #E9EAF2;
+        border-radius: 16px;
+        padding: 17px;
+        min-height: 95px;
+        margin-bottom: 8px;
+    }
+
+    .ecopulse-subsection-card h4 {
+        color: #24243B;
+        font-size: 16px;
+        font-weight: 800;
+        margin: 0 0 5px 0;
+    }
+
+    .ecopulse-subsection-card p {
+        color: #73758A;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    </style>
+    """, unsafe_allow_html=True)
+
+    # -----------------------------------------------
+    # EIGHT MAIN SECTIONS
+    # -----------------------------------------------
+
+    st.markdown(
+        '<div class="ecopulse-nav-heading">'
+        'EXPLORE ECOLOOP</div>',
+        unsafe_allow_html=True
+    )
+
+    # First row
+
+    first_row = st.columns(4)
+
+    with first_row[0]:
+        if st.button(
+            "🏠 Home",
+            key="ecopulse_nav_home",
+            use_container_width=True
+        ):
+            _open_ecoloop_section("Home")
+
+    with first_row[1]:
+        if st.button(
+            "♻️ EcoLoop",
+            key="ecopulse_nav_ecoloop",
+            use_container_width=True
+        ):
+            _open_ecoloop_section("EcoLoop")
+
+    with first_row[2]:
+        if st.button(
+            "👥 Community",
+            key="ecopulse_nav_community",
+            use_container_width=True
+        ):
+            _open_ecoloop_section("Community")
+
+    with first_row[3]:
+        if st.button(
+            "📚 Learn & Grow",
+            key="ecopulse_nav_learn",
+            use_container_width=True
+        ):
+            _open_ecoloop_section("Learn & Grow")
+
+    # Second row
+
+    second_row = st.columns(4)
+
+    with second_row[0]:
+        if st.button(
+            "🛍️ Market",
+            key="ecopulse_nav_market",
+            use_container_width=True
+        ):
+            _open_ecoloop_section("EcoLoop Market")
+
+    with second_row[1]:
+        if st.button(
+            "🤖 AI Assistant",
+            key="ecopulse_nav_assistant",
+            use_container_width=True
+        ):
+            _open_ecoloop_section("AI Assistant")
+
+    with second_row[2]:
+        if st.button(
+            "👤 Account",
+            key="ecopulse_nav_account",
+            use_container_width=True
+        ):
+            _open_ecoloop_section("Account")
+
+    with second_row[3]:
 
         if is_admin():
 
-            with st.expander(
-                "Administration",
-                expanded=(
-                    st.session_state.get("current_page")
-                    in ADMIN_PAGES
-                )
+            if st.button(
+                "🛡️ Administration",
+                key="ecopulse_nav_admin",
+                use_container_width=True
             ):
+                _open_ecoloop_section("Administration")
 
-                for page in ADMIN_PAGES:
 
-                    is_current = (
-                        st.session_state.get("current_page")
-                        == page
-                    )
+# =====================================================
+# ECOPULSE — SECTION LANDING PAGES
+# =====================================================
 
-                    if st.button(
-                        f"{'● ' if is_current else ''}{page}",
-                        key=f"admin_nav_{page}",
-                        use_container_width=True
-                    ):
-                        navigate_to(page)
-                        st.rerun()
+def render_section_landing_page(category):
+
+    section_data = {
+        "EcoLoop": {
+            "icon": "♻️",
+            "colour": "#16864B",
+            "description": (
+                "Manage your environmental activities "
+                "and track your impact."
+            )
+        },
+        "Community": {
+            "icon": "👥",
+            "colour": "#E34B91",
+            "description": (
+                "Connect, participate and make an impact "
+                "alongside your community."
+            )
+        },
+        "Learn & Grow": {
+            "icon": "📚",
+            "colour": "#3188D8",
+            "description": (
+                "Discover learning resources and grow "
+                "your environmental knowledge."
+            )
+        },
+        "EcoLoop Market": {
+            "icon": "🛍️",
+            "colour": "#E69A27",
+            "description": (
+                "Explore materials, listings and "
+                "marketplace opportunities."
+            )
+        },
+        "AI Assistant": {
+            "icon": "🤖",
+            "colour": "#159E9A",
+            "description": (
+                "Get guidance from the EcoLoop Assistant."
+            )
+        },
+        "Account": {
+            "icon": "👤",
+            "colour": "#8B5CC7",
+            "description": (
+                "Manage your account and explore NGIH information."
+            )
+        },
+        "Administration": {
+            "icon": "🛡️",
+            "colour": "#C58A24",
+            "description": (
+                "Authorised management and administration tools."
+            )
+        }
+    }
+
+    # Home remains the actual Home dashboard.
+
+    if category == "Home":
+        navigate_to("Home")
+        st.rerun()
+        return
+
+    # Protect administration.
+
+    if category == "Administration" and not is_admin():
+        st.error("You are not authorised to access Administration.")
+        navigate_to("Home")
+        st.rerun()
+        return
+
+    config = section_data.get(category)
+
+    if not config:
+        st.error("This section could not be found.")
+        return
+
+    st.markdown(
+        f"""
+        <div class="ecopulse-section-hero"
+             style="background:{config['colour']};">
+            <h2>{config['icon']} {html.escape(category)}</h2>
+            <p>{html.escape(config['description'])}</p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    # Get the existing subsections.
+
+    if category == "Administration":
+        pages = ADMIN_PAGES
+    else:
+        pages = NAVIGATION.get(category, [])
+
+    page_descriptions = {
+        "EcoLoop Nodes": "Explore environmental collection stations.",
+        "Record Waste": "Submit your environmental contributions.",
+        "Collection Management": "Manage collection activities.",
+        "Environmental Impact": "View environmental impact information.",
+        "Community Groups": "Connect with environmental groups.",
+        "Challenges": "Participate in environmental challenges.",
+        "Action Gallery": "Explore community environmental activities.",
+        "Leaderboard": "View community rankings.",
+        "Notifications Centre": "View your notifications.",
+        "Explore & Learn": "Access environmental learning resources.",
+        "Eco Quizzes": "Test your environmental knowledge.",
+        "Browse Market": "Explore marketplace listings.",
+        "Create Listing": "Create a marketplace listing.",
+        "My Listings": "Manage your listings.",
+        "Saved Listings": "View your saved listings.",
+        "Wanted Materials": "Explore requested materials.",
+        "EcoLoop Assistant": "Get help from your AI assistant.",
+        "My Profile": "View and manage your profile.",
+        "About NGIH": "Learn about Next Gen Impact Hub."
+    }
+
+    st.markdown(
+        '<h3 class="eco-section-heading">Explore this section</h3>',
+        unsafe_allow_html=True
+    )
+
+    if pages:
+
+        columns = st.columns(2)
+
+        for index, page in enumerate(pages):
+
+            with columns[index % 2]:
+
+                description = page_descriptions.get(
+                    page,
+                    "Open this section."
+                )
+
+                st.markdown(
+                    f"""
+                    <div class="ecopulse-subsection-card">
+                        <h4>{html.escape(page)}</h4>
+                        <p>{html.escape(description)}</p>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+
+                if st.button(
+                    f"Open {page} →",
+                    key=f"section_{category}_{index}",
+                    use_container_width=True
+                ):
+                    navigate_to(page)
+                    st.rerun()
+
+    # Account status and logout remain accessible.
+
+    if category == "Account":
 
         st.divider()
-
-        # Account status
 
         if is_logged_in():
 
             profile = st.session_state.get("profile") or {}
-
             display_name = profile.get(
                 "full_name",
                 "EcoLoop Member"
@@ -1274,7 +1619,7 @@ def render_navigation():
 
             if st.button(
                 "Log Out",
-                key="sidebar_logout",
+                key="ecopulse_account_logout",
                 use_container_width=True
             ):
                 clear_user_session()
@@ -1286,11 +1631,13 @@ def render_navigation():
 
             if st.button(
                 "Log In",
-                key="sidebar_login",
+                key="ecopulse_account_login",
                 use_container_width=True
             ):
                 navigate_to("Login")
                 st.rerun()
+
+
 
 # =====================================================
 # PAGE 1 — HOME DASHBOARD
@@ -4218,8 +4565,8 @@ PAGE_ROUTES = {
 # RENDER NAVIGATION
 # ---------------------------------------------
 
-render_navigation()
 show_app_header()
+render_navigation()
 
 
 # ---------------------------------------------
@@ -4231,13 +4578,17 @@ current_page = st.session_state.get(
     "Home"
 )
 
-selected_page = PAGE_ROUTES.get(
-    current_page,
-    home_page
-)
+if str(current_page).startswith("__section__:"):
+    section_name = str(current_page).split(":", 1)[1]
+    render_section_landing_page(section_name)
 
-selected_page()
+else:
+    selected_page = PAGE_ROUTES.get(
+        current_page,
+        home_page
+    )
 
+    selected_page()
 # ---------------------------------------------
 # NGIH FOOTER — ECOLOOP NODE
 # ---------------------------------------------
