@@ -159,7 +159,7 @@ def _dashboard_styles():
         line-height: 1.2;
     }
 
-    /* Navigation section cards */
+    /* Home feature cards */
 
     .eco-section-card {
         min-height: 155px;
@@ -208,7 +208,7 @@ def _dashboard_styles():
     div.stButton > button {
         border-radius: 12px;
         font-weight: 700;
-        min-height: 42px;
+        min-height: 44px;
         transition: all .2s ease;
     }
 
@@ -270,23 +270,30 @@ def _dashboard_styles():
         margin-bottom: 16px;
     }
 
-    [data-testid="stMetric"] {
-        background: #FFFFFF;
-        border: 1px solid #E9EAF2;
-        border-radius: 15px;
-        padding: 13px;
-        box-shadow: 0 3px 12px rgba(38, 38, 75, .04);
+    /* Quick Action button colours */
+
+    .st-key-ecopulse_action_record div[data-testid="stButton"] button {
+        background: #16864B !important;
+        color: #FFFFFF !important;
+        border: 1px solid #16864B !important;
     }
 
-    [data-testid="stMetricLabel"] {
-        color: #73758A;
-        font-size: 12px;
-        font-weight: 650;
+    .st-key-ecopulse_action_impact div[data-testid="stButton"] button {
+        background: #7544D8 !important;
+        color: #FFFFFF !important;
+        border: 1px solid #7544D8 !important;
     }
 
-    [data-testid="stMetricValue"] {
-        color: #24243B;
-        font-weight: 850;
+    .st-key-ecopulse_action_leaderboard div[data-testid="stButton"] button {
+        background: #3188D8 !important;
+        color: #FFFFFF !important;
+        border: 1px solid #3188D8 !important;
+    }
+
+    .st-key-ecopulse_action_record div[data-testid="stButton"] button:hover,
+    .st-key-ecopulse_action_impact div[data-testid="stButton"] button:hover,
+    .st-key-ecopulse_action_leaderboard div[data-testid="stButton"] button:hover {
+        filter: brightness(.92);
     }
 
     /* Mobile */
@@ -309,7 +316,7 @@ def _dashboard_styles():
         }
 
         .eco-section-card {
-            min-height: 145px;
+            min-height: 155px;
             padding: 15px;
             border-radius: 16px;
         }
@@ -437,7 +444,7 @@ def render_home_dashboard(
     )
 
     # -------------------------------------------------
-    # HERO
+    # 1. MAIN WELCOME BANNER
     # -------------------------------------------------
 
     st.markdown(
@@ -458,7 +465,20 @@ def render_home_dashboard(
         )
 
     # -------------------------------------------------
-    # GUEST VIEW
+    # 2. ADVERTISEMENT
+    # -------------------------------------------------
+
+    _render_advertisement()
+
+    # -------------------------------------------------
+    # 3. EXISTING COMMUNITY LEADERBOARD
+    # -------------------------------------------------
+
+    if callable(leaderboard_renderer):
+        leaderboard_renderer()
+
+    # -------------------------------------------------
+    # 4. GUEST VIEW
     # -------------------------------------------------
 
     if not is_logged_in():
@@ -540,7 +560,7 @@ def render_home_dashboard(
         return
 
     # -------------------------------------------------
-    # MEMBER WELCOME
+    # 5. MEMBER WELCOME
     # -------------------------------------------------
 
     profile = st.session_state.get("profile") or {}
@@ -567,7 +587,7 @@ def render_home_dashboard(
     )
 
     # -------------------------------------------------
-    # LOAD CONTRIBUTIONS
+    # 6. LOAD CONTRIBUTIONS AND PRESERVE CALCULATIONS
     # -------------------------------------------------
 
     contributions = []
@@ -578,6 +598,7 @@ def render_home_dashboard(
     if supabase and user_id:
 
         try:
+
             response = (
                 supabase.table("waste_contributions")
                 .select(
@@ -612,7 +633,7 @@ def render_home_dashboard(
             )
 
     # -------------------------------------------------
-    # POINTS
+    # 7. PRESERVE USER POINTS RETRIEVAL
     # -------------------------------------------------
 
     total_points = 0
@@ -626,61 +647,7 @@ def render_home_dashboard(
             total_points = 0
 
     # -------------------------------------------------
-    # IMPACT OVERVIEW
-    # -------------------------------------------------
-
-    st.markdown(
-        '<h3 class="eco-section-heading">'
-        'Your EcoLoop Overview</h3>',
-        unsafe_allow_html=True
-    )
-
-    st.markdown(
-        '<p class="eco-section-subtitle">'
-        'A snapshot of your recorded environmental activity.</p>',
-        unsafe_allow_html=True
-    )
-
-    metric_columns = st.columns(4)
-
-    metrics = [
-        ("📦", "Total Submissions", len(contributions)),
-        ("♻️", "Verified Waste", f"{verified_weight:.2f} kg"),
-        ("⭐", "Points Earned", total_points),
-        ("⏳", "Pending Verification", pending_count),
-    ]
-
-    for column, metric in zip(metric_columns, metrics):
-
-        with column:
-            _render_impact_card(
-                metric[0],
-                metric[1],
-                metric[2]
-            )
-
-    # -------------------------------------------------
-    # EXISTING LEADERBOARD
-    # -------------------------------------------------
-
-    if callable(leaderboard_renderer):
-
-        st.markdown(
-            '<h3 class="eco-section-heading">'
-            'Community Leaderboard</h3>',
-            unsafe_allow_html=True
-        )
-
-        leaderboard_renderer()
-
-    # -------------------------------------------------
-    # ADVERTISEMENT
-    # -------------------------------------------------
-
-    _render_advertisement()
-
-    # -------------------------------------------------
-    # EXPLORE ALL MAIN SECTIONS
+    # 8. EXISTING HOME FEATURE CARDS
     # -------------------------------------------------
 
     st.markdown(
@@ -749,7 +716,9 @@ def render_home_dashboard(
     if callable(admin_check):
 
         try:
+
             if admin_check():
+
                 features.append(
                     (
                         "Administration",
@@ -783,14 +752,7 @@ def render_home_dashboard(
             )
 
     # -------------------------------------------------
-    # ADMIN STUDIO ACCESS
-    # -------------------------------------------------
-
-    # Administration is represented by its own
-    # coloured section card above for authorised users.
-
-    # -------------------------------------------------
-    # RECENT CONTRIBUTIONS
+    # 9. RECENT CONTRIBUTIONS
     # -------------------------------------------------
 
     st.markdown(
@@ -834,7 +796,7 @@ def render_home_dashboard(
         )
 
     # -------------------------------------------------
-    # QUICK ACTIONS
+    # 10. QUICK ACTIONS
     # -------------------------------------------------
 
     st.markdown(
@@ -846,33 +808,39 @@ def render_home_dashboard(
 
     with action_columns[0]:
 
-        if st.button(
-            "♻️ Record Waste",
-            key="ecopulse_quick_record_waste",
-            use_container_width=True
-        ):
-            _go_to_page(navigate_to, "Record Waste")
+        with st.container(key="ecopulse_action_record"):
+
+            if st.button(
+                "♻️ Record Waste",
+                key="ecopulse_quick_record_waste",
+                use_container_width=True
+            ):
+                _go_to_page(navigate_to, "Record Waste")
 
     with action_columns[1]:
 
-        if st.button(
-            "📊 View Impact",
-            key="ecopulse_quick_view_impact",
-            use_container_width=True
-        ):
-            _go_to_page(navigate_to, "Environmental Impact")
+        with st.container(key="ecopulse_action_impact"):
+
+            if st.button(
+                "📊 View Impact",
+                key="ecopulse_quick_view_impact",
+                use_container_width=True
+            ):
+                _go_to_page(navigate_to, "Environmental Impact")
 
     with action_columns[2]:
 
-        if st.button(
-            "🏆 Leaderboard",
-            key="ecopulse_quick_leaderboard",
-            use_container_width=True
-        ):
-            _go_to_page(navigate_to, "Leaderboard")
+        with st.container(key="ecopulse_action_leaderboard"):
+
+            if st.button(
+                "🏆 Leaderboard",
+                key="ecopulse_quick_leaderboard",
+                use_container_width=True
+            ):
+                _go_to_page(navigate_to, "Leaderboard")
 
     # -------------------------------------------------
-    # COMMUNITY MESSAGE
+    # 11. COMMUNITY MESSAGE
     # -------------------------------------------------
 
     st.markdown(
