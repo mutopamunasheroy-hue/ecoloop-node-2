@@ -1443,6 +1443,12 @@ def render_navigation():
                 _open_ecoloop_section("Administration")
 
 
+
+
+    
+                
+
+
 # =====================================================
 # ECOPULSE — SECTION LANDING PAGES
 # =====================================================
@@ -1526,16 +1532,82 @@ def render_section_landing_page(category):
         st.error("This section could not be found.")
         return
 
+    colour = config["colour"]
+
+    # Match subsection buttons to the main navigation cards.
+
+    st.markdown(
+        f"""
+        <style>
+        div[class*="st-key-ecopulse_subsection_"] button {{
+            background-color: {colour} !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 15px !important;
+            min-height: 58px !important;
+            height: 58px !important;
+            padding: 8px 12px !important;
+            font-size: 13px !important;
+            font-weight: 800 !important;
+            gap: 10px !important;
+            box-shadow: 0 3px 9px rgba(0,0,0,0.10) !important;
+            transition: all 0.2s ease !important;
+        }}
+
+        div[class*="st-key-ecopulse_subsection_"] button:hover {{
+            filter: brightness(0.92);
+            border: none !important;
+            color: white !important;
+            transform: translateY(-1px);
+        }}
+
+        div[class*="st-key-ecopulse_subsection_"] button p {{
+            color: white !important;
+            font-size: 13px !important;
+            font-weight: 800 !important;
+        }}
+
+        @media (max-width: 768px) {{
+            div[class*="st-key-ecopulse_subsection_"] button {{
+                min-height: 55px !important;
+                height: 55px !important;
+                border-radius: 13px !important;
+                padding: 7px 8px !important;
+                font-size: 12px !important;
+                gap: 8px !important;
+            }}
+
+            div[class*="st-key-ecopulse_subsection_"] button p {{
+                font-size: 12px !important;
+            }}
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True
+    )
+
+    # Section heading.
+
     st.markdown(
         f"""
         <div class="ecopulse-section-hero"
-             style="background:{config['colour']};">
+             style="background:{colour};">
             <h2>{config['icon']} {html.escape(category)}</h2>
             <p>{html.escape(config['description'])}</p>
         </div>
         """,
         unsafe_allow_html=True
     )
+
+    # Back to Home.
+
+    if st.button(
+        "← Back to Home",
+        key=f"ecopulse_back_home_{category}",
+        use_container_width=True
+    ):
+        navigate_to("Home")
+        st.rerun()
 
     # Get the existing subsections.
 
@@ -1566,6 +1638,28 @@ def render_section_landing_page(category):
         "About NGIH": "Learn about Next Gen Impact Hub."
     }
 
+    page_icons = {
+        "EcoLoop Nodes": "📍",
+        "Record Waste": "♻️",
+        "Collection Management": "🚛",
+        "Environmental Impact": "🌍",
+        "Community Groups": "👥",
+        "Challenges": "🎯",
+        "Action Gallery": "📸",
+        "Leaderboard": "🏆",
+        "Notifications Centre": "🔔",
+        "Explore & Learn": "📚",
+        "Eco Quizzes": "🧠",
+        "Browse Market": "🛍️",
+        "Create Listing": "➕",
+        "My Listings": "📋",
+        "Saved Listings": "🔖",
+        "Wanted Materials": "🔎",
+        "EcoLoop Assistant": "🤖",
+        "My Profile": "👤",
+        "About NGIH": "🌱"
+    }
+
     st.markdown(
         '<h3 class="eco-section-heading">Explore this section</h3>',
         unsafe_allow_html=True
@@ -1584,19 +1678,20 @@ def render_section_landing_page(category):
                     "Open this section."
                 )
 
-                st.markdown(
-                    f"""
-                    <div class="ecopulse-subsection-card">
-                        <h4>{html.escape(page)}</h4>
-                        <p>{html.escape(description)}</p>
-                    </div>
-                    """,
-                    unsafe_allow_html=True
+                icon = page_icons.get(page, "📌")
+
+                # Stable key for each subsection button.
+
+                page_slug = "".join(
+                    character.lower() if character.isalnum() else "_"
+                    for character in page
                 )
 
                 if st.button(
-                    f"Open {page} →",
-                    key=f"section_{category}_{index}",
+                    f"{icon}  {page}",
+                    key=f"ecopulse_subsection_{page_slug}",
+                    help=description,
+                    type="primary",
                     use_container_width=True
                 ):
                     navigate_to(page)
@@ -1637,7 +1732,6 @@ def render_section_landing_page(category):
             ):
                 navigate_to("Login")
                 st.rerun()
-
 
 
 
