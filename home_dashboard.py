@@ -40,12 +40,7 @@ def _dashboard_styles():
     st.markdown("""
     <style>
 
-    /* Main dashboard background */
-
-    [data-testid="stAppViewContainer"] {
-        background: #F6F7FC;
-    }
-
+    [data-testid="stAppViewContainer"],
     [data-testid="stMain"] {
         background: #F6F7FC;
     }
@@ -56,7 +51,7 @@ def _dashboard_styles():
         max-width: 1400px;
     }
 
-    /* Welcome hero */
+    /* Welcome banner */
 
     .eco-pulse-hero {
         position: relative;
@@ -81,32 +76,33 @@ def _dashboard_styles():
     }
 
     .eco-pulse-hero h1 {
-        font-size: clamp(26px, 4vw, 38px);
-        font-weight: 850;
-        letter-spacing: -1px;
+        font-size: clamp(28px, 4vw, 40px);
+        font-weight: 900;
+        letter-spacing: -.8px;
         margin: 0 0 9px 0;
     }
 
     .eco-pulse-hero h2 {
-        font-size: clamp(23px, 3vw, 32px);
-        font-weight: 800;
+        font-size: clamp(25px, 3vw, 34px);
+        font-weight: 900;
         margin: 0 0 8px 0;
     }
 
     .eco-pulse-hero p {
-        font-size: 15px;
+        font-size: 16px;
+        font-weight: 600;
         line-height: 1.6;
-        opacity: .93;
+        opacity: .96;
         margin: 0;
     }
 
     .eco-hero-tag {
         display: inline-block;
-        font-size: 11px;
-        font-weight: 800;
+        font-size: 12px;
+        font-weight: 900;
         letter-spacing: 1.2px;
         text-transform: uppercase;
-        padding: 6px 11px;
+        padding: 7px 12px;
         border-radius: 20px;
         margin-bottom: 13px;
         color: #FFFFFF;
@@ -117,54 +113,25 @@ def _dashboard_styles():
 
     .eco-section-heading {
         color: #24243B;
-        font-size: 23px;
-        font-weight: 850;
+        font-size: 25px;
+        font-weight: 900;
         letter-spacing: -.5px;
         margin: 27px 0 14px 0;
     }
 
     .eco-section-subtitle {
-        color: #73758A;
-        font-size: 13px;
+        color: #5F6178;
+        font-size: 15px;
+        font-weight: 600;
         margin: -8px 0 17px 0;
-    }
-
-    /* Impact cards */
-
-    .eco-impact-card {
-        background: #FFFFFF;
-        border: 1px solid #E9EAF2;
-        border-radius: 17px;
-        padding: 17px 15px;
-        min-height: 118px;
-        box-shadow: 0 4px 15px rgba(38, 38, 75, .045);
-    }
-
-    .eco-impact-icon {
-        font-size: 21px;
-        margin-bottom: 9px;
-    }
-
-    .eco-impact-label {
-        color: #73758A;
-        font-size: 12px;
-        font-weight: 650;
-        margin-bottom: 5px;
-    }
-
-    .eco-impact-value {
-        color: #24243B;
-        font-size: clamp(19px, 2.5vw, 25px);
-        font-weight: 850;
-        line-height: 1.2;
     }
 
     /* Home feature cards */
 
     .eco-section-card {
-        min-height: 155px;
-        padding: 20px;
-        border-radius: 19px;
+        min-height: 180px;
+        padding: 21px;
+        border-radius: 20px;
         margin-bottom: 9px;
         background: #FFFFFF;
         border: 1px solid #E9EAF2;
@@ -179,36 +146,38 @@ def _dashboard_styles():
 
     .eco-section-icon {
         display: flex;
-        width: 47px;
-        height: 47px;
-        border-radius: 15px;
+        width: 56px;
+        height: 56px;
+        border-radius: 17px;
         align-items: center;
         justify-content: center;
         color: #FFFFFF;
-        font-size: 25px;
-        margin-bottom: 13px;
+        font-size: 30px;
+        margin-bottom: 14px;
     }
 
     .eco-section-card h3 {
         color: #24243B;
-        font-size: 17px;
-        font-weight: 800;
-        margin: 0 0 7px 0;
+        font-size: 20px;
+        font-weight: 900;
+        margin: 0 0 8px 0;
     }
 
     .eco-section-card p {
-        color: #73758A;
-        font-size: 12px;
+        color: #5F6178;
+        font-size: 14px;
+        font-weight: 600;
         line-height: 1.5;
         margin: 0;
     }
 
-    /* Buttons */
+    /* General buttons */
 
     div.stButton > button {
-        border-radius: 12px;
-        font-weight: 700;
-        min-height: 44px;
+        border-radius: 13px;
+        font-size: 15px;
+        font-weight: 850;
+        min-height: 48px;
         transition: all .2s ease;
     }
 
@@ -219,7 +188,7 @@ def _dashboard_styles():
     /* Advertisement */
 
     .eco-ad-slot {
-        padding: 23px;
+        padding: 24px;
         border-radius: 20px;
         margin: 23px 0;
         color: #FFFFFF;
@@ -237,26 +206,53 @@ def _dashboard_styles():
     }
 
     .eco-ad-slot h3 {
-        font-size: 20px;
-        font-weight: 800;
+        font-size: 21px;
+        font-weight: 900;
         margin: 12px 0 7px 0;
     }
 
     .eco-ad-slot p {
-        font-size: 13px;
-        opacity: .9;
+        font-size: 14px;
+        font-weight: 600;
+        opacity: .95;
         margin: 0;
     }
 
     .eco-ad-label {
         display: inline-block;
-        padding: 5px 11px;
+        padding: 6px 12px;
         border-radius: 20px;
         background: rgba(255,255,255,.16);
         color: #FFFFFF;
-        font-size: 10px;
-        font-weight: 800;
+        font-size: 11px;
+        font-weight: 900;
         letter-spacing: 1px;
+    }
+
+    /* Community leaderboard position */
+
+    .eco-leaderboard-slot {
+        background: #FFFFFF;
+        border: 1px solid #E9EAF2;
+        border-left: 6px solid #3188D8;
+        border-radius: 18px;
+        padding: 20px;
+        margin: 22px 0;
+        box-shadow: 0 5px 18px rgba(38, 38, 75, .055);
+    }
+
+    .eco-leaderboard-slot h3 {
+        color: #24243B;
+        font-size: 22px;
+        font-weight: 900;
+        margin: 0 0 7px 0;
+    }
+
+    .eco-leaderboard-slot p {
+        color: #5F6178;
+        font-size: 14px;
+        font-weight: 650;
+        margin: 0;
     }
 
     /* General dashboard panels */
@@ -270,7 +266,7 @@ def _dashboard_styles():
         margin-bottom: 16px;
     }
 
-    /* Quick Action button colours */
+    /* Quick Action colours */
 
     .st-key-ecopulse_action_record div[data-testid="stButton"] button {
         background: #16864B !important;
@@ -312,28 +308,31 @@ def _dashboard_styles():
         }
 
         .eco-section-heading {
-            font-size: 20px;
-        }
-
-        .eco-section-card {
-            min-height: 155px;
-            padding: 15px;
-            border-radius: 16px;
-        }
-
-        .eco-section-icon {
-            width: 42px;
-            height: 42px;
             font-size: 22px;
         }
 
-        .eco-impact-card {
-            padding: 13px 11px;
-            min-height: 105px;
+        .eco-section-card {
+            min-height: 180px;
+            padding: 16px;
+            border-radius: 17px;
+        }
+
+        .eco-section-icon {
+            width: 50px;
+            height: 50px;
+            font-size: 27px;
+        }
+
+        .eco-section-card h3 {
+            font-size: 18px;
+        }
+
+        .eco-section-card p {
+            font-size: 13px;
         }
 
         .eco-dashboard-panel {
-            padding: 13px;
+            padding: 14px;
         }
     }
 
@@ -408,12 +407,22 @@ def _render_advertisement():
 
     st.markdown("""
     <div class="eco-ad-slot">
-        <span class="eco-ad-label">Advertisement</span>
+        <span class="eco-ad-label">ADVERTISEMENT</span>
         <h3>Discover opportunities with EcoLoop</h3>
         <p>
             Featured partner campaigns and community promotions
             will appear here.
         </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+
+def _render_leaderboard_slot():
+
+    st.markdown("""
+    <div class="eco-leaderboard-slot">
+        <h3>🏆 Community Leaderboard</h3>
+        <p>Member achievements and rankings</p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -444,7 +453,7 @@ def render_home_dashboard(
     )
 
     # -------------------------------------------------
-    # 1. MAIN WELCOME BANNER
+    # 1. WELCOME TO ECOLOOP
     # -------------------------------------------------
 
     st.markdown(
@@ -471,11 +480,12 @@ def render_home_dashboard(
     _render_advertisement()
 
     # -------------------------------------------------
-    # 3. EXISTING COMMUNITY LEADERBOARD
+    # 3. COMMUNITY LEADERBOARD
+    # The redesigned leaderboard will be connected here.
+    # The old standalone renderer is intentionally not called.
     # -------------------------------------------------
 
-    if callable(leaderboard_renderer):
-        leaderboard_renderer()
+    _render_leaderboard_slot()
 
     # -------------------------------------------------
     # 4. GUEST VIEW
@@ -560,7 +570,7 @@ def render_home_dashboard(
         return
 
     # -------------------------------------------------
-    # 5. MEMBER WELCOME
+    # 5. WELCOME BACK
     # -------------------------------------------------
 
     profile = st.session_state.get("profile") or {}
@@ -587,7 +597,8 @@ def render_home_dashboard(
     )
 
     # -------------------------------------------------
-    # 6. LOAD CONTRIBUTIONS AND PRESERVE CALCULATIONS
+    # 6. LOAD CONTRIBUTIONS
+    # Preserve existing data retrieval and calculations.
     # -------------------------------------------------
 
     contributions = []
@@ -752,12 +763,12 @@ def render_home_dashboard(
             )
 
     # -------------------------------------------------
-    # 9. RECENT CONTRIBUTIONS
+    # 9. RECENT CONTRIBUTIONS — ONE DISPLAY
     # -------------------------------------------------
 
     st.markdown(
         '<h3 class="eco-section-heading">'
-        'Your Recent Contributions</h3>',
+        'Recent Contributions</h3>',
         unsafe_allow_html=True
     )
 
@@ -796,7 +807,7 @@ def render_home_dashboard(
         )
 
     # -------------------------------------------------
-    # 10. QUICK ACTIONS
+    # 10. QUICK ACTIONS — ONE DISPLAY
     # -------------------------------------------------
 
     st.markdown(
@@ -838,23 +849,3 @@ def render_home_dashboard(
                 use_container_width=True
             ):
                 _go_to_page(navigate_to, "Leaderboard")
-
-    # -------------------------------------------------
-    # 11. COMMUNITY MESSAGE
-    # -------------------------------------------------
-
-    st.markdown(
-        """
-        <div class="eco-dashboard-panel">
-            <h3 style="color:#16864B; margin-top:0;">
-                🌱 Every contribution counts
-            </h3>
-            <p style="color:#73758A; margin-bottom:0;">
-                Your verified environmental actions contribute
-                to a wider community effort towards responsible
-                waste management and environmental protection.
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
