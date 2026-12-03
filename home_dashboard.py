@@ -1,12 +1,10 @@
 
 """
 EcoLoop Node — Home Dashboard
-Modern presentation using existing application data and navigation.
+Visual redesign while preserving existing dashboard functionality.
 """
 
 import html
-from datetime import date, datetime
-
 import pandas as pd
 import streamlit as st
 
@@ -15,31 +13,12 @@ def _safe_name(value):
     return html.escape(str(value or "EcoLoop Member"))
 
 
-def _parse_datetime(value):
-    if not value:
-        return None
-
-    try:
-        return datetime.fromisoformat(
-            str(value).replace("Z", "+00:00")
-        )
-    except (TypeError, ValueError):
-        return None
-
-
 def _go_to_page(navigate_to, page):
     navigate_to(page)
     st.rerun()
 
 
-def _render_feature_card(
-    title,
-    description,
-    icon,
-    page,
-    navigate_to,
-    key
-):
+def _render_feature_card(title, description, icon, page, navigate_to, key):
     st.markdown(
         f"""
         <div class="eco-preview-card">
@@ -86,17 +65,6 @@ def render_home_dashboard(
     leaderboard_renderer=None,
     admin_check=None
 ):
-    """
-    Render the EcoLoop Node Home dashboard.
-
-    get_user_points:
-        Existing points function imported by streamlit_app.py.
-
-    leaderboard_renderer:
-        Optional callable containing the existing Home leaderboard
-        rendering code. It must be the existing Home renderer,
-        not a replacement leaderboard.
-    """
 
     # -------------------------------------------------
     # HOME HEADER
@@ -213,15 +181,13 @@ def render_home_dashboard(
     )
 
     # -------------------------------------------------
-    # LOAD CONTRIBUTIONS
+    # LOAD MEMBER CONTRIBUTIONS
     # -------------------------------------------------
 
     contributions = []
     verified = []
     verified_weight = 0.0
     pending_count = 0
-    monthly_verified = []
-    monthly_weight = 0.0
 
     if supabase and user_id:
         try:
@@ -253,23 +219,6 @@ def render_home_dashboard(
                 if item.get("verification_status") == "pending"
             )
 
-            today = date.today()
-
-            for item in verified:
-                submitted = _parse_datetime(
-                    item.get("submitted_at")
-                )
-
-                if submitted and (
-                    submitted.year == today.year
-                    and submitted.month == today.month
-                ):
-                    monthly_verified.append(item)
-
-                    monthly_weight += float(
-                        item.get("weight") or 0
-                    )
-
         except Exception:
             st.warning(
                 "Your contribution summary could not be loaded."
@@ -291,12 +240,12 @@ def render_home_dashboard(
             total_points = 0
 
     # -------------------------------------------------
-    # MONTHLY IMPACT
+    # ORIGINAL DASHBOARD METRICS
     # -------------------------------------------------
 
     st.markdown(
         '<h3 class="eco-section-heading">'
-        'Your Impact This Month</h3>',
+        'Your EcoLoop Overview</h3>',
         unsafe_allow_html=True
     )
 
@@ -305,60 +254,38 @@ def render_home_dashboard(
         unsafe_allow_html=True
     )
 
-    col1, col2, col3 = st.columns(3)
+    col1, col2, col3, col4 = st.columns(4)
 
     with col1:
         st.metric(
-            "Verified Contributions",
-            len(monthly_verified)
+            "Total Submissions",
+            len(contributions)
         )
 
     with col2:
         st.metric(
-            "Waste Recycled",
-            f"{monthly_weight:.2f} kg"
+            "Verified Waste",
+            f"{verified_weight:.2f} kg"
         )
 
     with col3:
         st.metric(
-            "Total Points",
+            "Points Earned",
             total_points
+        )
+
+    with col4:
+        st.metric(
+            "Pending Verification",
+            pending_count
         )
 
     st.markdown("</div>", unsafe_allow_html=True)
 
     # -------------------------------------------------
-    # OVERALL CONTRIBUTION SUMMARY
-    # -------------------------------------------------
-
-    with st.expander("View your overall contribution summary"):
-
-        col1, col2, col3 = st.columns(3)
-
-        with col1:
-            st.metric(
-                "Total Submissions",
-                len(contributions)
-            )
-
-        with col2:
-            st.metric(
-                "Verified Waste",
-                f"{verified_weight:.2f} kg"
-            )
-
-        with col3:
-            st.metric(
-                "Pending Verification",
-                pending_count
-            )
-
-    # -------------------------------------------------
     # EXISTING HOME LEADERBOARD
     # -------------------------------------------------
 
-    # This calls the existing Home leaderboard renderer
-    # without creating a new leaderboard.
     if callable(leaderboard_renderer):
         leaderboard_renderer()
 
@@ -420,12 +347,6 @@ def render_home_dashboard(
             "Explore materials and community listings.",
             "🛍️",
             "EcoLoop Market"
-        ),
-        (
-            "EcoLoop Assistant",
-            "Get help with environmental questions and EcoLoop.",
-            "🤖",
-            "EcoLoop Assistant"
         ),
     ]
 
