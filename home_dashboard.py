@@ -510,7 +510,7 @@ def _render_leaderboard_slot(supabase, navigate_to):
 
                     medal = medals.get(rank_number, "🏅")
                     name = _safe_name(member.get("full_name"))
-                    
+
                     try:
                         points = int(member.get("total_points") or 0)
                         points_display = f"{points:,}"
@@ -922,3 +922,17 @@ def render_home_dashboard(
                 use_container_width=True
             ):
                 _go_to_page(navigate_to, "Leaderboard")
+
+    # -------------------------------------------------
+    # 11. EVERY CONTRIBUTION COUNTS
+    # -------------------------------------------------
+
+    st.divider()
+
+    eco_card(
+        "Every contribution counts",
+        "Your verified environmental actions contribute "
+        "to a wider community effort towards responsible "
+        "waste management and environmental protection.",
+        "🌱"
+    )
