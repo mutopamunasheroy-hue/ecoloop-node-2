@@ -1455,10 +1455,8 @@ def render_navigation():
 
 
 
-    
-                
 
-
+ 
 # =====================================================
 # ECOPULSE — SECTION LANDING PAGES
 # =====================================================
@@ -1519,6 +1517,54 @@ def render_section_landing_page(category):
                 "Authorised management and administration tools."
             )
         }
+    }
+
+    # Subsection descriptions.
+
+    page_descriptions = {
+        "EcoLoop Nodes": "Explore environmental collection stations.",
+        "Record Waste": "Submit your environmental contributions.",
+        "Collection Management": "Manage collection activities.",
+        "Environmental Impact": "View environmental impact information.",
+        "Community Groups": "Connect with environmental groups.",
+        "Challenges": "Participate in environmental challenges.",
+        "Action Gallery": "Explore community environmental activities.",
+        "Leaderboard": "View community rankings.",
+        "Notifications Centre": "View your notifications.",
+        "Explore & Learn": "Access environmental learning resources.",
+        "Eco Quizzes": "Test your environmental knowledge.",
+        "Browse Market": "Explore marketplace listings.",
+        "Create Listing": "Create a marketplace listing.",
+        "My Listings": "Manage your listings.",
+        "Saved Listings": "View your saved listings.",
+        "Wanted Materials": "Explore requested materials.",
+        "EcoLoop Assistant": "Get help from your AI assistant.",
+        "My Profile": "View and manage your profile.",
+        "About NGIH": "Learn about Next Gen Impact Hub."
+    }
+
+    # Subsection icons.
+
+    page_icons = {
+        "EcoLoop Nodes": "📍",
+        "Record Waste": "♻️",
+        "Collection Management": "🚛",
+        "Environmental Impact": "🌍",
+        "Community Groups": "👥",
+        "Challenges": "🎯",
+        "Action Gallery": "📸",
+        "Leaderboard": "🏆",
+        "Notifications Centre": "🔔",
+        "Explore & Learn": "📚",
+        "Eco Quizzes": "🧠",
+        "Browse Market": "🛍️",
+        "Create Listing": "➕",
+        "My Listings": "📋",
+        "Saved Listings": "🔖",
+        "Wanted Materials": "🔎",
+        "EcoLoop Assistant": "🤖",
+        "My Profile": "👤",
+        "About NGIH": "🌱"
     }
 
     # Home remains the actual Home dashboard.
@@ -1626,50 +1672,6 @@ def render_section_landing_page(category):
     else:
         pages = NAVIGATION.get(category, [])
 
-        page_descriptions = {
-        "EcoLoop Nodes": "Explore environmental collection stations.",
-        "Record Waste": "Submit your environmental contributions.",
-        "Collection Management": "Manage collection activities.",
-        "Environmental Impact": "View environmental impact information.",
-        "Community Groups": "Connect with environmental groups.",
-        "Challenges": "Participate in environmental challenges.",
-        "Action Gallery": "Explore community environmental activities.",
-        "Leaderboard": "View community rankings.",
-        "Notifications Centre": "View your notifications.",
-        "Explore & Learn": "Access environmental learning resources.",
-        "Eco Quizzes": "Test your environmental knowledge.",
-        "Browse Market": "Explore marketplace listings.",
-        "Create Listing": "Create a marketplace listing.",
-        "My Listings": "Manage your listings.",
-        "Saved Listings": "View your saved listings.",
-        "Wanted Materials": "Explore requested materials.",
-        "EcoLoop Assistant": "Get help from your AI assistant.",
-        "My Profile": "View and manage your profile.",
-        "About NGIH": "Learn about Next Gen Impact Hub."
-    }
-
-    page_icons = {
-        "EcoLoop Nodes": "📍",
-        "Record Waste": "♻️",
-        "Collection Management": "🚛",
-        "Environmental Impact": "🌍",
-        "Community Groups": "👥",
-        "Challenges": "🎯",
-        "Action Gallery": "📸",
-        "Leaderboard": "🏆",
-        "Notifications Centre": "🔔",
-        "Explore & Learn": "📚",
-        "Eco Quizzes": "🧠",
-        "Browse Market": "🛍️",
-        "Create Listing": "➕",
-        "My Listings": "📋",
-        "Saved Listings": "🔖",
-        "Wanted Materials": "🔎",
-        "EcoLoop Assistant": "🤖",
-        "My Profile": "👤",
-        "About NGIH": "🌱"
-    }
-
     st.markdown(
         '<h3 class="eco-section-heading">Explore this section</h3>',
         unsafe_allow_html=True
@@ -1687,8 +1689,6 @@ def render_section_landing_page(category):
                     page,
                     "Open this section."
                 )
-
-
 
                 icon = page_icons.get(page, "📌")
 
@@ -1709,8 +1709,6 @@ def render_section_landing_page(category):
                     st.session_state["navigation_parent"] = category
                     navigate_to(page)
                     st.rerun()
-
-
 
     # Account status and logout remain accessible.
 
@@ -1747,7 +1745,14 @@ def render_section_landing_page(category):
             ):
                 navigate_to("Login")
                 st.rerun()
+   
+                
 
+
+
+        
+
+    
 
 
 # =====================================================
