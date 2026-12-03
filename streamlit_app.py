@@ -1626,7 +1626,7 @@ def render_section_landing_page(category):
     else:
         pages = NAVIGATION.get(category, [])
 
-    page_descriptions = {
+        page_descriptions = {
         "EcoLoop Nodes": "Explore environmental collection stations.",
         "Record Waste": "Submit your environmental contributions.",
         "Collection Management": "Manage collection activities.",
@@ -1648,7 +1648,7 @@ def render_section_landing_page(category):
         "About NGIH": "Learn about Next Gen Impact Hub."
     }
 
-        page_icons = {
+    page_icons = {
         "EcoLoop Nodes": "📍",
         "Record Waste": "♻️",
         "Collection Management": "🚛",
