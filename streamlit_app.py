@@ -1297,6 +1297,16 @@ def render_navigation():
 # =====================================================
 
 def home_page():
+    render_home_dashboard(
+        supabase=supabase,
+        is_logged_in=is_logged_in,
+        navigate_to=navigate_to,
+        app_tagline=APP_TAGLINE,
+        eco_card=eco_card,
+        show_empty_state=show_empty_state,
+        get_user_points=get_user_points,
+        admin_check=is_admin
+    )
 
     # -----------------------------------------------
     # WELCOME HEADER
