@@ -1,7 +1,7 @@
 
 """
 EcoLoop Node — Home Dashboard
-Modern dashboard presentation using existing app data and navigation.
+Modern presentation using existing application data and navigation.
 """
 
 import html
@@ -9,8 +9,6 @@ from datetime import date, datetime
 
 import pandas as pd
 import streamlit as st
-
-from points_system import get_user_points
 
 
 def _safe_name(value):
@@ -34,16 +32,20 @@ def _go_to_page(navigate_to, page):
     st.rerun()
 
 
-def _render_feature_card(title, description, icon, page, navigate_to, key):
-    safe_title = html.escape(title)
-    safe_description = html.escape(description)
-
+def _render_feature_card(
+    title,
+    description,
+    icon,
+    page,
+    navigate_to,
+    key
+):
     st.markdown(
         f"""
         <div class="eco-preview-card">
             <div class="eco-feature-icon">{icon}</div>
-            <h3>{safe_title}</h3>
-            <p>{safe_description}</p>
+            <h3>{html.escape(title)}</h3>
+            <p>{html.escape(description)}</p>
         </div>
         """,
         unsafe_allow_html=True
@@ -80,22 +82,24 @@ def render_home_dashboard(
     app_tagline,
     eco_card,
     show_empty_state,
+    get_user_points,
     leaderboard_renderer=None,
     admin_check=None
 ):
     """
     Render the EcoLoop Node Home dashboard.
 
+    get_user_points:
+        Existing points function imported by streamlit_app.py.
+
     leaderboard_renderer:
         Optional callable containing the existing Home leaderboard
-        rendering code. Pass the existing renderer unchanged.
-
-    admin_check:
-        Optional callable returning whether the current user is an admin.
+        rendering code. It must be the existing Home renderer,
+        not a replacement leaderboard.
     """
 
     # -------------------------------------------------
-    # GUEST DASHBOARD
+    # HOME HEADER
     # -------------------------------------------------
 
     st.markdown(
@@ -115,7 +119,12 @@ def render_home_dashboard(
             "Some dashboard information may not load."
         )
 
+    # -------------------------------------------------
+    # GUEST DASHBOARD
+    # -------------------------------------------------
+
     if not is_logged_in():
+
         st.subheader("Small actions. Measurable impact.")
 
         col1, col2, col3 = st.columns(3)
@@ -204,7 +213,7 @@ def render_home_dashboard(
     )
 
     # -------------------------------------------------
-    # LOAD EXISTING CONTRIBUTION DATA
+    # LOAD CONTRIBUTIONS
     # -------------------------------------------------
 
     contributions = []
@@ -256,6 +265,7 @@ def render_home_dashboard(
                     and submitted.month == today.month
                 ):
                     monthly_verified.append(item)
+
                     monthly_weight += float(
                         item.get("weight") or 0
                     )
@@ -266,14 +276,17 @@ def render_home_dashboard(
             )
 
     # -------------------------------------------------
-    # POINTS FROM THE EXISTING UNIFIED POINTS SYSTEM
+    # EXISTING UNIFIED POINTS SYSTEM
     # -------------------------------------------------
 
     total_points = 0
 
     if supabase and user_id:
         try:
-            total_points = get_user_points(supabase, user_id)
+            total_points = get_user_points(
+                supabase,
+                user_id
+            )
         except Exception:
             total_points = 0
 
@@ -282,7 +295,8 @@ def render_home_dashboard(
     # -------------------------------------------------
 
     st.markdown(
-        '<h3 class="eco-section-heading">Your Impact This Month</h3>',
+        '<h3 class="eco-section-heading">'
+        'Your Impact This Month</h3>',
         unsafe_allow_html=True
     )
 
@@ -311,32 +325,45 @@ def render_home_dashboard(
             total_points
         )
 
-    st.markdown('</div>', unsafe_allow_html=True)
+    st.markdown("</div>", unsafe_allow_html=True)
 
-    # Existing all-time information remains available.
+    # -------------------------------------------------
+    # OVERALL CONTRIBUTION SUMMARY
+    # -------------------------------------------------
+
     with st.expander("View your overall contribution summary"):
+
         col1, col2, col3 = st.columns(3)
 
         with col1:
-            st.metric("Total Submissions", len(contributions))
+            st.metric(
+                "Total Submissions",
+                len(contributions)
+            )
 
         with col2:
-            st.metric("Verified Waste", f"{verified_weight:.2f} kg")
+            st.metric(
+                "Verified Waste",
+                f"{verified_weight:.2f} kg"
+            )
 
         with col3:
-            st.metric("Pending Verification", pending_count)
+            st.metric(
+                "Pending Verification",
+                pending_count
+            )
 
     # -------------------------------------------------
-    # EXISTING HOME LEADERBOARD INTEGRATION
+    # EXISTING HOME LEADERBOARD
     # -------------------------------------------------
 
-    # Pass the existing Home leaderboard renderer here.
-    # This module does not create a replacement leaderboard.
+    # This calls the existing Home leaderboard renderer
+    # without creating a new leaderboard.
     if callable(leaderboard_renderer):
         leaderboard_renderer()
 
     # -------------------------------------------------
-    # ADVERTISEMENT PLACEMENT
+    # ADVERTISEMENT
     # -------------------------------------------------
 
     _render_advertisement()
@@ -346,7 +373,8 @@ def render_home_dashboard(
     # -------------------------------------------------
 
     st.markdown(
-        '<h3 class="eco-section-heading">Explore EcoLoop</h3>',
+        '<h3 class="eco-section-heading">'
+        'Explore EcoLoop</h3>',
         unsafe_allow_html=True
     )
 
@@ -404,6 +432,7 @@ def render_home_dashboard(
     columns = st.columns(2)
 
     for index, feature in enumerate(features):
+
         title, description, icon, page = feature
 
         with columns[index % 2]:
@@ -416,12 +445,17 @@ def render_home_dashboard(
                 f"home_feature_{index}"
             )
 
-    # Admin access is only shown when the existing check confirms it.
+    # -------------------------------------------------
+    # ADMIN ACCESS
+    # -------------------------------------------------
+
     if callable(admin_check):
         try:
             if admin_check():
+
                 st.markdown(
-                    '<h3 class="eco-section-heading">Administration</h3>',
+                    '<h3 class="eco-section-heading">'
+                    'Administration</h3>',
                     unsafe_allow_html=True
                 )
 
@@ -430,7 +464,11 @@ def render_home_dashboard(
                     key="home_admin_studio",
                     use_container_width=True
                 ):
-                    _go_to_page(navigate_to, "Admin Studio")
+                    _go_to_page(
+                        navigate_to,
+                        "Admin Studio"
+                    )
+
         except Exception:
             pass
 
@@ -439,7 +477,8 @@ def render_home_dashboard(
     # -------------------------------------------------
 
     st.markdown(
-        '<h3 class="eco-section-heading">EcoLoop Assistant</h3>',
+        '<h3 class="eco-section-heading">'
+        'EcoLoop Assistant</h3>',
         unsafe_allow_html=True
     )
 
@@ -454,26 +493,38 @@ def render_home_dashboard(
         key="home_open_ai_assistant",
         use_container_width=True
     ):
-        _go_to_page(navigate_to, "EcoLoop Assistant")
+        _go_to_page(
+            navigate_to,
+            "EcoLoop Assistant"
+        )
 
     # -------------------------------------------------
     # RECENT CONTRIBUTIONS
     # -------------------------------------------------
 
     st.markdown(
-        '<h3 class="eco-section-heading">Your Recent Contributions</h3>',
+        '<h3 class="eco-section-heading">'
+        'Your Recent Contributions</h3>',
         unsafe_allow_html=True
     )
 
     if contributions:
+
         recent_rows = []
 
         for item in contributions[:5]:
+
             recent_rows.append({
-                "Material": item.get("material_type", "Unknown"),
+                "Material": item.get(
+                    "material_type",
+                    "Unknown"
+                ),
                 "Weight (kg)": item.get("weight", 0),
                 "Status": str(
-                    item.get("verification_status", "Unknown")
+                    item.get(
+                        "verification_status",
+                        "Unknown"
+                    )
                 ).capitalize(),
                 "Date": item.get("submitted_at", "")
             })
@@ -485,6 +536,7 @@ def render_home_dashboard(
         )
 
     else:
+
         show_empty_state(
             "You have not recorded any waste contributions yet. "
             "Your first contribution can start your EcoLoop journey."
@@ -495,7 +547,8 @@ def render_home_dashboard(
     # -------------------------------------------------
 
     st.markdown(
-        '<h3 class="eco-section-heading">Quick Actions</h3>',
+        '<h3 class="eco-section-heading">'
+        'Quick Actions</h3>',
         unsafe_allow_html=True
     )
 
@@ -507,7 +560,10 @@ def render_home_dashboard(
             key="home_quick_record_waste",
             use_container_width=True
         ):
-            _go_to_page(navigate_to, "Record Waste")
+            _go_to_page(
+                navigate_to,
+                "Record Waste"
+            )
 
     with col2:
         if st.button(
@@ -515,7 +571,10 @@ def render_home_dashboard(
             key="home_quick_view_impact",
             use_container_width=True
         ):
-            _go_to_page(navigate_to, "Environmental Impact")
+            _go_to_page(
+                navigate_to,
+                "Environmental Impact"
+            )
 
     with col3:
         if st.button(
@@ -523,7 +582,10 @@ def render_home_dashboard(
             key="home_quick_leaderboard",
             use_container_width=True
         ):
-            _go_to_page(navigate_to, "Leaderboard")
+            _go_to_page(
+                navigate_to,
+                "Leaderboard"
+            )
 
     # -------------------------------------------------
     # COMMUNITY MESSAGE
