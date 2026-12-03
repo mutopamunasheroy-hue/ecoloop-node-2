@@ -481,8 +481,7 @@ def render_home_dashboard(
 
     # -------------------------------------------------
     # 3. COMMUNITY LEADERBOARD
-    # The redesigned leaderboard will be connected here.
-    # The old standalone renderer is intentionally not called.
+    # Live leaderboard integration will be handled separately.
     # -------------------------------------------------
 
     _render_leaderboard_slot()
@@ -658,109 +657,46 @@ def render_home_dashboard(
             total_points = 0
 
     # -------------------------------------------------
-    # 8. EXISTING HOME FEATURE CARDS
+    # 8. ECOLOOP OVERVIEW — SINGLE DISPLAY
     # -------------------------------------------------
 
     st.markdown(
-        '<h3 class="eco-section-heading">'
-        'Explore EcoLoop</h3>',
+        '<h3 class="eco-section-heading">EcoLoop Overview</h3>',
         unsafe_allow_html=True
     )
 
     st.markdown(
         '<p class="eco-section-subtitle">'
-        'Everything you need, organised in one place.</p>',
+        'A snapshot of your environmental contributions and progress.'
+        '</p>',
         unsafe_allow_html=True
     )
 
-    features = [
-        (
-            "EcoLoop",
-            "Explore collection stations, record waste "
-            "and track environmental impact.",
-            "♻️",
-            COLOURS["ecoloop"],
-            "EcoLoop Nodes"
-        ),
-        (
-            "Community",
-            "Connect with members, join groups and "
-            "participate in environmental activities.",
-            "🌍",
-            COLOURS["community"],
-            "Community Groups"
-        ),
-        (
-            "Learn & Grow",
-            "Explore learning resources and test "
-            "your environmental knowledge.",
-            "📚",
-            COLOURS["learn"],
-            "Explore & Learn"
-        ),
-        (
-            "EcoLoop Market",
-            "Discover materials, listings and "
-            "community marketplace opportunities.",
-            "🛍️",
-            COLOURS["market"],
-            "Browse Market"
-        ),
-        (
-            "AI Assistant",
-            "Get guidance and information from "
-            "the EcoLoop Assistant.",
-            "🤖",
-            COLOURS["assistant"],
-            "EcoLoop Assistant"
-        ),
-        (
-            "Account",
-            "Manage your profile and view "
-            "information about NGIH.",
-            "👤",
-            COLOURS["account"],
-            "My Profile"
-        ),
-    ]
+    overview_columns = st.columns(4)
 
-    if callable(admin_check):
+    with overview_columns[0]:
+        st.metric(
+            "Total Contributions",
+            len(contributions)
+        )
 
-        try:
+    with overview_columns[1]:
+        st.metric(
+            "Verified Waste",
+            f"{verified_weight:.1f} kg"
+        )
 
-            if admin_check():
+    with overview_columns[2]:
+        st.metric(
+            "Pending Contributions",
+            pending_count
+        )
 
-                features.append(
-                    (
-                        "Administration",
-                        "Access authorised management "
-                        "and administration tools.",
-                        "🛡️",
-                        COLOURS["admin"],
-                        "Admin Studio"
-                    )
-                )
-
-        except Exception:
-            pass
-
-    columns = st.columns(2)
-
-    for index, feature in enumerate(features):
-
-        title, description, icon, colour, page = feature
-
-        with columns[index % 2]:
-
-            _render_section_card(
-                title,
-                description,
-                icon,
-                colour,
-                page,
-                navigate_to,
-                f"ecopulse_section_{index}"
-            )
+    with overview_columns[3]:
+        st.metric(
+            "Universal Points",
+            f"{int(total_points or 0):,}"
+        )
 
     # -------------------------------------------------
     # 9. RECENT CONTRIBUTIONS — ONE DISPLAY
