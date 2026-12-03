@@ -1574,6 +1574,7 @@ def home_page():
             "Your first contribution can start your EcoLoop journey."
         )
 
+
     # -----------------------------------------------
     # QUICK ACTIONS
     # -----------------------------------------------
@@ -1587,7 +1588,7 @@ def home_page():
     with col1:
         if st.button(
             "♻️ Record Waste",
-            key="home_quick_record_waste",
+            key="streamlit_home_action_record_waste_v2",
             use_container_width=True
         ):
             navigate_to("Record Waste")
@@ -1596,7 +1597,7 @@ def home_page():
     with col2:
         if st.button(
             "📊 View Impact",
-            key="home_quick_view_impact",
+            key="streamlit_home_action_view_impact_v2",
             use_container_width=True
         ):
             navigate_to("Environmental Impact")
@@ -1605,11 +1606,12 @@ def home_page():
     with col3:
         if st.button(
             "🏆 Leaderboard",
-            key="home_quick_leaderboard",
+            key="streamlit_home_action_leaderboard_v2",
             use_container_width=True
         ):
             navigate_to("Leaderboard")
             st.rerun()
+
 
     # -----------------------------------------------
     # COMMUNITY MESSAGE
