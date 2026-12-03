@@ -188,16 +188,20 @@ def _dashboard_styles():
     /* Advertisement */
 
     .eco-ad-slot {
-        padding: 24px;
-        border-radius: 20px;
-        margin: 23px 0;
+        min-height: 190px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 36px;
+        border-radius: 24px;
+        margin: 27px 0;
         color: #FFFFFF;
         background: linear-gradient(
             120deg,
             #24234B,
             #6550B5
         );
-        box-shadow: 0 7px 20px rgba(36, 35, 75, .12);
+        box-shadow: 0 9px 25px rgba(36, 35, 75, .15);
     }
 
     .eco-ad-slot h3,
@@ -206,21 +210,23 @@ def _dashboard_styles():
     }
 
     .eco-ad-slot h3 {
-        font-size: 21px;
+        font-size: clamp(23px, 3vw, 29px);
         font-weight: 900;
-        margin: 12px 0 7px 0;
+        margin: 15px 0 10px 0;
     }
 
     .eco-ad-slot p {
-        font-size: 14px;
+        font-size: 15px;
         font-weight: 600;
-        opacity: .95;
+        line-height: 1.6;
+        opacity: .96;
         margin: 0;
     }
 
     .eco-ad-label {
         display: inline-block;
-        padding: 6px 12px;
+        width: fit-content;
+        padding: 7px 13px;
         border-radius: 20px;
         background: rgba(255,255,255,.16);
         color: #FFFFFF;
@@ -302,6 +308,122 @@ def _dashboard_styles():
         margin-bottom: 16px;
     }
 
+    /* Blue EcoLoop Overview panel */
+
+    .st-key-ecopulse_overview_panel {
+        background: #3188D8;
+        padding: 24px;
+        border-radius: 22px;
+        margin: 20px 0 28px 0;
+        box-shadow: 0 8px 22px rgba(49, 136, 216, .18);
+    }
+
+    .st-key-ecopulse_overview_panel h3,
+    .st-key-ecopulse_overview_panel p,
+    .st-key-ecopulse_overview_panel label,
+    .st-key-ecopulse_overview_panel [data-testid="stMetricLabel"],
+    .st-key-ecopulse_overview_panel [data-testid="stMetricValue"],
+    .st-key-ecopulse_overview_panel [data-testid="stMetricDelta"] {
+        color: #FFFFFF !important;
+    }
+
+    .st-key-ecopulse_overview_panel [data-testid="stMetric"] {
+        background: rgba(255,255,255,.13);
+        border: 1px solid rgba(255,255,255,.24);
+        border-radius: 15px;
+        padding: 15px;
+    }
+
+    .st-key-ecopulse_overview_panel [data-testid="stMetricLabel"] {
+        font-weight: 750;
+    }
+
+    .st-key-ecopulse_overview_panel [data-testid="stMetricValue"] {
+        font-weight: 900;
+    }
+
+    /* Purple Recent Contributions panel */
+
+    .st-key-ecopulse_recent_panel {
+        background: #7544D8;
+        padding: 24px;
+        border-radius: 22px;
+        margin: 20px 0 28px 0;
+        box-shadow: 0 8px 22px rgba(117, 68, 216, .17);
+    }
+
+    .st-key-ecopulse_recent_panel h3,
+    .st-key-ecopulse_recent_panel p {
+        color: #FFFFFF !important;
+    }
+
+    .st-key-ecopulse_recent_panel [data-testid="stDataFrame"] {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .st-key-ecopulse_recent_panel [data-testid="stAlert"] {
+        background: rgba(255,255,255,.96);
+        border-radius: 12px;
+    }
+
+    /* Green Every Contribution Counts panel */
+
+    .eco-every-contribution {
+        background: #16864B;
+        color: #FFFFFF;
+        padding: 27px;
+        border-radius: 22px;
+        margin: 24px 0 12px 0;
+        box-shadow: 0 8px 22px rgba(22, 134, 75, .17);
+    }
+
+    .eco-every-contribution h3,
+    .eco-every-contribution p {
+        color: #FFFFFF !important;
+    }
+
+    .eco-every-contribution h3 {
+        font-size: 23px;
+        font-weight: 900;
+        margin: 0 0 9px 0;
+    }
+
+    .eco-every-contribution p {
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.65;
+        margin: 0;
+        opacity: .97;
+    }
+
+    .eco-every-contribution-icon {
+        font-size: 35px;
+        margin-bottom: 10px;
+    }
+
+    /* EcoLoop Assistant shortcut */
+
+    .st-key-ecopulse_assistant_shortcut {
+        background: #159E9A;
+        padding: 21px;
+        border-radius: 20px;
+        margin: 24px 0;
+        box-shadow: 0 7px 20px rgba(21, 158, 154, .16);
+    }
+
+    .st-key-ecopulse_assistant_shortcut h3,
+    .st-key-ecopulse_assistant_shortcut p {
+        color: #FFFFFF !important;
+    }
+
+    .st-key-ecopulse_assistant_shortcut div.stButton > button {
+        background: #FFFFFF !important;
+        color: #117B78 !important;
+        border: 1px solid #FFFFFF !important;
+        font-weight: 900 !important;
+    }
+
     /* Quick Action colours */
 
     .st-key-ecopulse_action_record div[data-testid="stButton"] button {
@@ -369,6 +491,35 @@ def _dashboard_styles():
 
         .eco-dashboard-panel {
             padding: 14px;
+        }
+
+        .eco-ad-slot {
+            min-height: 170px;
+            padding: 25px 20px;
+            border-radius: 19px;
+        }
+
+        .eco-ad-slot h3 {
+            font-size: 23px;
+        }
+
+        .st-key-ecopulse_overview_panel,
+        .st-key-ecopulse_recent_panel {
+            padding: 16px;
+            border-radius: 18px;
+        }
+
+        .st-key-ecopulse_overview_panel [data-testid="stMetric"] {
+            padding: 10px;
+        }
+
+        .eco-every-contribution {
+            padding: 21px;
+            border-radius: 18px;
+        }
+
+        .st-key-ecopulse_assistant_shortcut {
+            padding: 17px;
         }
 
         .eco-leaderboard-member {
@@ -794,90 +945,99 @@ def render_home_dashboard(
             total_points = 0
 
     # -------------------------------------------------
-    # 8. ECOLOOP OVERVIEW — SINGLE DISPLAY
+    # 8. ECOLOOP OVERVIEW — BLUE PANEL
     # -------------------------------------------------
 
-    st.markdown(
-        '<h3 class="eco-section-heading">EcoLoop Overview</h3>',
-        unsafe_allow_html=True
-    )
+    with st.container(key="ecopulse_overview_panel"):
 
-    st.markdown(
-        '<p class="eco-section-subtitle">'
-        'A snapshot of your environmental contributions and progress.'
-        '</p>',
-        unsafe_allow_html=True
-    )
-
-    overview_columns = st.columns(4)
-
-    with overview_columns[0]:
-        st.metric(
-            "Total Contributions",
-            len(contributions)
+        st.markdown(
+            '<h3 style="color:#FFFFFF; font-size:27px; '
+            'font-weight:900; margin:0 0 7px 0;">'
+            'EcoLoop Overview</h3>',
+            unsafe_allow_html=True
         )
 
-    with overview_columns[1]:
-        st.metric(
-            "Verified Waste",
-            f"{verified_weight:.1f} kg"
+        st.markdown(
+            '<p style="color:#FFFFFF; font-size:14px; '
+            'font-weight:600; margin:0 0 20px 0;">'
+            'A snapshot of your environmental contributions and progress.'
+            '</p>',
+            unsafe_allow_html=True
         )
 
-    with overview_columns[2]:
-        st.metric(
-            "Pending Contributions",
-            pending_count
-        )
+        overview_columns = st.columns(4)
 
-    with overview_columns[3]:
-        st.metric(
-            "Universal Points",
-            f"{int(total_points or 0):,}"
-        )
+        with overview_columns[0]:
+            st.metric(
+                "Total Contributions",
+                len(contributions)
+            )
+
+        with overview_columns[1]:
+            st.metric(
+                "Verified Waste",
+                f"{verified_weight:.1f} kg"
+            )
+
+        with overview_columns[2]:
+            st.metric(
+                "Pending Contributions",
+                pending_count
+            )
+
+        with overview_columns[3]:
+            st.metric(
+                "Universal Points",
+                f"{int(total_points or 0):,}"
+            )
 
     # -------------------------------------------------
-    # 9. RECENT CONTRIBUTIONS — ONE DISPLAY
+    # 9. RECENT CONTRIBUTIONS — PURPLE PANEL
     # -------------------------------------------------
 
-    st.markdown(
-        '<h3 class="eco-section-heading">'
-        'Recent Contributions</h3>',
-        unsafe_allow_html=True
-    )
+    with st.container(key="ecopulse_recent_panel"):
 
-    st.markdown(
-        '<p class="eco-section-subtitle">'
-        'Your latest recorded environmental contributions.</p>',
-        unsafe_allow_html=True
-    )
-
-    if contributions:
-
-        recent_rows = []
-
-        for item in contributions[:5]:
-
-            recent_rows.append({
-                "Material": item.get("material_type", "Unknown"),
-                "Weight (kg)": item.get("weight", 0),
-                "Status": str(
-                    item.get("verification_status", "Unknown")
-                ).capitalize(),
-                "Date": item.get("submitted_at", "")
-            })
-
-        st.dataframe(
-            pd.DataFrame(recent_rows),
-            use_container_width=True,
-            hide_index=True
+        st.markdown(
+            '<h3 style="color:#FFFFFF; font-size:25px; '
+            'font-weight:900; margin:0 0 7px 0;">'
+            'Recent Contributions</h3>',
+            unsafe_allow_html=True
         )
 
-    else:
-
-        show_empty_state(
-            "You have not recorded any waste contributions yet. "
-            "Your first contribution can start your EcoLoop journey."
+        st.markdown(
+            '<p style="color:#FFFFFF; font-size:14px; '
+            'font-weight:600; margin:0 0 17px 0;">'
+            'Your latest recorded environmental contributions.</p>',
+            unsafe_allow_html=True
         )
+
+        if contributions:
+
+            recent_rows = []
+
+            for item in contributions[:5]:
+
+                recent_rows.append({
+                    "Material": item.get("material_type", "Unknown"),
+                    "Weight (kg)": item.get("weight", 0),
+                    "Status": str(
+                        item.get("verification_status", "Unknown")
+                    ).capitalize(),
+                    "Date": item.get("submitted_at", "")
+                })
+
+            st.dataframe(
+                pd.DataFrame(recent_rows),
+                use_container_width=True,
+                hide_index=True
+            )
+
+        else:
+
+            show_empty_state(
+                "You have not recorded any waste contributions yet. "
+                "Your first contribution can start your EcoLoop journey."
+            )
 
     # -------------------------------------------------
     # 10. QUICK ACTIONS — ONE DISPLAY
@@ -924,15 +1084,43 @@ def render_home_dashboard(
                 _go_to_page(navigate_to, "Leaderboard")
 
     # -------------------------------------------------
-    # 11. EVERY CONTRIBUTION COUNTS
+    # 11. ECOLOOP ASSISTANT SHORTCUT
     # -------------------------------------------------
 
-    st.divider()
+    with st.container(key="ecopulse_assistant_shortcut"):
 
-    eco_card(
-        "Every contribution counts",
-        "Your verified environmental actions contribute "
-        "to a wider community effort towards responsible "
-        "waste management and environmental protection.",
-        "🌱"
-    )
+        st.markdown(
+            '<h3 style="font-size:23px; font-weight:900; margin:0 0 7px 0;">'
+            '🤖 EcoLoop Assistant</h3>',
+            unsafe_allow_html=True
+        )
+
+        st.markdown(
+            '<p style="font-size:14px; font-weight:600; margin:0 0 15px 0;">'
+            'Get help exploring EcoLoop and understanding environmental action.'
+            '</p>',
+            unsafe_allow_html=True
+        )
+
+        if st.button(
+            "Open EcoLoop Assistant →",
+            key="ecopulse_open_assistant",
+            use_container_width=True
+        ):
+            _go_to_page(navigate_to, "AI Assistant")
+
+    # -------------------------------------------------
+    # 12. EVERY CONTRIBUTION COUNTS — GREEN PANEL
+    # -------------------------------------------------
+
+    st.markdown("""
+    <div class="eco-every-contribution">
+        <div class="eco-every-contribution-icon">🌱</div>
+        <h3>Every contribution counts</h3>
+        <p>
+            Your verified environmental actions contribute
+            to a wider community effort towards responsible
+            waste management and environmental protection.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
