@@ -311,35 +311,30 @@ def _dashboard_styles():
     /* Blue EcoLoop Overview panel */
 
     .st-key-ecopulse_overview_panel {
-        background: #3188D8;
-        padding: 24px;
-        border-radius: 22px;
-        margin: 20px 0 28px 0;
-        box-shadow: 0 8px 22px rgba(49, 136, 216, .18);
+        background-color: #3188D8 !important;
+        padding: 24px !important;
+        border-radius: 22px !important;
+        margin: 20px 0 28px 0 !important;
+        box-shadow: 0 8px 22px rgba(49, 136, 216, .22) !important;
     }
 
-    .st-key-ecopulse_overview_panel h3,
-    .st-key-ecopulse_overview_panel p,
-    .st-key-ecopulse_overview_panel label,
-    .st-key-ecopulse_overview_panel [data-testid="stMetricLabel"],
-    .st-key-ecopulse_overview_panel [data-testid="stMetricValue"],
-    .st-key-ecopulse_overview_panel [data-testid="stMetricDelta"] {
+    .st-key-ecopulse_overview_panel,
+    .st-key-ecopulse_overview_panel * {
         color: #FFFFFF !important;
     }
 
     .st-key-ecopulse_overview_panel [data-testid="stMetric"] {
-        background: rgba(255,255,255,.13);
-        border: 1px solid rgba(255,255,255,.24);
-        border-radius: 15px;
-        padding: 15px;
+        background-color: rgba(255,255,255,.16) !important;
+        border: 1px solid rgba(255,255,255,.35) !important;
+        border-radius: 15px !important;
+        padding: 15px !important;
     }
 
-    .st-key-ecopulse_overview_panel [data-testid="stMetricLabel"] {
-        font-weight: 750;
-    }
-
-    .st-key-ecopulse_overview_panel [data-testid="stMetricValue"] {
-        font-weight: 900;
+    .st-key-ecopulse_overview_panel [data-testid="stMetricLabel"],
+    .st-key-ecopulse_overview_panel [data-testid="stMetricValue"],
+    .st-key-ecopulse_overview_panel [data-testid="stMetricDelta"] {
+        color: #FFFFFF !important;
+        font-weight: 900 !important;
     }
 
     /* Purple Recent Contributions panel */
@@ -405,11 +400,11 @@ def _dashboard_styles():
     /* EcoLoop Assistant shortcut */
 
     .st-key-ecopulse_assistant_shortcut {
-        background: #159E9A;
-        padding: 21px;
-        border-radius: 20px;
-        margin: 24px 0;
-        box-shadow: 0 7px 20px rgba(21, 158, 154, .16);
+        background-color: #159E9A !important;
+        padding: 21px !important;
+        border-radius: 20px !important;
+        margin: 24px 0 !important;
+        box-shadow: 0 7px 20px rgba(21, 158, 154, .22) !important;
     }
 
     .st-key-ecopulse_assistant_shortcut h3,
@@ -417,11 +412,24 @@ def _dashboard_styles():
         color: #FFFFFF !important;
     }
 
-    .st-key-ecopulse_assistant_shortcut div.stButton > button {
-        background: #FFFFFF !important;
-        color: #117B78 !important;
-        border: 1px solid #FFFFFF !important;
+    .st-key-ecopulse_assistant_shortcut div[data-testid="stButton"] button {
+        background-color: #0B6866 !important;
+        color: #FFFFFF !important;
+        border: 2px solid #FFFFFF !important;
+        border-radius: 13px !important;
+        font-size: 15px !important;
         font-weight: 900 !important;
+        min-height: 50px !important;
+    }
+
+    .st-key-ecopulse_assistant_shortcut div[data-testid="stButton"] button p {
+        color: #FFFFFF !important;
+        font-weight: 900 !important;
+    }
+
+    .st-key-ecopulse_assistant_shortcut div[data-testid="stButton"] button:hover {
+        background-color: #084F4D !important;
+        border-color: #FFFFFF !important;
     }
 
     /* Quick Action colours */
@@ -505,12 +513,12 @@ def _dashboard_styles():
 
         .st-key-ecopulse_overview_panel,
         .st-key-ecopulse_recent_panel {
-            padding: 16px;
-            border-radius: 18px;
+            padding: 16px !important;
+            border-radius: 18px !important;
         }
 
         .st-key-ecopulse_overview_panel [data-testid="stMetric"] {
-            padding: 10px;
+            padding: 10px !important;
         }
 
         .eco-every-contribution {
@@ -519,7 +527,7 @@ def _dashboard_styles():
         }
 
         .st-key-ecopulse_assistant_shortcut {
-            padding: 17px;
+            padding: 17px !important;
         }
 
         .eco-leaderboard-member {
@@ -951,14 +959,14 @@ def render_home_dashboard(
     with st.container(key="ecopulse_overview_panel"):
 
         st.markdown(
-            '<h3 style="color:#FFFFFF; font-size:27px; '
+            '<h3 style="color:#FFFFFF !important; font-size:27px; '
             'font-weight:900; margin:0 0 7px 0;">'
             'EcoLoop Overview</h3>',
             unsafe_allow_html=True
         )
 
         st.markdown(
-            '<p style="color:#FFFFFF; font-size:14px; '
+            '<p style="color:#FFFFFF !important; font-size:14px; '
             'font-weight:600; margin:0 0 20px 0;">'
             'A snapshot of your environmental contributions and progress.'
             '</p>',
@@ -1090,13 +1098,15 @@ def render_home_dashboard(
     with st.container(key="ecopulse_assistant_shortcut"):
 
         st.markdown(
-            '<h3 style="font-size:23px; font-weight:900; margin:0 0 7px 0;">'
+            '<h3 style="color:#FFFFFF !important; font-size:23px; '
+            'font-weight:900; margin:0 0 7px 0;">'
             '🤖 EcoLoop Assistant</h3>',
             unsafe_allow_html=True
         )
 
         st.markdown(
-            '<p style="font-size:14px; font-weight:600; margin:0 0 15px 0;">'
+            '<p style="color:#FFFFFF !important; font-size:14px; '
+            'font-weight:600; margin:0 0 15px 0;">'
             'Get help exploring EcoLoop and understanding environmental action.'
             '</p>',
             unsafe_allow_html=True
