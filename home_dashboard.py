@@ -229,12 +229,12 @@ def _dashboard_styles():
         letter-spacing: 1px;
     }
 
-    /* Community leaderboard position */
+    /* Community leaderboard preview */
 
     .eco-leaderboard-slot {
         background: #FFFFFF;
-        border: 1px solid #E9EAF2;
-        border-left: 6px solid #3188D8;
+        border: 1px solid #F0D6E3;
+        border-left: 6px solid #E34B91;
         border-radius: 18px;
         padding: 20px;
         margin: 22px 0;
@@ -253,6 +253,42 @@ def _dashboard_styles():
         font-size: 14px;
         font-weight: 650;
         margin: 0;
+    }
+
+    .eco-leaderboard-member {
+        background: #FFF8FC;
+        border: 1px solid #F0D6E3;
+        border-radius: 14px;
+        padding: 15px 12px;
+        min-height: 125px;
+        text-align: center;
+        margin-top: 16px;
+    }
+
+    .eco-leaderboard-medal {
+        font-size: 27px;
+        margin-bottom: 5px;
+    }
+
+    .eco-leaderboard-rank {
+        color: #A72C68;
+        font-size: 12px;
+        font-weight: 900;
+        margin-bottom: 6px;
+    }
+
+    .eco-leaderboard-name {
+        color: #29232A;
+        font-size: 14px;
+        font-weight: 900;
+        overflow-wrap: anywhere;
+    }
+
+    .eco-leaderboard-points {
+        color: #A72C68;
+        font-size: 13px;
+        font-weight: 800;
+        margin-top: 7px;
     }
 
     /* General dashboard panels */
@@ -333,6 +369,18 @@ def _dashboard_styles():
 
         .eco-dashboard-panel {
             padding: 14px;
+        }
+
+        .eco-leaderboard-member {
+            padding: 12px 7px;
+        }
+
+        .eco-leaderboard-name {
+            font-size: 12px;
+        }
+
+        .eco-leaderboard-points {
+            font-size: 11px;
         }
     }
 
@@ -417,14 +465,100 @@ def _render_advertisement():
     """, unsafe_allow_html=True)
 
 
-def _render_leaderboard_slot():
+def _render_leaderboard_slot(supabase, navigate_to):
 
     st.markdown("""
     <div class="eco-leaderboard-slot">
         <h3>🏆 Community Leaderboard</h3>
-        <p>Member achievements and rankings</p>
-    </div>
+        <p>Celebrating members making an impact across EcoLoop.</p>
     """, unsafe_allow_html=True)
+
+    if not supabase:
+        st.info("Leaderboard rankings are temporarily unavailable.")
+    else:
+        try:
+            response = (
+                supabase
+                .table("individual_leaderboard")
+                .select(
+                    "universal_rank, full_name, total_points"
+                )
+                .order("universal_rank")
+                .limit(3)
+                .execute()
+            )
+
+            individuals = response.data or []
+
+            if individuals:
+                medals = {
+                    1: "🥇",
+                    2: "🥈",
+                    3: "🥉"
+                }
+
+                columns = st.columns(3)
+
+                for index, member in enumerate(individuals[:3]):
+
+                    rank = member.get("universal_rank")
+
+                    try:
+                        rank_number = int(rank)
+                    except (ValueError, TypeError):
+                        rank_number = index + 1
+
+                    medal = medals.get(rank_number, "🏅")
+                    name = _safe_name(member.get("full_name"))
+                    
+                    try:
+                        points = int(member.get("total_points") or 0)
+                        points_display = f"{points:,}"
+                    except (ValueError, TypeError):
+                        points_display = html.escape(
+                            str(member.get("total_points") or 0)
+                        )
+
+                    with columns[index]:
+                        st.markdown(
+                            f"""
+                            <div class="eco-leaderboard-member">
+                                <div class="eco-leaderboard-medal">
+                                    {medal}
+                                </div>
+                                <div class="eco-leaderboard-rank">
+                                    RANK {html.escape(str(rank))}
+                                </div>
+                                <div class="eco-leaderboard-name">
+                                    {name}
+                                </div>
+                                <div class="eco-leaderboard-points">
+                                    {points_display} Points
+                                </div>
+                            </div>
+                            """,
+                            unsafe_allow_html=True
+                        )
+
+            else:
+                st.info(
+                    "Individual rankings will appear here "
+                    "as members earn universal points."
+                )
+
+        except Exception:
+            st.warning(
+                "The community leaderboard could not be loaded right now."
+            )
+
+    st.markdown("</div>", unsafe_allow_html=True)
+
+    if st.button(
+        "View Full Leaderboard →",
+        key="ecopulse_home_full_leaderboard",
+        use_container_width=True
+    ):
+        _go_to_page(navigate_to, "Leaderboard")
 
 
 # =====================================================
@@ -480,11 +614,14 @@ def render_home_dashboard(
     _render_advertisement()
 
     # -------------------------------------------------
-    # 3. COMMUNITY LEADERBOARD
-    # Live leaderboard integration will be handled separately.
+    # 3. LIVE COMMUNITY LEADERBOARD PREVIEW
+    # Uses the existing individual leaderboard data.
     # -------------------------------------------------
 
-    _render_leaderboard_slot()
+    _render_leaderboard_slot(
+        supabase=supabase,
+        navigate_to=navigate_to
+    )
 
     # -------------------------------------------------
     # 4. GUEST VIEW
