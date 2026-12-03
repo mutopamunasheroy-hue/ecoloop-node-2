@@ -1178,6 +1178,7 @@ def navigate_to(page):
 def _open_ecoloop_section(category):
 
     if category == "Home":
+        st.session_state.pop("navigation_parent", None)
         navigate_to("Home")
         st.rerun()
         return
@@ -1190,6 +1191,15 @@ def _open_ecoloop_section(category):
 
 
 def render_navigation():
+
+    current_page = st.session_state.get(
+        "current_page",
+        "Home"
+    )
+
+    # Main navigation appears only on Home.
+    if current_page != "Home":
+        return
 
     # -----------------------------------------------
     # RESPONSIVE NAVIGATION STYLES
@@ -1660,7 +1670,7 @@ def render_section_landing_page(category):
         "About NGIH": "🌱"
     }
 
-    st.markdown(
+        st.markdown(
         '<h3 class="eco-section-heading">Explore this section</h3>',
         unsafe_allow_html=True
     )
@@ -1694,8 +1704,11 @@ def render_section_landing_page(category):
                     type="primary",
                     use_container_width=True
                 ):
+                    st.session_state["navigation_parent"] = category
                     navigate_to(page)
                     st.rerun()
+
+
 
     # Account status and logout remain accessible.
 
@@ -4818,7 +4831,7 @@ PAGE_ROUTES = {
 
 show_app_header()
 render_navigation()
-
+    
 
 # ---------------------------------------------
 # DISPLAY SELECTED PAGE
@@ -4829,17 +4842,46 @@ current_page = st.session_state.get(
     "Home"
 )
 
+# LEVEL 2: SECTION LANDING PAGE
 if str(current_page).startswith("__section__:"):
+
     section_name = str(current_page).split(":", 1)[1]
+
     render_section_landing_page(section_name)
 
+# LEVEL 3: SELECTED DESTINATION PAGE
 else:
+
+    parent_section = st.session_state.get(
+        "navigation_parent"
+    )
+
+    if (
+        parent_section
+        and current_page not in ["Home", "Login", "Register"]
+    ):
+
+        if st.button(
+            f"← Back to {parent_section}",
+            key="ecopulse_back_to_parent"
+        ):
+
+            st.session_state["current_page"] = (
+                f"__section__:{parent_section}"
+            )
+
+            st.session_state["main_category"] = parent_section
+
+            st.rerun()
+
     selected_page = PAGE_ROUTES.get(
         current_page,
         home_page
     )
 
     selected_page()
+
+
 # ---------------------------------------------
 # NGIH FOOTER — ECOLOOP NODE
 # ---------------------------------------------
