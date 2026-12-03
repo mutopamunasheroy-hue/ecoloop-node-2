@@ -1648,7 +1648,7 @@ def render_section_landing_page(category):
         "About NGIH": "Learn about Next Gen Impact Hub."
     }
 
-    page_icons = {
+        page_icons = {
         "EcoLoop Nodes": "📍",
         "Record Waste": "♻️",
         "Collection Management": "🚛",
@@ -1670,7 +1670,7 @@ def render_section_landing_page(category):
         "About NGIH": "🌱"
     }
 
-        st.markdown(
+    st.markdown(
         '<h3 class="eco-section-heading">Explore this section</h3>',
         unsafe_allow_html=True
     )
@@ -1687,6 +1687,8 @@ def render_section_landing_page(category):
                     page,
                     "Open this section."
                 )
+
+
 
                 icon = page_icons.get(page, "📌")
 
