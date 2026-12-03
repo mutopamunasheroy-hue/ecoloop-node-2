@@ -1,9 +1,9 @@
-
 import streamlit as st
 import pandas as pd
 import qrcode
 import io
 import uuid
+import html
 
 from datetime import date, datetime
 from supabase import create_client
@@ -21,6 +21,7 @@ from account_system import render_account_system
 from ecoloop_market import render_ecoloop_market
 from ai_assistant import render_ai_assistant
 from home_dashboard import render_home_dashboard
+
 
 # =====================================================
 # ECOLOOP NODE — APP CONFIGURATION
