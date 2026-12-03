@@ -1640,6 +1640,7 @@ def render_section_landing_page(category):
 
 
 
+
 # =====================================================
 # PAGE 1 — HOME DASHBOARD
 # =====================================================
@@ -1653,8 +1654,10 @@ def home_page():
         eco_card=eco_card,
         show_empty_state=show_empty_state,
         get_user_points=get_user_points,
+        leaderboard_renderer=leaderboard_page,
         admin_check=is_admin
     )
+
 
     # -----------------------------------------------
     # WELCOME HEADER
