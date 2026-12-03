@@ -3012,19 +3012,144 @@ def environmental_impact_page():
 
 
   
+
 # =====================================================
-# PAGE 8 — UNIVERSAL COMMUNITY LEADERBOARD
+# PAGE 8 — ECOPULSE UNIVERSAL COMMUNITY LEADERBOARD
 # =====================================================
 
 def leaderboard_page():
 
-    st.title("🏆 Community Leaderboard")
+    import html
 
-    st.write(
-        "Recognising individuals and communities "
-        "making an impact through waste contributions, "
-        "quizzes, learning, challenges and environmental actions."
-    )
+    # -----------------------------------------------
+    # ECOPULSE LEADERBOARD STYLING
+    # -----------------------------------------------
+
+    st.markdown("""
+        <style>
+        .leaderboard-hero {
+            background: linear-gradient(135deg, #E34B91, #B82F70);
+            color: white;
+            padding: 25px 22px;
+            border-radius: 18px;
+            margin-bottom: 22px;
+        }
+
+        .leaderboard-hero h2 {
+            color: white !important;
+            font-size: 27px !important;
+            font-weight: 900 !important;
+            margin: 0 0 8px 0;
+        }
+
+        .leaderboard-hero p {
+            color: white !important;
+            font-size: 15px !important;
+            font-weight: 600 !important;
+            margin: 0;
+        }
+
+        .leaderboard-heading {
+            color: #E34B91;
+            font-size: 23px;
+            font-weight: 900;
+            margin-top: 24px;
+            margin-bottom: 12px;
+        }
+
+        .leaderboard-card {
+            background: #FFFFFF;
+            border: 1px solid #F0D6E3;
+            border-radius: 16px;
+            padding: 17px;
+            margin-bottom: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+        }
+
+        .leaderboard-rank {
+            color: #A72C68;
+            font-size: 19px;
+            font-weight: 900;
+            margin-bottom: 7px;
+        }
+
+        .leaderboard-name {
+            color: #29232A;
+            font-size: 17px;
+            font-weight: 900;
+            overflow-wrap: anywhere;
+        }
+
+        .leaderboard-points {
+            color: #A72C68;
+            font-size: 15px;
+            font-weight: 800;
+            margin-top: 6px;
+        }
+
+        .leaderboard-caption {
+            color: #514650;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        div[data-testid="stDataFrame"] {
+            border: 1px solid #F0D6E3;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .leaderboard-recognition {
+            background: #FCECF4;
+            border-left: 5px solid #E34B91;
+            padding: 19px;
+            border-radius: 13px;
+            margin-top: 18px;
+        }
+
+        .leaderboard-recognition h4 {
+            color: #9E2863;
+            font-size: 18px;
+            font-weight: 900;
+            margin-bottom: 7px;
+        }
+
+        .leaderboard-recognition p {
+            color: #44343E;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0;
+        }
+        </style>
+    """, unsafe_allow_html=True)
+
+    # -----------------------------------------------
+    # BACK TO COMMUNITY SUBSECTIONS
+    # -----------------------------------------------
+
+    if st.button(
+        "← Back to Community",
+        key="leaderboard_back_community",
+        use_container_width=True
+    ):
+        st.session_state["current_page"] = "__section__:Community"
+        st.session_state["main_category"] = "Community"
+        st.rerun()
+
+    # -----------------------------------------------
+    # PAGE HEADER
+    # -----------------------------------------------
+
+    st.markdown("""
+        <div class="leaderboard-hero">
+            <h2>🏆 Community Leaderboard</h2>
+            <p>
+                Recognising individuals and communities
+                making an impact through environmental action,
+                learning and participation.
+            </p>
+        </div>
+    """, unsafe_allow_html=True)
 
     if not supabase:
         st.error("The database connection is unavailable.")
@@ -3057,40 +3182,56 @@ def leaderboard_page():
     # DISPLAY INDIVIDUAL RANKINGS
     # -----------------------------------------------
 
-    st.subheader("🌟 Individual Rankings")
+    st.markdown(
+        '<div class="leaderboard-heading">🌟 Individual Rankings</div>',
+        unsafe_allow_html=True
+    )
 
     if individuals:
 
-        for member in individuals[:3]:
+        medal_icons = {
+            1: "🥇",
+            2: "🥈",
+            3: "🥉"
+        }
+
+        top_columns = st.columns(3)
+
+        for index, member in enumerate(individuals[:3]):
 
             rank = member.get("universal_rank", "-")
 
-            medal = {
-                1: "🥇",
-                2: "🥈",
-                3: "🥉"
-            }.get(rank, "🏅")
+            try:
+                numeric_rank = int(rank)
+            except (ValueError, TypeError):
+                numeric_rank = None
 
-            name = (
-                member.get("full_name")
-                or "EcoLoop Member"
+            medal = medal_icons.get(numeric_rank, "🏅")
+
+            name = html.escape(
+                str(member.get("full_name") or "EcoLoop Member")
             )
 
             points = member.get("total_points") or 0
 
-            st.markdown(
-                f"""
-                <div class="eco-card">
-                    <div class="eco-card-title">
-                        {medal} {rank}. {name}
+            with top_columns[index]:
+
+                st.markdown(
+                    f"""
+                    <div class="leaderboard-card">
+                        <div class="leaderboard-rank">
+                            {medal} Rank {html.escape(str(rank))}
+                        </div>
+                        <div class="leaderboard-name">
+                            {name}
+                        </div>
+                        <div class="leaderboard-points">
+                            {html.escape(str(points))} Universal Points
+                        </div>
                     </div>
-                    <div class="eco-card-description">
-                        {points} Universal Points
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True
-            )
+                    """,
+                    unsafe_allow_html=True
+                )
 
         individual_rows = []
 
@@ -3125,11 +3266,17 @@ def leaderboard_page():
     # LOAD UNIVERSAL GROUP LEADERBOARD
     # -----------------------------------------------
 
-    st.subheader("🤝 Community Group Rankings")
+    st.markdown(
+        '<div class="leaderboard-heading">🤝 Community Group Rankings</div>',
+        unsafe_allow_html=True
+    )
 
-    st.caption(
-        "Groups earn points through activities "
-        "recorded directly against their group accounts."
+    st.markdown(
+        '<div class="leaderboard-caption">'
+        'Groups earn points through activities recorded directly '
+        'against their group accounts.'
+        '</div>',
+        unsafe_allow_html=True
     )
 
     try:
@@ -3183,17 +3330,23 @@ def leaderboard_page():
     st.divider()
 
     # -----------------------------------------------
-    # RECOGNITION
+    # COMMUNITY RECOGNITION
     # -----------------------------------------------
 
-    eco_card(
-        "One community. Many ways to make an impact.",
-        "Every verified contribution, completed quiz, "
-        "learning activity, environmental action and "
-        "approved challenge can contribute to universal points.",
-        "🌍"
-    )
-  
+    st.markdown("""
+        <div class="leaderboard-recognition">
+            <h4>🌍 One community. Many ways to make an impact.</h4>
+            <p>
+                Every verified contribution, completed quiz,
+                learning activity, environmental action and
+                approved challenge can contribute to universal points.
+            </p>
+        </div>
+    """, unsafe_allow_html=True)
+
+
+            
+
     
 
 # =====================================================
