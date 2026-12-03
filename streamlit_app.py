@@ -20,7 +20,7 @@ from admin_studio import admin_studio_page as render_admin_studio_module
 from account_system import render_account_system
 from ecoloop_market import render_ecoloop_market
 from ai_assistant import render_ai_assistant
-
+from home_dashboard import render_home_dashboard
 
 # =====================================================
 # ECOLOOP NODE — APP CONFIGURATION
