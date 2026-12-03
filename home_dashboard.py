@@ -1,13 +1,183 @@
 
 """
-EcoLoop Node — Home Dashboard
-Visual redesign while preserving existing dashboard functionality.
+EcoLoop Node — Modern Home Dashboard
+Visual redesign preserving existing application functionality.
 """
 
 import html
 import pandas as pd
 import streamlit as st
 
+
+# =====================================================
+# DESIGN SYSTEM
+# =====================================================
+
+def _dashboard_styles():
+    st.markdown("""
+    <style>
+    .eco-home-hero {
+        padding: 30px 28px;
+        border-radius: 22px;
+        margin: 8px 0 22px 0;
+        background: linear-gradient(120deg, #176B45, #168C83);
+        color: #FFFFFF !important;
+        box-shadow: 0 8px 24px rgba(23,107,69,.16);
+    }
+
+    .eco-home-hero h1,
+    .eco-home-hero h2,
+    .eco-home-hero p {
+        color: #FFFFFF !important;
+        margin-bottom: 6px;
+    }
+
+    .eco-home-hero h1 {
+        font-size: clamp(25px, 4vw, 36px);
+        font-weight: 800;
+    }
+
+    .eco-home-hero p {
+        opacity: .92;
+        font-size: 15px;
+    }
+
+    .eco-section-heading {
+        font-size: 22px;
+        font-weight: 800;
+        margin: 26px 0 14px 0;
+        letter-spacing: -.4px;
+    }
+
+    .eco-impact-panel {
+        padding: 18px;
+        border-radius: 18px;
+        background: var(--eco-surface, #FFFFFF);
+        border: 1px solid var(--eco-border, #DCE5DC);
+        box-shadow: 0 5px 18px rgba(20,50,30,.06);
+        margin: 8px 0 20px 0;
+    }
+
+    .eco-preview-card {
+        min-height: 155px;
+        padding: 20px;
+        margin: 0 0 10px 0;
+        border-radius: 18px;
+        background: var(--eco-surface, #FFFFFF);
+        border: 1px solid var(--eco-border, #DCE5DC);
+        box-shadow: 0 5px 18px rgba(20,50,30,.06);
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .eco-preview-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(20,50,30,.11);
+    }
+
+    .eco-feature-icon {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        background: rgba(168,217,79,.20);
+        font-size: 23px;
+        margin-bottom: 12px;
+    }
+
+    .eco-preview-card h3 {
+        font-size: 17px;
+        font-weight: 750;
+        margin: 0 0 7px 0;
+        color: var(--eco-text, #17231D);
+    }
+
+    .eco-preview-card p {
+        font-size: 13px;
+        line-height: 1.5;
+        margin: 0;
+        color: var(--eco-muted, #52645A);
+    }
+
+    .eco-ad-slot {
+        padding: 22px;
+        border-radius: 18px;
+        margin: 22px 0;
+        background: linear-gradient(120deg, #203D32, #176B45);
+        border: 1px solid rgba(168,217,79,.35);
+        color: #FFFFFF !important;
+    }
+
+    .eco-ad-slot h3,
+    .eco-ad-slot p {
+        color: #FFFFFF !important;
+    }
+
+    .eco-ad-slot h3 {
+        font-size: 20px;
+        margin: 10px 0 6px 0;
+    }
+
+    .eco-ad-slot p {
+        font-size: 14px;
+        opacity: .9;
+    }
+
+    .eco-ad-label {
+        display: inline-block;
+        padding: 5px 11px;
+        border-radius: 20px;
+        background: rgba(255,255,255,.15);
+        color: #FFFFFF;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    [data-testid="stMetric"] {
+        padding: 12px;
+        border-radius: 13px;
+        background: var(--eco-surface-alt, #EDF3EC);
+        border: 1px solid var(--eco-border, #DCE5DC);
+    }
+
+    [data-testid="stMetricLabel"] {
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    [data-testid="stMetricValue"] {
+        font-weight: 800;
+    }
+
+    @media (max-width: 700px) {
+        .eco-home-hero {
+            padding: 23px 18px;
+            border-radius: 17px;
+        }
+
+        .eco-preview-card {
+            min-height: 145px;
+            padding: 15px;
+        }
+
+        .eco-impact-panel {
+            padding: 12px;
+        }
+
+        .eco-section-heading {
+            font-size: 20px;
+        }
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+
+# =====================================================
+# HELPERS
+# =====================================================
 
 def _safe_name(value):
     return html.escape(str(value or "EcoLoop Member"))
@@ -18,7 +188,9 @@ def _go_to_page(navigate_to, page):
     st.rerun()
 
 
-def _render_feature_card(title, description, icon, page, navigate_to, key):
+def _render_feature_card(
+    title, description, icon, page, navigate_to, key
+):
     st.markdown(
         f"""
         <div class="eco-preview-card">
@@ -31,7 +203,7 @@ def _render_feature_card(title, description, icon, page, navigate_to, key):
     )
 
     if st.button(
-        f"Open {title}",
+        f"Explore {title}",
         key=key,
         use_container_width=True
     ):
@@ -39,20 +211,21 @@ def _render_feature_card(title, description, icon, page, navigate_to, key):
 
 
 def _render_advertisement():
-    st.markdown(
-        """
-        <div class="eco-ad-slot">
-            <div class="eco-ad-label">Advertisement</div>
-            <h3>Discover opportunities with EcoLoop</h3>
-            <p>
-                This space is reserved for featured partner
-                campaigns and relevant community promotions.
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+    st.markdown("""
+    <div class="eco-ad-slot">
+        <span class="eco-ad-label">Advertisement</span>
+        <h3>Discover opportunities with EcoLoop</h3>
+        <p>
+            Featured partner campaigns and community promotions
+            will appear here.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
 
+
+# =====================================================
+# HOME DASHBOARD
+# =====================================================
 
 def render_home_dashboard(
     supabase,
@@ -66,20 +239,19 @@ def render_home_dashboard(
     admin_check=None
 ):
 
+    _dashboard_styles()
+
     # -------------------------------------------------
-    # HOME HEADER
+    # HEADER
     # -------------------------------------------------
 
-    st.markdown(
-        """
-        <div class="eco-home-hero">
-            <h1>♻️ Welcome to EcoLoop</h1>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-
-    st.write(app_tagline)
+    st.markdown("""
+    <div class="eco-home-hero">
+        <h1>♻️ Welcome to EcoLoop</h1>
+        <p>Turning everyday environmental action into
+        measurable community impact.</p>
+    </div>
+    """, unsafe_allow_html=True)
 
     if not supabase:
         st.warning(
@@ -88,12 +260,16 @@ def render_home_dashboard(
         )
 
     # -------------------------------------------------
-    # GUEST DASHBOARD
+    # GUEST VIEW
     # -------------------------------------------------
 
     if not is_logged_in():
 
-        st.subheader("Small actions. Measurable impact.")
+        st.markdown(
+            '<h3 class="eco-section-heading">'
+            'Small actions. Measurable impact.</h3>',
+            unsafe_allow_html=True
+        )
 
         col1, col2, col3 = st.columns(3)
 
@@ -121,7 +297,10 @@ def render_home_dashboard(
                 "📊"
             )
 
-        st.subheader("Get started")
+        st.markdown(
+            '<h3 class="eco-section-heading">Get started</h3>',
+            unsafe_allow_html=True
+        )
 
         col1, col2 = st.columns(2)
 
@@ -151,20 +330,19 @@ def render_home_dashboard(
             "management, environmental learning and community "
             "participation."
         )
-
         return
 
     # -------------------------------------------------
-    # MEMBER INFORMATION
+    # MEMBER WELCOME
     # -------------------------------------------------
 
     profile = st.session_state.get("profile") or {}
     user = st.session_state.get("user")
-    user_metadata = getattr(user, "user_metadata", None) or {}
+    metadata = getattr(user, "user_metadata", None) or {}
 
     display_name = (
         profile.get("full_name")
-        or user_metadata.get("full_name")
+        or metadata.get("full_name")
         or "EcoLoop Member"
     )
 
@@ -174,14 +352,14 @@ def render_home_dashboard(
         f"""
         <div class="eco-home-hero">
             <h2>Welcome back, {_safe_name(display_name)}!</h2>
-            <p>Here is an overview of your EcoLoop activity.</p>
+            <p>Your environmental journey, all in one place.</p>
         </div>
         """,
         unsafe_allow_html=True
     )
 
     # -------------------------------------------------
-    # LOAD MEMBER CONTRIBUTIONS
+    # LOAD CONTRIBUTIONS
     # -------------------------------------------------
 
     contributions = []
@@ -225,22 +403,19 @@ def render_home_dashboard(
             )
 
     # -------------------------------------------------
-    # EXISTING UNIFIED POINTS SYSTEM
+    # POINTS
     # -------------------------------------------------
 
     total_points = 0
 
     if supabase and user_id:
         try:
-            total_points = get_user_points(
-                supabase,
-                user_id
-            )
+            total_points = get_user_points(supabase, user_id)
         except Exception:
             total_points = 0
 
     # -------------------------------------------------
-    # ORIGINAL DASHBOARD METRICS
+    # ORIGINAL METRICS
     # -------------------------------------------------
 
     st.markdown(
@@ -257,33 +432,21 @@ def render_home_dashboard(
     col1, col2, col3, col4 = st.columns(4)
 
     with col1:
-        st.metric(
-            "Total Submissions",
-            len(contributions)
-        )
+        st.metric("Total Submissions", len(contributions))
 
     with col2:
-        st.metric(
-            "Verified Waste",
-            f"{verified_weight:.2f} kg"
-        )
+        st.metric("Verified Waste", f"{verified_weight:.2f} kg")
 
     with col3:
-        st.metric(
-            "Points Earned",
-            total_points
-        )
+        st.metric("Points Earned", total_points)
 
     with col4:
-        st.metric(
-            "Pending Verification",
-            pending_count
-        )
+        st.metric("Pending Verification", pending_count)
 
     st.markdown("</div>", unsafe_allow_html=True)
 
     # -------------------------------------------------
-    # EXISTING HOME LEADERBOARD
+    # EXISTING LEADERBOARD
     # -------------------------------------------------
 
     if callable(leaderboard_renderer):
@@ -296,12 +459,11 @@ def render_home_dashboard(
     _render_advertisement()
 
     # -------------------------------------------------
-    # EXPLORE ECOLOOP
+    # FEATURE CARDS
     # -------------------------------------------------
 
     st.markdown(
-        '<h3 class="eco-section-heading">'
-        'Explore EcoLoop</h3>',
+        '<h3 class="eco-section-heading">Explore EcoLoop</h3>',
         unsafe_allow_html=True
     )
 
@@ -347,13 +509,12 @@ def render_home_dashboard(
             "Explore materials and community listings.",
             "🛍️",
             "EcoLoop Market"
-        ),
+        )
     ]
 
     columns = st.columns(2)
 
     for index, feature in enumerate(features):
-
         title, description, icon, page = feature
 
         with columns[index % 2]:
@@ -373,7 +534,6 @@ def render_home_dashboard(
     if callable(admin_check):
         try:
             if admin_check():
-
                 st.markdown(
                     '<h3 class="eco-section-heading">'
                     'Administration</h3>',
@@ -385,39 +545,10 @@ def render_home_dashboard(
                     key="home_admin_studio",
                     use_container_width=True
                 ):
-                    _go_to_page(
-                        navigate_to,
-                        "Admin Studio"
-                    )
+                    _go_to_page(navigate_to, "Admin Studio")
 
         except Exception:
             pass
-
-    # -------------------------------------------------
-    # ECOLOOP ASSISTANT
-    # -------------------------------------------------
-
-    st.markdown(
-        '<h3 class="eco-section-heading">'
-        'EcoLoop Assistant</h3>',
-        unsafe_allow_html=True
-    )
-
-    st.write(
-        "Need help with recycling, waste management, "
-        "environmental questions or using EcoLoop Node? "
-        "Ask your EcoLoop Assistant."
-    )
-
-    if st.button(
-        "Open EcoLoop Assistant",
-        key="home_open_ai_assistant",
-        use_container_width=True
-    ):
-        _go_to_page(
-            navigate_to,
-            "EcoLoop Assistant"
-        )
 
     # -------------------------------------------------
     # RECENT CONTRIBUTIONS
@@ -430,22 +561,14 @@ def render_home_dashboard(
     )
 
     if contributions:
-
         recent_rows = []
 
         for item in contributions[:5]:
-
             recent_rows.append({
-                "Material": item.get(
-                    "material_type",
-                    "Unknown"
-                ),
+                "Material": item.get("material_type", "Unknown"),
                 "Weight (kg)": item.get("weight", 0),
                 "Status": str(
-                    item.get(
-                        "verification_status",
-                        "Unknown"
-                    )
+                    item.get("verification_status", "Unknown")
                 ).capitalize(),
                 "Date": item.get("submitted_at", "")
             })
@@ -457,7 +580,6 @@ def render_home_dashboard(
         )
 
     else:
-
         show_empty_state(
             "You have not recorded any waste contributions yet. "
             "Your first contribution can start your EcoLoop journey."
@@ -468,8 +590,7 @@ def render_home_dashboard(
     # -------------------------------------------------
 
     st.markdown(
-        '<h3 class="eco-section-heading">'
-        'Quick Actions</h3>',
+        '<h3 class="eco-section-heading">Quick Actions</h3>',
         unsafe_allow_html=True
     )
 
@@ -481,10 +602,7 @@ def render_home_dashboard(
             key="home_quick_record_waste",
             use_container_width=True
         ):
-            _go_to_page(
-                navigate_to,
-                "Record Waste"
-            )
+            _go_to_page(navigate_to, "Record Waste")
 
     with col2:
         if st.button(
@@ -492,10 +610,7 @@ def render_home_dashboard(
             key="home_quick_view_impact",
             use_container_width=True
         ):
-            _go_to_page(
-                navigate_to,
-                "Environmental Impact"
-            )
+            _go_to_page(navigate_to, "Environmental Impact")
 
     with col3:
         if st.button(
@@ -503,10 +618,7 @@ def render_home_dashboard(
             key="home_quick_leaderboard",
             use_container_width=True
         ):
-            _go_to_page(
-                navigate_to,
-                "Leaderboard"
-            )
+            _go_to_page(navigate_to, "Leaderboard")
 
     # -------------------------------------------------
     # COMMUNITY MESSAGE
