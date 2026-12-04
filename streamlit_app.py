@@ -43,11 +43,11 @@ def is_primary_super_admin(user_id, profile):
 
 
 # =====================================================
-# ECOLOOP NODE — APP CONFIGURATION
+# ECOLOOP — APP CONFIGURATION
 # =====================================================
 
 st.set_page_config(
-    page_title="EcoLoop Node",
+    page_title="EcoLoop",
     page_icon="♻️",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -58,7 +58,7 @@ st.set_page_config(
 # BRAND IDENTITY
 # =====================================================
 
-APP_NAME = "EcoLoop Node"
+APP_NAME = "EcoLoop"
 
 APP_TAGLINE = (
     "Turning everyday environmental action "
@@ -4534,16 +4534,16 @@ else:
 
 
 # ---------------------------------------------
-# NGIH FOOTER — ECOLOOP NODE
+# NGIH FOOTER — ECOLOOP
 # ---------------------------------------------
 
 st.divider()
 
-st.markdown("### ♻️ EcoLoop Node")
+st.markdown("### ♻️ EcoLoop")
 
 st.markdown("**Powered by Next Gen Impact Hub (NGIH)**")
 
-st.caption("Designed by Munashe Roy Mutopa — General Coordinator")
+st.caption("Designed by Munashe Roy Mutopa — Founder & General Coordinator")
 
 st.caption("Version 2.0")
 
