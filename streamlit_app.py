@@ -3883,6 +3883,7 @@ def collection_management_page():
             "No collection records are available yet."
         )
 
+
 # =====================================================
 # PAGE 15 — NOTIFICATIONS CENTRE
 # =====================================================
@@ -3891,7 +3892,7 @@ def notifications_page():
 
     section_heading(
         "Notifications Centre",
-        "Keep track of your EcoLoop activity and account updates."
+        "Your EcoLoop notifications, announcements and activity updates."
     )
 
     if not require_login():
@@ -3899,152 +3900,21 @@ def notifications_page():
 
     user_id = st.session_state.get("user_id")
 
-    notification_items = []
+    if not user_id:
+        st.warning("Please sign in to view your notifications.")
+        return
 
-    # ---------------------------------------------
-    # WASTE CONTRIBUTION UPDATES
-    # ---------------------------------------------
-
-    try:
-        waste_response = (
-            supabase.table("waste_contributions")
-            .select("*")
-            .eq("user_id", user_id)
-            .order("submitted_at", desc=True)
-            .limit(20)
-            .execute()
-        )
-
-        contributions = waste_response.data or []
-
-        for item in contributions:
-
-            status = str(
-                item.get("verification_status", "pending")
-            ).lower()
-
-            material = item.get("material_type", "Waste")
-            weight = item.get("weight", 0)
-
-            if status == "verified":
-
-                message = (
-                    f"Your {material} contribution of {weight} kg "
-                    "has been verified."
-                )
-
-                icon = "✅"
-
-            elif status == "rejected":
-
-                message = (
-                    f"Your {material} contribution of {weight} kg "
-                    "was not approved."
-                )
-
-                icon = "⚠️"
-
-            else:
-
-                message = (
-                    f"Your {material} contribution of {weight} kg "
-                    "is awaiting verification."
-                )
-
-                icon = "⏳"
-
-            notification_items.append({
-                "date": item.get("submitted_at", ""),
-                "icon": icon,
-                "message": message
-            })
-
-    except Exception:
-        st.info("Waste contribution updates are currently unavailable.")
-
-    # ---------------------------------------------
-    # COMMUNITY GROUP UPDATES
-    # ---------------------------------------------
-
-    try:
-        membership_response = (
-            supabase.table("group_memberships")
-            .select("*")
-            .eq("user_id", user_id)
-            .execute()
-        )
-
-        memberships = membership_response.data or []
-
-        for membership in memberships:
-
-            status = str(
-                membership.get("status", "pending")
-            ).lower()
-
-            if status == "approved":
-
-                message = "Your community group membership has been approved."
-                icon = "🎉"
-
-            elif status == "rejected":
-
-                message = "Your community group membership was not approved."
-                icon = "⚠️"
-
-            else:
-
-                message = "Your community group membership request is pending."
-                icon = "⏳"
-
-            notification_items.append({
-                "date": membership.get("created_at", ""),
-                "icon": icon,
-                "message": message
-            })
-
-    except Exception:
-        st.info("Community group updates are currently unavailable.")
-
-    # ---------------------------------------------
-    # DISPLAY NOTIFICATIONS
-    # ---------------------------------------------
-
-    st.divider()
-
-    if notification_items:
-
-        notification_items.sort(
-            key=lambda item: str(item.get("date") or ""),
-            reverse=True
-        )
-
-        for item in notification_items:
-
-            with st.container(border=True):
-
-                st.markdown(
-                    f"### {item['icon']} {item['message']}"
-                )
-
-                if item["date"]:
-                    st.caption(f"Date: {item['date']}")
-
-    else:
-
-        show_empty_state(
-            "You have no activity updates yet. "
-            "Your EcoLoop updates will appear here."
-        )
-
-    st.caption(
-        "These updates are generated from your EcoLoop account activity. "
-        "Push notifications are not enabled in this version."
+    render_notifications(
+        supabase=supabase,
+        user_id=user_id,
+        is_primary_super_admin=False
     )
+
 
 # =====================================================
 # UNIVERSAL POINTS SYSTEM
 # =====================================================
+                
 
 def award_points(
     supabase,
