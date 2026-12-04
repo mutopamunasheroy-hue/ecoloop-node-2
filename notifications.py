@@ -93,7 +93,7 @@ def _fetch_read_ids(supabase, user_id):
 
 
 # =====================================================
-# UNREAD NOTIFICATION BADGE
+# UNREAD NOTIFICATION COUNT
 # =====================================================
 
 def get_unread_notification_count(
@@ -124,6 +124,81 @@ def get_unread_notification_count(
 
     except Exception:
         return 0
+
+
+# =====================================================
+# PENDING ACTION COUNT
+# =====================================================
+
+def get_pending_action_count(
+    supabase,
+    user_id
+):
+
+    if not user_id:
+        return 0
+
+    pending_count = 0
+
+    # ---------------------------------------------
+    # PENDING WASTE CONTRIBUTIONS
+    # ---------------------------------------------
+
+    try:
+
+        response = (
+            supabase.table("waste_contributions")
+            .select("verification_status")
+            .eq("user_id", user_id)
+            .execute()
+        )
+
+        contributions = response.data or []
+
+        pending_count += sum(
+            1
+            for item in contributions
+            if str(
+                item.get("verification_status", "pending")
+            ).strip().lower() not in (
+                "verified",
+                "rejected"
+            )
+        )
+
+    except Exception:
+        pass
+
+    # ---------------------------------------------
+    # PENDING COMMUNITY GROUP REQUESTS
+    # ---------------------------------------------
+
+    try:
+
+        response = (
+            supabase.table("group_memberships")
+            .select("status")
+            .eq("user_id", user_id)
+            .execute()
+        )
+
+        memberships = response.data or []
+
+        pending_count += sum(
+            1
+            for item in memberships
+            if str(
+                item.get("status", "pending")
+            ).strip().lower() not in (
+                "approved",
+                "rejected"
+            )
+        )
+
+    except Exception:
+        pass
+
+    return pending_count
 
 
 # =====================================================
@@ -380,13 +455,6 @@ def _render_announcement_studio(
                 placeholder="Write your announcement here..."
             )
 
-            audience = st.selectbox(
-                "Audience",
-                [
-                    "All EcoLoop Members"
-                ]
-            )
-
             publish = st.form_submit_button(
                 "📢 Publish Announcement",
                 use_container_width=True
@@ -415,15 +483,10 @@ def _render_announcement_studio(
                         ).insert({
 
                             "user_id": None,
-
                             "title": title.strip(),
-
                             "message": message.strip(),
-
                             "category": category,
-
                             "is_announcement": True,
-
                             "created_by": user_id
 
                         }).execute()
@@ -632,19 +695,12 @@ def render_notifications(
             )
 
             if is_announcement:
-
                 icon = "📢"
-
             elif category == "EcoLoop Activity":
-
                 icon = "♻️"
-
             elif category == "Community":
-
                 icon = "👥"
-
             else:
-
                 icon = "🔔"
 
             with st.container(border=True):
@@ -661,11 +717,8 @@ def render_notifications(
                 with badge_col:
 
                     if is_read:
-
                         st.caption("Read")
-
                     else:
-
                         st.markdown("**🟢 NEW**")
 
                 st.write(
@@ -707,10 +760,6 @@ def render_notifications(
                                 st.caption(str(e))
 
                 with delete_col:
-
-                    # Global announcements are preserved.
-                    # Members can delete their own
-                    # personal notifications.
 
                     if not is_announcement:
 
