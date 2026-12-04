@@ -32,6 +32,26 @@ def _format_date(value):
 
 
 # =====================================================
+# NOTIFICATION ICON
+# =====================================================
+
+def _notification_icon(item):
+
+    if item.get("is_announcement"):
+        return "📢"
+
+    category = item.get("category", "General")
+
+    if category == "EcoLoop Activity":
+        return "♻️"
+
+    if category == "Community":
+        return "👥"
+
+    return "🔔"
+
+
+# =====================================================
 # FETCH NOTIFICATIONS
 # =====================================================
 
@@ -680,10 +700,9 @@ def render_notifications(
         for item in displayed_items:
 
             notification_id = item.get("id")
+            notification_key = str(notification_id)
 
-            is_read = (
-                str(notification_id) in read_ids
-            )
+            is_read = notification_key in read_ids
 
             is_announcement = bool(
                 item.get("is_announcement", False)
@@ -694,32 +713,46 @@ def render_notifications(
                 "General"
             )
 
-            if is_announcement:
-                icon = "📢"
-            elif category == "EcoLoop Activity":
-                icon = "♻️"
-            elif category == "Community":
-                icon = "👥"
-            else:
-                icon = "🔔"
+            icon = _notification_icon(item)
+
+            title = item.get(
+                "title",
+                "Notification"
+            )
 
             with st.container(border=True):
 
-                top_col, badge_col = st.columns([5, 1])
+                # The notification heading is now the
+                # clickable read-status control.
+                button_label = (
+                    f"{icon}  {title}  ·  "
+                    f"{'✓ READ' if is_read else '● UNREAD — Tap to mark as read'}"
+                )
 
-                with top_col:
+                if st.button(
+                    button_label,
+                    key=f"ecoloop_notification_card_{notification_key}",
+                    use_container_width=True,
+                    disabled=is_read
+                ):
 
-                    st.markdown(
-                        f"**{icon} "
-                        f"{item.get('title', 'Notification')}**"
-                    )
+                    try:
 
-                with badge_col:
+                        _mark_as_read(
+                            supabase,
+                            notification_id,
+                            user_id
+                        )
 
-                    if is_read:
-                        st.caption("Read")
-                    else:
-                        st.markdown("**🟢 NEW**")
+                        st.rerun()
+
+                    except Exception as e:
+
+                        st.error(
+                            "Could not mark notification as read."
+                        )
+
+                        st.caption(str(e))
 
                 st.write(
                     item.get("message", "")
@@ -730,63 +763,40 @@ def render_notifications(
                     f"{_format_date(item.get('created_at'))}"
                 )
 
-                action_col, delete_col = st.columns(2)
+                if is_announcement:
 
-                with action_col:
+                    st.caption(
+                        "Official EcoLoop announcement"
+                    )
 
-                    if not is_read:
+                # Users may delete their own personal
+                # notifications, but not global announcements.
+                if not is_announcement:
 
-                        if st.button(
-                            "Mark as Read",
-                            key=f"ecoloop_read_{notification_id}"
-                        ):
+                    if st.button(
+                        "Delete",
+                        key=f"ecoloop_delete_{notification_key}"
+                    ):
 
-                            try:
+                        try:
 
-                                _mark_as_read(
-                                    supabase,
-                                    notification_id,
-                                    user_id
-                                )
+                            (
+                                supabase.table(NOTIFICATION_TABLE)
+                                .delete()
+                                .eq("id", notification_id)
+                                .eq("user_id", user_id)
+                                .execute()
+                            )
 
-                                st.rerun()
+                            st.rerun()
 
-                            except Exception as e:
+                        except Exception as e:
 
-                                st.error(
-                                    "Could not mark as read."
-                                )
+                            st.error(
+                                "Could not delete notification."
+                            )
 
-                                st.caption(str(e))
-
-                with delete_col:
-
-                    if not is_announcement:
-
-                        if st.button(
-                            "Delete",
-                            key=f"ecoloop_delete_{notification_id}"
-                        ):
-
-                            try:
-
-                                (
-                                    supabase.table(NOTIFICATION_TABLE)
-                                    .delete()
-                                    .eq("id", notification_id)
-                                    .eq("user_id", user_id)
-                                    .execute()
-                                )
-
-                                st.rerun()
-
-                            except Exception as e:
-
-                                st.error(
-                                    "Could not delete notification."
-                                )
-
-                                st.caption(str(e))
+                            st.caption(str(e))
 
     # ---------------------------------------------
     # RECENT ECOLOOP ACTIVITY
