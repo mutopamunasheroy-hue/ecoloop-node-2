@@ -21,6 +21,7 @@ from account_system import render_account_system
 from ecoloop_market import render_ecoloop_market
 from ai_assistant import render_ai_assistant
 from home_dashboard import render_home_dashboard
+from notifications import render_notifications, get_unread_notification_count
 
 
 # =====================================================
