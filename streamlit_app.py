@@ -16,7 +16,10 @@ from eco_quizzes import render_eco_quizzes
 from action_gallery import render_action_gallery
 from account_profiles import render_account_profiles
 from profile import render_profile_page, get_member_profile, render_member_profile, render_profile_card
-from admin_studio import admin_studio_page as render_admin_studio_module
+from admin_studio import (
+    admin_studio_page as render_admin_studio_module,
+    is_primary_super_admin,
+)
 from account_system import render_account_system
 from ecoloop_market import render_ecoloop_market
 from ai_assistant import render_ai_assistant
@@ -3899,17 +3902,29 @@ def notifications_page():
         return
 
     user_id = st.session_state.get("user_id")
+    profile = st.session_state.get("profile") or {}
 
     if not user_id:
         st.warning("Please sign in to view your notifications.")
         return
 
+    # Confirm the actual Primary Super Admin account.
+    primary_super_admin = is_primary_super_admin(
+        user_id,
+        profile
+    )
+
+    # Render the Notifications Centre.
     render_notifications(
         supabase=supabase,
         user_id=user_id,
-        is_primary_super_admin=False
+        is_primary_super_admin=primary_super_admin
     )
 
+
+# =====================================================
+# UNIVERSAL POINTS SYSTEM
+# =====================================================
 
 # =====================================================
 # UNIVERSAL POINTS SYSTEM
