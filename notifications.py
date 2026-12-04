@@ -263,6 +263,25 @@ def _mark_all_as_read(
 
 
 # =====================================================
+# DELETE ANNOUNCEMENT
+# =====================================================
+
+def _delete_announcement(
+    supabase,
+    notification_id
+):
+
+    (
+        supabase.table(NOTIFICATION_TABLE)
+        .delete()
+        .eq("id", notification_id)
+        .is_("user_id", "null")
+        .eq("is_announcement", True)
+        .execute()
+    )
+
+
+# =====================================================
 # EXISTING ECOLOOP ACTIVITY UPDATES
 # =====================================================
 
@@ -722,8 +741,7 @@ def render_notifications(
 
             with st.container(border=True):
 
-                # The notification heading is now the
-                # clickable read-status control.
+                # Click the heading to mark as read.
                 button_label = (
                     f"{icon}  {title}  ·  "
                     f"{'✓ READ' if is_read else '● UNREAD — Tap to mark as read'}"
@@ -769,10 +787,90 @@ def render_notifications(
                         "Official EcoLoop announcement"
                     )
 
-                # Users may delete their own personal
-                # notifications, but not global announcements.
-                if not is_announcement:
+                    # Only the Primary Super Admin
+                    # can delete a published announcement.
+                    if is_primary_super_admin:
 
+                        confirmation_key = (
+                            f"ecoloop_confirm_delete_announcement_{notification_key}"
+                        )
+
+                        if st.button(
+                            "🗑️ Delete Announcement",
+                            key=f"ecoloop_delete_announcement_{notification_key}",
+                            use_container_width=True
+                        ):
+
+                            st.session_state[
+                                confirmation_key
+                            ] = True
+
+                        if st.session_state.get(
+                            confirmation_key,
+                            False
+                        ):
+
+                            st.warning(
+                                "Are you sure you want to permanently "
+                                "delete this announcement?"
+                            )
+
+                            confirm_col, cancel_col = st.columns(2)
+
+                            with confirm_col:
+
+                                if st.button(
+                                    "Yes, Delete",
+                                    key=f"ecoloop_confirm_yes_{notification_key}",
+                                    type="primary",
+                                    use_container_width=True
+                                ):
+
+                                    try:
+
+                                        _delete_announcement(
+                                            supabase,
+                                            notification_id
+                                        )
+
+                                        st.session_state.pop(
+                                            confirmation_key,
+                                            None
+                                        )
+
+                                        st.success(
+                                            "Announcement deleted."
+                                        )
+
+                                        st.rerun()
+
+                                    except Exception as e:
+
+                                        st.error(
+                                            "Announcement could not be deleted."
+                                        )
+
+                                        st.caption(str(e))
+
+                            with cancel_col:
+
+                                if st.button(
+                                    "Cancel",
+                                    key=f"ecoloop_confirm_cancel_{notification_key}",
+                                    use_container_width=True
+                                ):
+
+                                    st.session_state.pop(
+                                        confirmation_key,
+                                        None
+                                    )
+
+                                    st.rerun()
+
+                else:
+
+                    # Personal notifications can be
+                    # deleted by their own account.
                     if st.button(
                         "Delete",
                         key=f"ecoloop_delete_{notification_key}"
