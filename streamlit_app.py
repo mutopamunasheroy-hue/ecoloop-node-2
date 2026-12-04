@@ -4486,6 +4486,7 @@ show_app_header()
 render_navigation()
     
 
+
 # ---------------------------------------------
 # DISPLAY SELECTED PAGE
 # ---------------------------------------------
@@ -4514,16 +4515,38 @@ else:
         and current_page not in ["Home", "Login", "Register"]
     ):
 
+        back_label = (
+            "← Back to Dashboard"
+            if parent_section == "Home"
+            else f"← Back to {parent_section}"
+        )
+
         if st.button(
-            f"← Back to {parent_section}",
+            back_label,
             key="ecopulse_back_to_parent"
         ):
 
-            st.session_state["current_page"] = (
-                f"__section__:{parent_section}"
-            )
+            if parent_section == "Home":
 
-            st.session_state["main_category"] = parent_section
+                st.session_state["current_page"] = "Home"
+
+                st.session_state.pop(
+                    "navigation_parent",
+                    None
+                )
+
+                st.session_state.pop(
+                    "main_category",
+                    None
+                )
+
+            else:
+
+                st.session_state["current_page"] = (
+                    f"__section__:{parent_section}"
+                )
+
+                st.session_state["main_category"] = parent_section
 
             st.rerun()
 
@@ -4533,6 +4556,7 @@ else:
     )
 
     selected_page()
+
 
 
 # ---------------------------------------------
