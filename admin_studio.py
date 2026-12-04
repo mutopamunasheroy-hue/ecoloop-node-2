@@ -160,9 +160,6 @@ def _can_manage_stations(role):
     return role in (ROLE_SUPER_ADMIN, ROLE_SUPER_USER, ROLE_ADMIN)
 
 
-# ============================================================
-# DATA RETRIEVAL
-# ============================================================
 
 # ============================================================
 # DATA RETRIEVAL
