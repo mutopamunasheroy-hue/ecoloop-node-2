@@ -560,6 +560,19 @@ def _go_to_page(navigate_to, page):
     st.rerun()
 
 
+def _go_to_home_destination(navigate_to, page):
+    """
+    Open a standalone destination from Home and retain
+    Home as its return destination.
+    """
+
+    st.session_state["navigation_parent"] = "Home"
+    st.session_state.pop("main_category", None)
+
+    navigate_to(page)
+    st.rerun()
+
+
 def _render_section_card(
     title,
     description,
@@ -717,7 +730,7 @@ def _render_leaderboard_slot(supabase, navigate_to):
         key="ecopulse_home_full_leaderboard",
         use_container_width=True
     ):
-        _go_to_page(navigate_to, "Leaderboard")
+        _go_to_home_destination(navigate_to, "Leaderboard")
 
 
 # =====================================================
@@ -774,7 +787,6 @@ def render_home_dashboard(
 
     # -------------------------------------------------
     # 3. LIVE COMMUNITY LEADERBOARD PREVIEW
-    # Uses the existing individual leaderboard data.
     # -------------------------------------------------
 
     _render_leaderboard_slot(
@@ -893,7 +905,6 @@ def render_home_dashboard(
 
     # -------------------------------------------------
     # 6. LOAD CONTRIBUTIONS
-    # Preserve existing data retrieval and calculations.
     # -------------------------------------------------
 
     contributions = []
@@ -939,7 +950,7 @@ def render_home_dashboard(
             )
 
     # -------------------------------------------------
-    # 7. PRESERVE USER POINTS RETRIEVAL
+    # 7. USER POINTS
     # -------------------------------------------------
 
     total_points = 0
@@ -1048,7 +1059,7 @@ def render_home_dashboard(
             )
 
     # -------------------------------------------------
-    # 10. QUICK ACTIONS — ONE DISPLAY
+    # 10. QUICK ACTIONS
     # -------------------------------------------------
 
     st.markdown(
@@ -1067,7 +1078,10 @@ def render_home_dashboard(
                 key="ecopulse_quick_record_waste",
                 use_container_width=True
             ):
-                _go_to_page(navigate_to, "Record Waste")
+                _go_to_home_destination(
+                    navigate_to,
+                    "Record Waste"
+                )
 
     with action_columns[1]:
 
@@ -1078,7 +1092,10 @@ def render_home_dashboard(
                 key="ecopulse_quick_view_impact",
                 use_container_width=True
             ):
-                _go_to_page(navigate_to, "Environmental Impact")
+                _go_to_home_destination(
+                    navigate_to,
+                    "Environmental Impact"
+                )
 
     with action_columns[2]:
 
@@ -1089,7 +1106,10 @@ def render_home_dashboard(
                 key="ecopulse_quick_leaderboard",
                 use_container_width=True
             ):
-                _go_to_page(navigate_to, "Leaderboard")
+                _go_to_home_destination(
+                    navigate_to,
+                    "Leaderboard"
+                )
 
     # -------------------------------------------------
     # 11. ECOLOOP ASSISTANT SHORTCUT
@@ -1117,7 +1137,10 @@ def render_home_dashboard(
             key="ecopulse_open_assistant",
             use_container_width=True
         ):
-            _go_to_page(navigate_to, "AI Assistant")
+            _go_to_home_destination(
+                navigate_to,
+                "EcoLoop Assistant"
+            )
 
     # -------------------------------------------------
     # 12. EVERY CONTRIBUTION COUNTS — GREEN PANEL
