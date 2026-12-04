@@ -1339,6 +1339,7 @@ def render_navigation():
     </style>
     """, unsafe_allow_html=True)
 
+
     # -----------------------------------------------
     # EIGHT MAIN SECTIONS
     # -----------------------------------------------
@@ -1403,7 +1404,15 @@ def render_navigation():
             key="ecopulse_nav_assistant",
             use_container_width=True
         ):
-            _open_ecoloop_section("AI Assistant")
+            st.session_state["navigation_parent"] = "Home"
+            st.session_state["current_page"] = "EcoLoop Assistant"
+
+            st.session_state.pop(
+                "main_category",
+                None
+            )
+
+            st.rerun()
 
     with second_row[2]:
         if st.button(
@@ -1423,6 +1432,7 @@ def render_navigation():
                 use_container_width=True
             ):
                 _open_ecoloop_section("Administration")
+
 
 
 
