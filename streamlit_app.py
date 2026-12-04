@@ -1169,6 +1169,24 @@ def navigate_to(page):
 
 
 # =====================================================
+# ECOPULSE — SECTION NAVIGATION
+# =====================================================
+
+def _open_ecoloop_section(category):
+
+    if category == "Home":
+        st.session_state.pop("navigation_parent", None)
+        st.session_state.pop("main_category", None)
+        st.session_state["current_page"] = "Home"
+        st.rerun()
+        return
+
+    st.session_state["current_page"] = f"__section__:{category}"
+    st.session_state["main_category"] = category
+    st.rerun()
+
+
+# =====================================================
 # ECOPULSE — RESPONSIVE NAVIGATION
 # =====================================================
 
