@@ -103,12 +103,17 @@ def _record_audit(
 
 
 def _get_role(profile):
-    return profile.get("role", ROLE_MEMBER) if isinstance(profile, dict) else ROLE_MEMBER
+    return (
+        profile.get("role", ROLE_MEMBER)
+        if isinstance(profile, dict)
+        else ROLE_MEMBER
+    )
 
 
 def _get_name(profile):
     if not isinstance(profile, dict):
         return "EcoLoop Member"
+
     return (
         profile.get("full_name")
         or profile.get("username")
@@ -124,12 +129,27 @@ def _is_primary_super_admin(user_id):
     )
 
 
+def is_primary_super_admin(user_id, profile):
+    """
+    Confirms that the account has the super_admin role
+    and matches the configured Primary Super Admin ID.
+    """
+    return bool(
+        isinstance(profile, dict)
+        and profile.get("role") == ROLE_SUPER_ADMIN
+        and _is_primary_super_admin(user_id)
+    )
+
+
 def _can_manage_roles(role):
     return role in (ROLE_SUPER_ADMIN, ROLE_SUPER_USER)
 
 
 def _can_manage_super_users(role, user_id):
-    return role == ROLE_SUPER_ADMIN and _is_primary_super_admin(user_id)
+    return (
+        role == ROLE_SUPER_ADMIN
+        and _is_primary_super_admin(user_id)
+    )
 
 
 def _can_manage_content(role):
@@ -139,6 +159,10 @@ def _can_manage_content(role):
 def _can_manage_stations(role):
     return role in (ROLE_SUPER_ADMIN, ROLE_SUPER_USER, ROLE_ADMIN)
 
+
+# ============================================================
+# DATA RETRIEVAL
+# ============================================================
 
 # ============================================================
 # DATA RETRIEVAL
