@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import qrcode
@@ -17,10 +16,7 @@ from eco_quizzes import render_eco_quizzes
 from action_gallery import render_action_gallery
 from account_profiles import render_account_profiles
 from profile import render_profile_page, get_member_profile, render_member_profile, render_profile_card
-from admin_studio import (
-    admin_studio_page as render_admin_studio_module,
-    is_primary_super_admin,
-)
+from admin_studio import admin_studio_page as render_admin_studio_module
 from account_system import render_account_system
 from ecoloop_market import render_ecoloop_market
 from ai_assistant import render_ai_assistant
@@ -30,6 +26,20 @@ from notifications import (
     get_unread_notification_count,
     get_pending_action_count,
 )
+
+
+def is_primary_super_admin(user_id, profile):
+    primary_admin_id = str(
+        st.secrets.get("PRIMARY_SUPER_ADMIN_ID", "")
+    ).strip()
+
+    return bool(
+        isinstance(profile, dict)
+        and profile.get("role") == "super_admin"
+        and user_id
+        and str(user_id) == primary_admin_id
+    )
+
 
 
 # =====================================================
