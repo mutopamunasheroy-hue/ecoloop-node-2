@@ -1164,8 +1164,9 @@ def get_table_count(table_name):
         return 0
 
 
+
 # =====================================================
-# ECOLOOP NODE — MOBILE BRAND HEADER
+# ECOLOOP — MOBILE BRAND HEADER
 # =====================================================
 
 import os
@@ -1185,34 +1186,82 @@ def show_app_header():
 
         logo_html = (
             f'<img src="data:image/jpeg;base64,{logo_data}" '
-            'width="125" '
-            'style="height:auto; max-height:none; '
+            'style="width:125px; max-width:100%; height:auto; '
             'object-fit:contain; display:block;">'
         )
 
     else:
-        logo_html = "NGIH"
+        logo_html = (
+            '<div style="font-size:22px; font-weight:800; '
+            'color:#176B45;">NGIH</div>'
+        )
 
     header_html = f"""
-    <table width="100%" cellpadding="8" cellspacing="0"
-           style="border-collapse:collapse;">
-        <tr>
-            <td width="35%" valign="middle">
-                {logo_html}
-            </td>
-            <td width="65%" valign="middle">
-                <h2 style="margin:0; font-size:25px;">
-                    {APP_NAME}
-                </h2>
-                <p style="margin:6px 0;">
-                    <strong>Powered by {NGIH_NAME} (NGIH)</strong>
-                </p>
-                <p style="margin:4px 0; font-size:12px;">
-                    {APP_TAGLINE}
-                </p>
-            </td>
-        </tr>
-    </table>
+    <div style="
+        display:flex;
+        align-items:center;
+        gap:24px;
+        width:100%;
+        padding:12px 4px 16px 4px;
+        box-sizing:border-box;
+        flex-wrap:wrap;
+    ">
+
+        <div style="
+            flex:0 0 125px;
+            max-width:125px;
+            display:flex;
+            align-items:center;
+        ">
+            {logo_html}
+        </div>
+
+        <div style="
+            flex:1 1 220px;
+            min-width:0;
+        ">
+
+            <h2 style="
+                margin:0;
+                font-size:30px;
+                line-height:1.15;
+                font-weight:800;
+                letter-spacing:-0.8px;
+                color:var(--eco-heading);
+            ">
+                {APP_NAME}
+            </h2>
+
+            <p style="
+                margin:7px 0 4px 0;
+                font-size:14px;
+                font-weight:700;
+                line-height:1.4;
+                color:var(--eco-text);
+            ">
+                Powered by {NGIH_NAME} (NGIH)
+            </p>
+
+            <p style="
+                margin:4px 0 0 0;
+                font-size:12px;
+                line-height:1.6;
+                color:var(--eco-muted);
+            ">
+                {APP_TAGLINE}
+            </p>
+
+        </div>
+
+    </div>
+
+    <style>
+    @media (max-width: 600px) {{
+        .eco-brand-header h2 {{
+            font-size:27px !important;
+        }}
+    }}
+    </style>
     """
 
     st.markdown(
