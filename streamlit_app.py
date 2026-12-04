@@ -1541,8 +1541,13 @@ def render_navigation():
     # -----------------------------------------------
 
     st.markdown(
-        '<div class="ecopulse-nav-heading">'
-        'EXPLORE ECOLOOP</div>',
+        """
+        <div class="ecopulse-nav-heading">
+            <span class="ecopulse-nav-kicker">YOUR COMMUNITY. YOUR IMPACT.</span>
+            <span class="ecopulse-nav-title">Explore EcoLoop</span>
+            <span class="ecopulse-nav-accent"></span>
+        </div>
+        """,
         unsafe_allow_html=True
     )
 
