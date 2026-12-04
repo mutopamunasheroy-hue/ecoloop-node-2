@@ -1,7 +1,8 @@
 
 """
 EcoLoop — EcoPulse Home Dashboard
-Responsive light design. Preserves existing application functionality.
+Responsive Tropical Energy + Ocean Depth design.
+Preserves existing application functionality.
 """
 
 import html
@@ -24,11 +25,13 @@ COLOURS = {
     "admin": "#C58A24",
 }
 
-LIGHT_BACKGROUND = "#F6F7FC"
+# Theme-aware colours are inherited from the main
+# application design system in streamlit_app.py.
+LIGHT_BACKGROUND = "#BFD5AD"
 CARD_BACKGROUND = "#FFFFFF"
-TEXT_PRIMARY = "#24243B"
-TEXT_MUTED = "#73758A"
-BORDER = "#E9EAF2"
+TEXT_PRIMARY = "#172B20"
+TEXT_MUTED = "#526A5A"
+BORDER = "#C9DCC8"
 
 
 # =====================================================
@@ -40,9 +43,13 @@ def _dashboard_styles():
     st.markdown("""
     <style>
 
+    /* =================================================
+       1. APPLICATION BACKGROUND
+    ================================================= */
+
     [data-testid="stAppViewContainer"],
     [data-testid="stMain"] {
-        background: #F6F7FC;
+        background: transparent !important;
     }
 
     .block-container {
@@ -51,7 +58,9 @@ def _dashboard_styles():
         max-width: 1400px;
     }
 
-    /* Welcome banner */
+    /* =================================================
+       2. WELCOME BANNER
+    ================================================= */
 
     .eco-pulse-hero {
         position: relative;
@@ -60,13 +69,21 @@ def _dashboard_styles():
         border-radius: 24px;
         margin: 8px 0 26px 0;
         color: #FFFFFF;
-        background: linear-gradient(
-            120deg,
-            #30245E 0%,
-            #6550B5 55%,
-            #159E9A 100%
-        );
-        box-shadow: 0 12px 30px rgba(62, 48, 125, .16);
+
+        background:
+            radial-gradient(
+                circle at 90% 10%,
+                rgba(168, 217, 79, .22),
+                transparent 35%
+            ),
+            linear-gradient(
+                120deg,
+                #123D2B 0%,
+                #176B45 55%,
+                #168C83 100%
+            );
+
+        box-shadow: 0 12px 30px rgba(18, 61, 43, .22);
     }
 
     .eco-pulse-hero h1,
@@ -107,12 +124,15 @@ def _dashboard_styles():
         margin-bottom: 13px;
         color: #FFFFFF;
         background: rgba(255,255,255,.17);
+        border: 1px solid rgba(255,255,255,.2);
     }
 
-    /* Section headings */
+    /* =================================================
+       3. SECTION HEADINGS
+    ================================================= */
 
     .eco-section-heading {
-        color: #24243B;
+        color: var(--eco-heading, #176B45) !important;
         font-size: 25px;
         font-weight: 900;
         letter-spacing: -.5px;
@@ -120,28 +140,38 @@ def _dashboard_styles():
     }
 
     .eco-section-subtitle {
-        color: #5F6178;
+        color: var(--eco-muted, #526A5A) !important;
         font-size: 15px;
         font-weight: 600;
         margin: -8px 0 17px 0;
     }
 
-    /* Home feature cards */
+    /* =================================================
+       4. HOME FEATURE CARDS
+    ================================================= */
 
     .eco-section-card {
         min-height: 180px;
         padding: 21px;
         border-radius: 20px;
         margin-bottom: 9px;
-        background: #FFFFFF;
-        border: 1px solid #E9EAF2;
-        box-shadow: 0 5px 18px rgba(38, 38, 75, .055);
-        transition: transform .2s ease, box-shadow .2s ease;
+
+        background: var(--eco-surface, #FFFFFF);
+        color: var(--eco-text, #172B20);
+
+        border: 1px solid var(--eco-border, #C9DCC8);
+        box-shadow: var(--eco-card-shadow, 0 5px 18px rgba(18, 61, 43, .10));
+
+        transition:
+            transform .2s ease,
+            box-shadow .2s ease,
+            border-color .2s ease;
     }
 
     .eco-section-card:hover {
         transform: translateY(-3px);
-        box-shadow: 0 10px 24px rgba(38, 38, 75, .10);
+        box-shadow: var(--eco-shadow-hover, 0 10px 28px rgba(18, 61, 43, .16));
+        border-color: var(--eco-teal, #168C83);
     }
 
     .eco-section-icon {
@@ -157,21 +187,23 @@ def _dashboard_styles():
     }
 
     .eco-section-card h3 {
-        color: #24243B;
+        color: var(--eco-heading, #176B45) !important;
         font-size: 20px;
         font-weight: 900;
         margin: 0 0 8px 0;
     }
 
     .eco-section-card p {
-        color: #5F6178;
+        color: var(--eco-muted, #526A5A) !important;
         font-size: 14px;
         font-weight: 600;
         line-height: 1.5;
         margin: 0;
     }
 
-    /* General buttons */
+    /* =================================================
+       5. GENERAL BUTTONS
+    ================================================= */
 
     div.stButton > button {
         border-radius: 13px;
@@ -185,7 +217,9 @@ def _dashboard_styles():
         transform: translateY(-1px);
     }
 
-    /* Advertisement */
+    /* =================================================
+       6. ADVERTISEMENT
+    ================================================= */
 
     .eco-ad-slot {
         min-height: 190px;
@@ -196,12 +230,21 @@ def _dashboard_styles():
         border-radius: 24px;
         margin: 27px 0;
         color: #FFFFFF;
-        background: linear-gradient(
-            120deg,
-            #24234B,
-            #6550B5
-        );
-        box-shadow: 0 9px 25px rgba(36, 35, 75, .15);
+
+        background:
+            radial-gradient(
+                circle at 90% 10%,
+                rgba(168, 217, 79, .18),
+                transparent 35%
+            ),
+            linear-gradient(
+                120deg,
+                #123D2B,
+                #176B45 60%,
+                #105E59
+            );
+
+        box-shadow: 0 9px 25px rgba(18, 61, 43, .18);
     }
 
     .eco-ad-slot h3,
@@ -233,37 +276,40 @@ def _dashboard_styles():
         font-size: 11px;
         font-weight: 900;
         letter-spacing: 1px;
+        border: 1px solid rgba(255,255,255,.2);
     }
 
-    /* Community leaderboard preview */
+    /* =================================================
+       7. COMMUNITY LEADERBOARD PREVIEW
+    ================================================= */
 
     .eco-leaderboard-slot {
-        background: #FFFFFF;
-        border: 1px solid #F0D6E3;
+        background: var(--eco-surface, #FFFFFF);
+        border: 1px solid var(--eco-border, #C9DCC8);
         border-left: 6px solid #E34B91;
         border-radius: 18px;
         padding: 20px;
         margin: 22px 0;
-        box-shadow: 0 5px 18px rgba(38, 38, 75, .055);
+        box-shadow: var(--eco-card-shadow, 0 5px 18px rgba(18, 61, 43, .10));
     }
 
     .eco-leaderboard-slot h3 {
-        color: #24243B;
+        color: var(--eco-heading, #176B45) !important;
         font-size: 22px;
         font-weight: 900;
         margin: 0 0 7px 0;
     }
 
     .eco-leaderboard-slot p {
-        color: #5F6178;
+        color: var(--eco-muted, #526A5A) !important;
         font-size: 14px;
         font-weight: 650;
         margin: 0;
     }
 
     .eco-leaderboard-member {
-        background: #FFF8FC;
-        border: 1px solid #F0D6E3;
+        background: var(--eco-surface-alt, #E7F0E2);
+        border: 1px solid var(--eco-border, #C9DCC8);
         border-radius: 14px;
         padding: 15px 12px;
         min-height: 125px;
@@ -284,7 +330,7 @@ def _dashboard_styles():
     }
 
     .eco-leaderboard-name {
-        color: #29232A;
+        color: var(--eco-text, #172B20) !important;
         font-size: 14px;
         font-weight: 900;
         overflow-wrap: anywhere;
@@ -297,21 +343,33 @@ def _dashboard_styles():
         margin-top: 7px;
     }
 
-    /* General dashboard panels */
+    /* =================================================
+       8. GENERAL DASHBOARD PANELS
+    ================================================= */
 
     .eco-dashboard-panel {
-        background: #FFFFFF;
-        border: 1px solid #E9EAF2;
+        background: var(--eco-surface, #FFFFFF);
+        border: 1px solid var(--eco-border, #C9DCC8);
         border-radius: 18px;
         padding: 19px;
-        box-shadow: 0 4px 16px rgba(38, 38, 75, .045);
+        box-shadow: var(--eco-card-shadow, 0 4px 16px rgba(18, 61, 43, .08));
         margin-bottom: 16px;
     }
 
-    /* Blue EcoLoop Overview panel */
+    /* =================================================
+       9. ECOLOOP OVERVIEW PANEL
+       Existing blue identity retained
+    ================================================= */
 
     .st-key-ecopulse_overview_panel {
-        background-color: #3188D8 !important;
+        background:
+            linear-gradient(
+                125deg,
+                #2478C1,
+                #3188D8 65%,
+                #168CBB
+            ) !important;
+
         padding: 24px !important;
         border-radius: 22px !important;
         margin: 20px 0 28px 0 !important;
@@ -337,10 +395,18 @@ def _dashboard_styles():
         font-weight: 900 !important;
     }
 
-    /* Purple Recent Contributions panel */
+    /* =================================================
+       10. RECENT CONTRIBUTIONS PANEL
+       Existing purple identity retained
+    ================================================= */
 
     .st-key-ecopulse_recent_panel {
-        background: #7544D8;
+        background: linear-gradient(
+            125deg,
+            #6740BE,
+            #7544D8
+        );
+
         padding: 24px;
         border-radius: 22px;
         margin: 20px 0 28px 0;
@@ -362,15 +428,29 @@ def _dashboard_styles():
         border-radius: 12px;
     }
 
-    /* Green Every Contribution Counts panel */
+    /* =================================================
+       11. EVERY CONTRIBUTION COUNTS PANEL
+    ================================================= */
 
     .eco-every-contribution {
-        background: #16864B;
+        background:
+            radial-gradient(
+                circle at 90% 10%,
+                rgba(168, 217, 79, .23),
+                transparent 35%
+            ),
+            linear-gradient(
+                120deg,
+                #176B45,
+                #16864B 60%,
+                #168C83
+            );
+
         color: #FFFFFF;
         padding: 27px;
         border-radius: 22px;
         margin: 24px 0 12px 0;
-        box-shadow: 0 8px 22px rgba(22, 134, 75, .17);
+        box-shadow: 0 8px 22px rgba(22, 134, 75, .20);
     }
 
     .eco-every-contribution h3,
@@ -397,10 +477,18 @@ def _dashboard_styles():
         margin-bottom: 10px;
     }
 
-    /* EcoLoop Assistant shortcut */
+    /* =================================================
+       12. ECOLOOP ASSISTANT SHORTCUT
+    ================================================= */
 
     .st-key-ecopulse_assistant_shortcut {
-        background-color: #159E9A !important;
+        background:
+            linear-gradient(
+                125deg,
+                #117F7C,
+                #159E9A
+            ) !important;
+
         padding: 21px !important;
         border-radius: 20px !important;
         margin: 24px 0 !important;
@@ -432,7 +520,10 @@ def _dashboard_styles():
         border-color: #FFFFFF !important;
     }
 
-    /* Quick Action colours */
+    /* =================================================
+       13. QUICK ACTION BUTTONS
+       Existing individual colours retained
+    ================================================= */
 
     .st-key-ecopulse_action_record div[data-testid="stButton"] button {
         background: #16864B !important;
@@ -458,7 +549,9 @@ def _dashboard_styles():
         filter: brightness(.92);
     }
 
-    /* Mobile */
+    /* =================================================
+       14. MOBILE
+    ================================================= */
 
     @media (max-width: 700px) {
 
@@ -540,6 +633,21 @@ def _dashboard_styles():
 
         .eco-leaderboard-points {
             font-size: 11px;
+        }
+    }
+
+    /* =================================================
+       15. REDUCED MOTION
+    ================================================= */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        *,
+        *::before,
+        *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
         }
     }
 
