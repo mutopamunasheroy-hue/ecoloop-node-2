@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import qrcode
@@ -24,7 +25,11 @@ from account_system import render_account_system
 from ecoloop_market import render_ecoloop_market
 from ai_assistant import render_ai_assistant
 from home_dashboard import render_home_dashboard
-from notifications import render_notifications, get_unread_notification_count
+from notifications import (
+    render_notifications,
+    get_unread_notification_count,
+    get_pending_action_count,
+)
 
 
 # =====================================================
@@ -1441,6 +1446,7 @@ def render_navigation():
 
 
  
+
 # =====================================================
 # ECOPULSE — SECTION LANDING PAGES
 # =====================================================
@@ -1661,6 +1667,41 @@ def render_section_landing_page(category):
         unsafe_allow_html=True
     )
 
+    # Notification badge counts are only needed in Community.
+
+    unread_count = 0
+    pending_count = 0
+
+    if category == "Community" and is_logged_in():
+
+        user_id = st.session_state.get("user_id")
+
+        if user_id:
+
+            try:
+                unread_count = get_unread_notification_count(
+                    supabase,
+                    user_id
+                )
+            except Exception:
+                unread_count = 0
+
+            # This function becomes available after its import
+            # is added to the streamlit_app.py import section.
+
+            pending_counter = globals().get(
+                "get_pending_action_count"
+            )
+
+            if callable(pending_counter):
+                try:
+                    pending_count = pending_counter(
+                        supabase,
+                        user_id
+                    )
+                except Exception:
+                    pending_count = 0
+
     if pages:
 
         columns = st.columns(2)
@@ -1683,8 +1724,28 @@ def render_section_landing_page(category):
                     for character in page
                 )
 
+                # Compact notification indicators.
+
+                button_label = f"{icon}  {page}"
+
+                if page == "Notifications Centre":
+
+                    if unread_count > 0:
+                        unread_display = (
+                            "99+" if unread_count > 99
+                            else str(unread_count)
+                        )
+                        button_label += f"  🔴{unread_display}"
+
+                    if pending_count > 0:
+                        pending_display = (
+                            "99+" if pending_count > 99
+                            else str(pending_count)
+                        )
+                        button_label += f"  🟠{pending_display}"
+
                 if st.button(
-                    f"{icon}  {page}",
+                    button_label,
                     key=f"ecopulse_subsection_{page_slug}",
                     help=description,
                     type="primary",
@@ -1729,6 +1790,13 @@ def render_section_landing_page(category):
             ):
                 navigate_to("Login")
                 st.rerun()
+
+
+    
+
+        
+
+
    
                           
 
