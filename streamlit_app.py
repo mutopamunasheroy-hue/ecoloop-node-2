@@ -298,11 +298,8 @@ if not is_logged_in():
     )
 
     st.stop() 
-# =====================================================
-# ECOLOOP NODE — VISUAL DESIGN SYSTEM
-# =====================================================
 
-import os
+
 
 # -----------------------------------------------------
 # NGIH BRAND COLOURS
@@ -317,10 +314,9 @@ NGIH_PURPLE = "#7654A6"
 LOGO_FILE = "IMG-20261028-WA0000.jpg"
 
 
-
 # -----------------------------------------------------
-# GLOBAL VISUAL STYLING — ECOLOOP NODE
-# OFFICIAL NGIH BRAND IDENTITY
+# GLOBAL VISUAL STYLING — ECOLOOP
+# TROPICAL ENERGY + OCEAN DEPTH
 # LIGHT MODE + DARK MODE
 # -----------------------------------------------------
 
@@ -332,7 +328,7 @@ st.markdown("""
 );
 
 /* =====================================================
-   1. OFFICIAL NGIH BRAND COLOURS
+   1. BRAND COLOURS AND SHARED DESIGN VARIABLES
 ===================================================== */
 
 :root {
@@ -342,68 +338,79 @@ st.markdown("""
     --eco-amber: #E9A23B;
     --eco-purple: #7654A6;
     --eco-forest: #123D2B;
+    --eco-ocean: #105E59;
 
     --eco-radius: 16px;
     --eco-radius-sm: 11px;
 
-    --eco-shadow: 0 4px 18px rgba(18, 61, 43, 0.07);
-    --eco-shadow-hover: 0 10px 28px rgba(18, 61, 43, 0.13);
+    --eco-shadow: 0 5px 20px rgba(18, 61, 43, 0.12);
+    --eco-shadow-hover: 0 12px 30px rgba(18, 61, 43, 0.19);
 
     color-scheme: light;
 }
 
 /* =====================================================
-   2. LIGHT MODE
+   2. LIGHT MODE — TROPICAL BOTANICAL BACKGROUND
 ===================================================== */
 
 html[data-theme="light"],
 [data-theme="light"] {
 
-    --eco-bg: #F5F7F2;
+    --eco-bg: #BFD5AD;
+    --eco-bg-secondary: #A9C99B;
+
     --eco-surface: #FFFFFF;
-    --eco-surface-alt: #EDF3EC;
+    --eco-surface-alt: #E7F0E2;
 
-    --eco-text: #17231D;
-    --eco-muted: #52645A;
+    --eco-text: #172B20;
+    --eco-muted: #526A5A;
 
-    --eco-border: #DCE5DC;
+    --eco-border: #C9DCC8;
     --eco-heading: #176B45;
 
     --eco-input-bg: #FFFFFF;
-    --eco-sidebar-bg: #FFFFFF;
+    --eco-sidebar-bg: #D8E8D0;
 
-    --eco-card-shadow: 0 4px 18px rgba(18, 61, 43, 0.06);
+    --eco-button-bg: #E1EEDD;
+    --eco-button-text: #176B45;
+
+    --eco-card-shadow: 0 5px 18px rgba(18, 61, 43, 0.10);
 
     color-scheme: light;
 }
 
 /* =====================================================
-   3. DARK MODE
+   3. DARK MODE — DEEP FOREST + OCEAN
 ===================================================== */
 
 html[data-theme="dark"],
 [data-theme="dark"] {
 
-    --eco-bg: #101914;
-    --eco-surface: #19251E;
-    --eco-surface-alt: #223229;
+    --eco-bg: #10271F;
+    --eco-bg-secondary: #153A35;
 
-    --eco-text: #EDF5EF;
-    --eco-muted: #B2C1B6;
+    --eco-surface: #192F27;
+    --eco-surface-alt: #234238;
 
-    --eco-border: #34483A;
-    --eco-heading: #A8D94F;
+    --eco-text: #EDF7EF;
+    --eco-muted: #B8CCBE;
 
-    --eco-input-bg: #19251E;
-    --eco-sidebar-bg: #16221B;
+    --eco-border: #3C6653;
+    --eco-heading: #B8E66B;
 
-    --eco-card-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
+    --eco-input-bg: #192F27;
+    --eco-sidebar-bg: #142F29;
+
+    --eco-button-bg: #244B3D;
+    --eco-button-text: #EAF7E9;
+
+    --eco-card-shadow: 0 5px 22px rgba(0, 0, 0, 0.24);
 
     color-scheme: dark;
 }
 
 /* =====================================================
-   4. GLOBAL APPLICATION
+   4. GLOBAL APPLICATION BACKGROUND
 ===================================================== */
 
 html,
@@ -412,11 +419,37 @@ body,
     font-family: 'DM Sans', sans-serif;
 }
 
+html,
+body {
+    min-height: 100%;
+}
+
 .stApp,
-[data-testid="stAppViewContainer"],
+[data-testid="stAppViewContainer"] {
+    background:
+        radial-gradient(
+            circle at 8% 8%,
+            rgba(168, 217, 79, 0.19),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 92% 18%,
+            rgba(22, 140, 131, 0.19),
+            transparent 34%
+        ),
+        linear-gradient(
+            135deg,
+            var(--eco-bg),
+            var(--eco-bg-secondary)
+        ) !important;
+
+    background-attachment: fixed !important;
+    color: var(--eco-text) !important;
+}
+
 [data-testid="stMain"],
 [data-testid="stMainBlockContainer"] {
-    background: var(--eco-bg) !important;
+    background: transparent !important;
     color: var(--eco-text) !important;
 }
 
@@ -462,13 +495,19 @@ p, label, .stMarkdown {
 ===================================================== */
 
 section[data-testid="stSidebar"] {
-    background: var(--eco-sidebar-bg) !important;
+    background:
+        linear-gradient(
+            155deg,
+            var(--eco-sidebar-bg),
+            var(--eco-bg-secondary)
+        ) !important;
+
     border-right: 1px solid var(--eco-border);
     min-width: 260px;
 }
 
 section[data-testid="stSidebar"] > div {
-    background: var(--eco-sidebar-bg) !important;
+    background: transparent !important;
 }
 
 section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] {
@@ -488,9 +527,10 @@ section[data-testid="stSidebar"] .stButton > button {
 }
 
 section[data-testid="stSidebar"] .stButton > button:hover {
-    background: rgba(168, 217, 79, 0.13);
-    border-color: var(--eco-border);
+    background: rgba(168, 217, 79, 0.18);
+    border-color: var(--eco-lime);
     color: var(--eco-heading);
+    transform: translateX(2px);
 }
 
 section[data-testid="stSidebar"] [data-testid="stExpander"] {
@@ -506,7 +546,12 @@ button[data-testid="stSidebarCollapsedControl"],
 button[data-testid="stSidebarCollapseButton"] {
     border-radius: 10px !important;
     border: 1px solid var(--eco-lime) !important;
-    background: var(--eco-green) !important;
+    background: linear-gradient(
+        135deg,
+        var(--eco-green),
+        var(--eco-teal)
+    ) !important;
+
     color: white !important;
     min-width: 42px !important;
     min-height: 42px !important;
@@ -520,36 +565,76 @@ button[data-testid="stSidebarCollapseButton"] svg {
 
 /* =====================================================
    7. BUTTON SYSTEM
+   INCLUDING BACK AND NAVIGATION BUTTONS
 ===================================================== */
+
+/* Standard buttons */
 
 .stButton > button {
     min-height: 44px;
     padding: 0.55rem 1.1rem;
     border-radius: 11px;
     font-weight: 700;
+
     border: 1px solid var(--eco-border);
-    background: var(--eco-surface);
-    color: var(--eco-text);
-    transition: all 0.2s ease;
+    background: var(--eco-button-bg);
+    color: var(--eco-button-text);
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
 }
 
+/* Primary action buttons */
+
 .stButton > button[kind="primary"] {
-    background: var(--eco-green);
-    color: #FFFFFF;
-    border: 1px solid var(--eco-green);
+    background: linear-gradient(
+        120deg,
+        var(--eco-green),
+        var(--eco-teal)
+    ) !important;
+
+    color: #FFFFFF !important;
+    border: 1px solid var(--eco-green) !important;
 }
 
 .stButton > button[kind="primary"]:hover {
-    background: var(--eco-forest);
-    border-color: var(--eco-forest);
-    color: #FFFFFF;
+    background: linear-gradient(
+        120deg,
+        var(--eco-forest),
+        var(--eco-ocean)
+    ) !important;
+
+    border-color: var(--eco-lime) !important;
+    color: #FFFFFF !important;
+    box-shadow: var(--eco-shadow);
+    transform: translateY(-2px);
+}
+
+/* Standard and back-navigation button hover */
+
+.stButton > button:hover {
+    background: linear-gradient(
+        120deg,
+        var(--eco-green),
+        var(--eco-teal)
+    ) !important;
+
+    border-color: var(--eco-lime) !important;
+    color: #FFFFFF !important;
+
     box-shadow: var(--eco-shadow);
     transform: translateY(-1px);
 }
 
-.stButton > button:hover {
-    border-color: var(--eco-green);
-    color: var(--eco-heading);
+/* Keyboard accessibility */
+
+.stButton > button:focus-visible {
+    outline: 3px solid var(--eco-lime) !important;
+    outline-offset: 3px !important;
 }
 
 /* =====================================================
@@ -637,10 +722,8 @@ button[data-testid="stSidebarCollapseButton"] svg {
 }
 
 /* =====================================================
-   11. NEW HOME DASHBOARD COMPONENTS
+   11. HOME DASHBOARD COMPONENTS
 ===================================================== */
-
-/* Main welcome area */
 
 .eco-home-hero {
     background: linear-gradient(
@@ -649,11 +732,12 @@ button[data-testid="stSidebarCollapseButton"] svg {
         #176B45 65%,
         #168C83
     );
+
     color: #FFFFFF;
     padding: 30px;
     border-radius: 22px;
     margin-bottom: 24px;
-    box-shadow: 0 8px 26px rgba(18, 61, 43, 0.18);
+    box-shadow: 0 8px 26px rgba(18, 61, 43, 0.22);
 }
 
 .eco-home-hero h1,
@@ -666,16 +750,12 @@ button[data-testid="stSidebarCollapseButton"] svg {
     opacity: 0.92;
 }
 
-/* Section headings */
-
 .eco-section-heading {
     color: var(--eco-heading);
     font-size: 21px;
     font-weight: 800;
     margin: 24px 0 14px;
 }
-
-/* Impact panel */
 
 .eco-impact-panel {
     background: var(--eco-surface);
@@ -686,8 +766,6 @@ button[data-testid="stSidebarCollapseButton"] svg {
     box-shadow: var(--eco-card-shadow);
     margin-bottom: 22px;
 }
-
-/* Preview cards */
 
 .eco-preview-card {
     height: 100%;
@@ -901,57 +979,105 @@ hr {
 """, unsafe_allow_html=True)
 
 
-
 # -----------------------------------------------------
-# ECOLOOP NODE — BACKGROUND VISIBILITY REPAIR
+# ECOLOOP — BACKGROUND VISIBILITY REPAIR
+# Keep theme variables consistent with the main design
 # -----------------------------------------------------
 
 st.markdown("""
 <style>
 
-/* Safe default theme variables */
-:root {
-    --eco-bg: #F5F7F2;
+/* Light mode */
+
+:root,
+html[data-theme="light"],
+[data-theme="light"] {
+    --eco-bg: #BFD5AD;
+    --eco-bg-secondary: #A9C99B;
+
     --eco-surface: #FFFFFF;
-    --eco-surface-alt: #EDF3EC;
-    --eco-text: #17231D;
-    --eco-muted: #52645A;
-    --eco-border: #DCE5DC;
+    --eco-surface-alt: #E7F0E2;
+
+    --eco-text: #172B20;
+    --eco-muted: #526A5A;
+
+    --eco-border: #C9DCC8;
     --eco-heading: #176B45;
-    --eco-sidebar-bg: #FFFFFF;
+
+    --eco-sidebar-bg: #D8E8D0;
+    --eco-button-bg: #E1EEDD;
+    --eco-button-text: #176B45;
 }
 
-/* Dark theme overrides */
+/* Dark mode */
+
 html[data-theme="dark"],
 [data-theme="dark"] {
-    --eco-bg: #101914;
-    --eco-surface: #19251E;
-    --eco-surface-alt: #223229;
-    --eco-text: #EDF5EF;
-    --eco-muted: #B2C1B6;
-    --eco-border: #34483A;
-    --eco-heading: #A8D94F;
-    --eco-sidebar-bg: #16221B;
+    --eco-bg: #10271F;
+    --eco-bg-secondary: #153A35;
+
+    --eco-surface: #192F27;
+    --eco-surface-alt: #234238;
+
+    --eco-text: #EDF7EF;
+    --eco-muted: #B8CCBE;
+
+    --eco-border: #3C6653;
+    --eco-heading: #B8E66B;
+
+    --eco-sidebar-bg: #142F29;
+    --eco-button-bg: #244B3D;
+    --eco-button-text: #EAF7E9;
 }
 
-/* Restore solid application backgrounds */
-html,
-body,
+/* Preserve the layered application background */
+
 .stApp,
-[data-testid="stAppViewContainer"],
-[data-testid="stMain"],
-[data-testid="stMainBlockContainer"] {
-    background-color: var(--eco-bg) !important;
+[data-testid="stAppViewContainer"] {
+    background:
+        radial-gradient(
+            circle at 8% 8%,
+            rgba(168, 217, 79, 0.19),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 92% 18%,
+            rgba(22, 140, 131, 0.19),
+            transparent 34%
+        ),
+        linear-gradient(
+            135deg,
+            var(--eco-bg),
+            var(--eco-bg-secondary)
+        ) !important;
+
+    background-attachment: fixed !important;
     color: var(--eco-text) !important;
 }
 
-/* Restore solid sidebar */
-section[data-testid="stSidebar"],
-section[data-testid="stSidebar"] > div {
-    background-color: var(--eco-sidebar-bg) !important;
+[data-testid="stMain"],
+[data-testid="stMainBlockContainer"] {
+    background: transparent !important;
+    color: var(--eco-text) !important;
 }
 
-/* Restore visible cards and panels */
+/* Sidebar */
+
+section[data-testid="stSidebar"] {
+    background:
+        linear-gradient(
+            155deg,
+            var(--eco-sidebar-bg),
+            var(--eco-bg-secondary)
+        ) !important;
+}
+
+section[data-testid="stSidebar"] > div {
+    background: transparent !important;
+}
+
+/* Preserve the existing card surfaces */
+
 .eco-card,
 .eco-preview-card,
 .eco-impact-panel,
@@ -965,7 +1091,8 @@ section[data-testid="stSidebar"] > div {
     border-color: var(--eco-border) !important;
 }
 
-/* Restore readable text */
+/* Text readability */
+
 p,
 label,
 [data-testid="stMarkdownContainer"],
@@ -973,7 +1100,8 @@ label,
     color: var(--eco-text);
 }
 
-/* Keep headings visible */
+/* Headings */
+
 h1, h2, h3, h4 {
     color: var(--eco-heading) !important;
 }
