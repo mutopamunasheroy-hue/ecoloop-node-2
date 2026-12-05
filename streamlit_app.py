@@ -4650,7 +4650,10 @@ LOGO_FILE = "IMG-20261028-WA0000.jpg"
 
 def show_app_header():
 
+    # ---------------------------------------------
     # LOAD ORIGINAL NGIH LOGO
+    # ---------------------------------------------
+
     logo_path = os.path.join(
         os.path.dirname(os.path.abspath(__file__)),
         LOGO_FILE
@@ -4663,150 +4666,101 @@ def show_app_header():
                 logo_file.read()
             ).decode("utf-8")
 
-        logo_html = f"""
-        <img
-            src="data:image/jpeg;base64,{logo_data}"
-            alt="Next Gen Impact Hub Logo"
-            style="
-                width:125px;
-                max-width:100%;
-                height:auto;
-                object-fit:contain;
-                display:block;
-            "
-        >
-        """
+        logo_html = (
+            f'<img src="data:image/jpeg;base64,{logo_data}" '
+            'alt="NGIH Logo" '
+            'style="width:125px;max-width:100%;height:auto;'
+            'object-fit:contain;display:block;">'
+        )
 
     else:
+        logo_html = (
+            '<div style="font-size:22px;font-weight:800;'
+            'color:#176B45;">NGIH</div>'
+        )
 
-        logo_html = """
-        <div style="
-            font-size:22px;
-            font-weight:800;
-            color:#176B45;
-        ">
-            NGIH
-        </div>
-        """
+    # ---------------------------------------------
+    # BUILD HEADER
+    # ---------------------------------------------
 
-    # HEADER HTML
     header_html = f"""
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <div style="
+        display:flex;
+        align-items:center;
+        gap:20px;
+        width:100%;
+        padding:12px 4px 16px;
+        box-sizing:border-box;
+        flex-wrap:wrap;
+        font-family:Arial,sans-serif;
+    ">
 
-        <style>
-            * {{
-                box-sizing: border-box;
-            }}
+        <div style="
+            flex:0 0 125px;
+            max-width:125px;
+            display:flex;
+            align-items:center;
+        ">
+            {logo_html}
+        </div>
 
-            body {{
-                margin: 0;
-                padding: 0;
-                font-family: Arial, sans-serif;
-                background: transparent;
-            }}
+        <div style="
+            flex:1 1 220px;
+            min-width:0;
+        ">
 
-            .eco-brand-header {{
-                display: flex;
-                align-items: center;
-                gap: 24px;
-                width: 100%;
-                padding: 12px 4px 16px 4px;
-                flex-wrap: wrap;
-            }}
+            <h2 style="
+                margin:0;
+                font-size:30px;
+                line-height:1.2;
+                font-weight:800;
+                color:#176B45;
+            ">
+                {APP_NAME}
+            </h2>
 
-            .eco-brand-logo {{
-                flex: 0 0 125px;
-                max-width: 125px;
-                display: flex;
-                align-items: center;
-            }}
+            <p style="
+                margin:7px 0 4px;
+                font-size:14px;
+                font-weight:700;
+                line-height:1.4;
+                color:#263D32;
+            ">
+                Powered by {NGIH_NAME} (NGIH)
+            </p>
 
-            .eco-brand-info {{
-                flex: 1 1 220px;
-                min-width: 0;
-            }}
-
-            .eco-brand-title {{
-                margin: 0;
-                font-size: 30px;
-                line-height: 1.15;
-                font-weight: 800;
-                letter-spacing: -0.8px;
-                color: #176B45;
-            }}
-
-            .eco-brand-powered {{
-                margin: 7px 0 4px 0;
-                font-size: 14px;
-                font-weight: 700;
-                line-height: 1.4;
-                color: #263D32;
-            }}
-
-            .eco-brand-tagline {{
-                margin: 4px 0 0 0;
-                font-size: 12px;
-                line-height: 1.6;
-                color: #52645A;
-            }}
-
-            @media (max-width: 600px) {{
-                .eco-brand-header {{
-                    gap: 14px;
-                }}
-
-                .eco-brand-logo {{
-                    flex-basis: 100px;
-                    max-width: 100px;
-                }}
-
-                .eco-brand-title {{
-                    font-size: 27px;
-                }}
-            }}
-        </style>
-    </head>
-
-    <body>
-
-        <div class="eco-brand-header">
-
-            <div class="eco-brand-logo">
-                {logo_html}
-            </div>
-
-            <div class="eco-brand-info">
-
-                <h2 class="eco-brand-title">
-                    {APP_NAME}
-                </h2>
-
-                <p class="eco-brand-powered">
-                    Powered by {NGIH_NAME} (NGIH)
-                </p>
-
-                <p class="eco-brand-tagline">
-                    {APP_TAGLINE}
-                </p>
-
-            </div>
+            <p style="
+                margin:4px 0 0;
+                font-size:12px;
+                line-height:1.6;
+                color:#52645A;
+            ">
+                {APP_TAGLINE}
+            </p>
 
         </div>
 
-    </body>
-    </html>
+    </div>
+
+    <style>
+        @media (max-width:600px) {{
+            h2 {{
+                font-size:27px !important;
+            }}
+        }}
+    </style>
     """
 
-    st.components.v1.html(
-        header_html,
-        height=230,
-        scrolling=False
-    )
+    # ---------------------------------------------
+    # RENDER HEADER DIRECTLY IN STREAMLIT
+    # ---------------------------------------------
+
+    st.html(header_html)
 
     st.divider()
+
+
+            
 
 
 
