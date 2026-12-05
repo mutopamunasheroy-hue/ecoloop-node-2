@@ -1180,9 +1180,14 @@ LOGO_FILE = "IMG-20261028-WA0000.jpg"
 
 def show_app_header():
 
-    if os.path.exists(LOGO_FILE):
+    logo_path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        LOGO_FILE
+    )
 
-        with open(LOGO_FILE, "rb") as logo_file:
+    if os.path.exists(logo_path):
+
+        with open(logo_path, "rb") as logo_file:
             logo_data = base64.b64encode(
                 logo_file.read()
             ).decode("utf-8")
@@ -1199,7 +1204,7 @@ def show_app_header():
 
     header_html = dedent(f"""
     <table width="100%" cellpadding="8" cellspacing="0"
-    style="border-collapse:collapse; width:100%;">
+           style="border-collapse:collapse; width:100%;">
         <tr>
             <td width="35%" valign="middle">
                 {logo_html}
@@ -1224,12 +1229,10 @@ def show_app_header():
     </table>
     """)
 
-    st.markdown(
-        header_html,
-        unsafe_allow_html=True
-    )
+    st.html(header_html)
 
     st.divider()
+
 
 
 
