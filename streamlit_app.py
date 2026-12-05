@@ -1183,15 +1183,13 @@ def show_app_header():
         LOGO_FILE
     )
 
-    # Original logo on the left, branding on the right
-    col_logo, col_brand = st.columns(
-        [1, 2.5],
-        gap="small",
-        vertical_alignment="center"
-    )
+    with st.container(
+        horizontal=True,
+        vertical_alignment="center",
+        gap="small"
+    ):
 
-    with col_logo:
-
+        # ORIGINAL NGIH LOGO
         if os.path.exists(logo_path):
             st.image(
                 logo_path,
@@ -1200,19 +1198,21 @@ def show_app_header():
         else:
             st.markdown("### NGIH")
 
-    with col_brand:
+        # BRANDING TO THE RIGHT OF THE LOGO
+        with st.container():
 
-        st.markdown("### EcoLoop")
+            st.subheader("EcoLoop")
 
-        st.markdown(
-            "**Powered by Next Gen Impact Hub (NGIH)**"
-        )
+            st.markdown(
+                "**Powered by Next Gen Impact Hub (NGIH)**"
+            )
 
-        st.caption(
-            "Turning everyday environmental action into measurable community impact."
-        )
+            st.caption(
+                "Turning everyday environmental action into measurable community impact."
+            )
 
     st.divider()
+
 
 
 
