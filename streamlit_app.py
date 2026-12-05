@@ -1166,60 +1166,84 @@ def get_table_count(table_name):
 
 
 
+
 # =====================================================
-# ECOLOOP — BRAND HEADER
+# ECOLOOP NODE — MOBILE BRAND HEADER
 # =====================================================
 
 import os
-from PIL import Image
+import base64
 
 LOGO_FILE = "IMG-20261028-WA0000.jpg"
 
 
 def show_app_header():
 
-    logo_path = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)),
-        LOGO_FILE
+    if os.path.exists(LOGO_FILE):
+
+        with open(LOGO_FILE, "rb") as logo_file:
+            logo_data = base64.b64encode(
+                logo_file.read()
+            ).decode("utf-8")
+
+        logo_html = (
+            f'<img src="data:image/jpeg;base64,{logo_data}" '
+            'width="125" '
+            'style="height:auto; max-height:none; '
+            'object-fit:contain; display:block;">'
+        )
+
+    else:
+        logo_html = "NGIH"
+
+    header_html = f"""
+    <table width="100%" cellpadding="8" cellspacing="0"
+           style="border-collapse:collapse; width:100%;">
+        <tr>
+            <td width="35%" valign="middle">
+                {logo_html}
+            </td>
+
+            <td width="65%" valign="middle"
+                style="vertical-align:middle;">
+
+                <h2 style="
+                    margin:0;
+                    font-size:25px;
+                    line-height:1.2;
+                    white-space:nowrap;
+                ">
+                    {APP_NAME}
+                </h2>
+
+                <p style="
+                    margin:6px 0;
+                    white-space:nowrap;
+                    font-size:16px;
+                ">
+                    <strong>Powered by {NGIH_NAME} (NGIH)</strong>
+                </p>
+
+                <p style="
+                    margin:4px 0;
+                    font-size:12px;
+                    white-space:nowrap;
+                ">
+                    {APP_TAGLINE}
+                </p>
+
+            </td>
+        </tr>
+    </table>
+    """
+
+    st.markdown(
+        header_html,
+        unsafe_allow_html=True
     )
-
-    logo_col, text_col = st.columns(
-        [1.2, 5],
-        gap="medium",
-        vertical_alignment="center"
-    )
-
-    with logo_col:
-
-        if os.path.exists(logo_path):
-            original_logo = Image.open(logo_path)
-
-            st.image(
-                original_logo,
-                width=125
-            )
-        else:
-            st.markdown("### NGIH")
-
-    with text_col:
-
-        st.markdown(
-            "<!-- EcoLoop header text -->"
-        )
-
-        st.markdown(
-            "# EcoLoop"
-        )
-
-        st.markdown(
-            "**Powered by Next Gen Impact Hub (NGIH)**"
-        )
-
-        st.caption(
-            "Turning everyday environmental action into measurable community impact."
-        )
 
     st.divider()
+
 
 
 
