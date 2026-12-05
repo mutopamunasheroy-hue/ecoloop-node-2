@@ -1173,6 +1173,7 @@ def get_table_count(table_name):
 
 import os
 import base64
+from textwrap import dedent
 
 LOGO_FILE = "IMG-20261028-WA0000.jpg"
 
@@ -1196,46 +1197,32 @@ def show_app_header():
     else:
         logo_html = "NGIH"
 
-    header_html = f"""
+    header_html = dedent(f"""
     <table width="100%" cellpadding="8" cellspacing="0"
-           style="border-collapse:collapse; width:100%;">
+    style="border-collapse:collapse; width:100%;">
         <tr>
             <td width="35%" valign="middle">
                 {logo_html}
             </td>
 
-            <td width="65%" valign="middle"
-                style="vertical-align:middle;">
+            <td width="65%" valign="middle">
 
-                <h2 style="
-                    margin:0;
-                    font-size:25px;
-                    line-height:1.2;
-                    white-space:nowrap;
-                ">
+                <h2 style="margin:0; font-size:25px; line-height:1.2; white-space:nowrap;">
                     {APP_NAME}
                 </h2>
 
-                <p style="
-                    margin:6px 0;
-                    white-space:nowrap;
-                    font-size:16px;
-                ">
+                <p style="margin:6px 0; font-size:16px; white-space:nowrap;">
                     <strong>Powered by {NGIH_NAME} (NGIH)</strong>
                 </p>
 
-                <p style="
-                    margin:4px 0;
-                    font-size:12px;
-                    white-space:nowrap;
-                ">
+                <p style="margin:4px 0; font-size:12px; white-space:nowrap;">
                     {APP_TAGLINE}
                 </p>
 
             </td>
         </tr>
     </table>
-    """
+    """)
 
     st.markdown(
         header_html,
@@ -1243,6 +1230,8 @@ def show_app_header():
     )
 
     st.divider()
+
+
 
 
 
