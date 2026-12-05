@@ -1166,7 +1166,6 @@ def get_table_count(table_name):
 
 
 
-
 # =====================================================
 # ECOLOOP — MOBILE BRAND HEADER
 # =====================================================
@@ -1183,31 +1182,39 @@ def show_app_header():
         LOGO_FILE
     )
 
+    # Keep logo and branding side by side
     col_logo, col_brand = st.columns(
-        [1, 3],
+        [1.6, 3.4],
+        gap="small",
         vertical_alignment="center"
     )
 
     with col_logo:
 
         if os.path.exists(logo_path):
-            st.image(logo_path, width=125)
+            st.image(
+                logo_path,
+                width=190,
+                output_format="JPEG"
+            )
         else:
             st.markdown("### NGIH")
 
     with col_brand:
 
         st.markdown(
-            f"<h2 style='font-size:30px; margin-bottom:5px;'>"
-            f"{APP_NAME}</h2>",
-            unsafe_allow_html=True
+            f"### {APP_NAME}"
         )
 
-        st.markdown(f"**Powered by {NGIH_NAME} (NGIH)**")
+        st.markdown(
+            f"**Powered by {NGIH_NAME} (NGIH)**"
+        )
 
         st.caption(APP_TAGLINE)
 
     st.divider()
+
+
 
 
 
