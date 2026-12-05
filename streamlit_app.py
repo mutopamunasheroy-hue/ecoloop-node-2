@@ -4637,127 +4637,87 @@ PAGE_ROUTES = {
 
 
 
-# =====================================================
-# ECOLOOP — MOBILE BRAND HEADER
-# =====================================================
+# ---------------------------------------------
+# RENDER NAVIGATION
+# ---------------------------------------------
 
-import os
-import base64
-import streamlit as st
-
-LOGO_FILE = "IMG-20261028-WA0000.jpg"
+show_app_header()
+render_navigation()
 
 
-def show_app_header():
+# ---------------------------------------------
+# DISPLAY SELECTED PAGE
+# ---------------------------------------------
 
-    # ---------------------------------------------
-    # LOAD ORIGINAL NGIH LOGO
-    # ---------------------------------------------
+current_page = st.session_state.get(
+    "current_page",
+    "Home"
+)
 
-    logo_path = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)),
-        LOGO_FILE
+# LEVEL 2: SECTION LANDING PAGE
+if str(current_page).startswith("__section__:"):
+
+    section_name = str(current_page).split(":", 1)[1]
+
+    render_section_landing_page(section_name)
+
+# LEVEL 3: SELECTED DESTINATION PAGE
+else:
+
+    parent_section = st.session_state.get(
+        "navigation_parent"
     )
 
-    if os.path.exists(logo_path):
+    if (
+        parent_section
+        and current_page not in ["Home", "Login", "Register"]
+    ):
 
-        with open(logo_path, "rb") as logo_file:
-            logo_data = base64.b64encode(
-                logo_file.read()
-            ).decode("utf-8")
-
-        logo_html = (
-            f'<img src="data:image/jpeg;base64,{logo_data}" '
-            'alt="NGIH Logo" '
-            'style="width:125px;max-width:100%;height:auto;'
-            'object-fit:contain;display:block;">'
+        back_label = (
+            "← Back to Dashboard"
+            if parent_section == "Home"
+            else f"← Back to {parent_section}"
         )
 
-    else:
-        logo_html = (
-            '<div style="font-size:22px;font-weight:800;'
-            'color:#176B45;">NGIH</div>'
-        )
+        if st.button(
+            back_label,
+            key="ecopulse_back_to_parent"
+        ):
 
-    # ---------------------------------------------
-    # BUILD HEADER
-    # ---------------------------------------------
+            if parent_section == "Home":
 
-    header_html = f"""
-    <div style="
-        display:flex;
-        align-items:center;
-        gap:20px;
-        width:100%;
-        padding:12px 4px 16px;
-        box-sizing:border-box;
-        flex-wrap:wrap;
-        font-family:Arial,sans-serif;
-    ">
+                st.session_state["current_page"] = "Home"
 
-        <div style="
-            flex:0 0 125px;
-            max-width:125px;
-            display:flex;
-            align-items:center;
-        ">
-            {logo_html}
-        </div>
+                st.session_state.pop(
+                    "navigation_parent",
+                    None
+                )
 
-        <div style="
-            flex:1 1 220px;
-            min-width:0;
-        ">
+                st.session_state.pop(
+                    "main_category",
+                    None
+                )
 
-            <h2 style="
-                margin:0;
-                font-size:30px;
-                line-height:1.2;
-                font-weight:800;
-                color:#176B45;
-            ">
-                {APP_NAME}
-            </h2>
+            else:
 
-            <p style="
-                margin:7px 0 4px;
-                font-size:14px;
-                font-weight:700;
-                line-height:1.4;
-                color:#263D32;
-            ">
-                Powered by {NGIH_NAME} (NGIH)
-            </p>
+                st.session_state["current_page"] = (
+                    f"__section__:{parent_section}"
+                )
 
-            <p style="
-                margin:4px 0 0;
-                font-size:12px;
-                line-height:1.6;
-                color:#52645A;
-            ">
-                {APP_TAGLINE}
-            </p>
+                st.session_state["main_category"] = parent_section
 
-        </div>
+            st.rerun()
 
-    </div>
+    selected_page = PAGE_ROUTES.get(
+        current_page,
+        home_page
+    )
 
-    <style>
-        @media (max-width:600px) {{
-            h2 {{
-                font-size:27px !important;
-            }}
-        }}
-    </style>
-    """
+    selected_page()
 
-    # ---------------------------------------------
-    # RENDER HEADER DIRECTLY IN STREAMLIT
-    # ---------------------------------------------
 
-    st.html(header_html)
 
-    st.divider()
+    
 
 
             
