@@ -1166,12 +1166,12 @@ def get_table_count(table_name):
 
 
 
-
 # =====================================================
-# ECOLOOP — MOBILE BRAND HEADER
+# ECOLOOP — BRAND HEADER
 # =====================================================
 
 import os
+from PIL import Image
 
 LOGO_FILE = "IMG-20261028-WA0000.jpg"
 
@@ -1183,33 +1183,41 @@ def show_app_header():
         LOGO_FILE
     )
 
-    with st.container(
-        horizontal=True,
-        vertical_alignment="center",
-        gap="small"
-    ):
+    logo_col, text_col = st.columns(
+        [1.2, 5],
+        gap="medium",
+        vertical_alignment="center"
+    )
 
-        # ORIGINAL NGIH LOGO
+    with logo_col:
+
         if os.path.exists(logo_path):
+            original_logo = Image.open(logo_path)
+
             st.image(
-                logo_path,
+                original_logo,
                 width=125
             )
         else:
             st.markdown("### NGIH")
 
-        # BRANDING TO THE RIGHT OF THE LOGO
-        with st.container():
+    with text_col:
 
-            st.subheader("EcoLoop")
+        st.markdown(
+            "<!-- EcoLoop header text -->"
+        )
 
-            st.markdown(
-                "**Powered by Next Gen Impact Hub (NGIH)**"
-            )
+        st.markdown(
+            "# EcoLoop"
+        )
 
-            st.caption(
-                "Turning everyday environmental action into measurable community impact."
-            )
+        st.markdown(
+            "**Powered by Next Gen Impact Hub (NGIH)**"
+        )
+
+        st.caption(
+            "Turning everyday environmental action into measurable community impact."
+        )
 
     st.divider()
 
