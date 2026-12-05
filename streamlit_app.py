@@ -4650,10 +4650,7 @@ LOGO_FILE = "IMG-20261028-WA0000.jpg"
 
 def show_app_header():
 
-    # ---------------------------------------------
     # LOAD ORIGINAL NGIH LOGO
-    # ---------------------------------------------
-
     logo_path = os.path.join(
         os.path.dirname(os.path.abspath(__file__)),
         LOGO_FILE
@@ -4667,35 +4664,32 @@ def show_app_header():
             ).decode("utf-8")
 
         logo_html = f"""
-            <img
-                src="data:image/jpeg;base64,{logo_data}"
-                alt="Next Gen Impact Hub Logo"
-                style="
-                    width:125px;
-                    max-width:100%;
-                    height:auto;
-                    object-fit:contain;
-                    display:block;
-                "
-            >
+        <img
+            src="data:image/jpeg;base64,{logo_data}"
+            alt="Next Gen Impact Hub Logo"
+            style="
+                width:125px;
+                max-width:100%;
+                height:auto;
+                object-fit:contain;
+                display:block;
+            "
+        >
         """
 
     else:
 
         logo_html = """
-            <div style="
-                font-size:22px;
-                font-weight:800;
-                color:#176B45;
-            ">
-                NGIH
-            </div>
+        <div style="
+            font-size:22px;
+            font-weight:800;
+            color:#176B45;
+        ">
+            NGIH
+        </div>
         """
 
-    # ---------------------------------------------
     # HEADER HTML
-    # ---------------------------------------------
-
     header_html = f"""
     <!DOCTYPE html>
     <html>
@@ -4703,76 +4697,76 @@ def show_app_header():
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
         <style>
-            * {
+            * {{
                 box-sizing: border-box;
-            }
+            }}
 
-            body {
+            body {{
                 margin: 0;
                 padding: 0;
                 font-family: Arial, sans-serif;
                 background: transparent;
-            }
+            }}
 
-            .eco-brand-header {
+            .eco-brand-header {{
                 display: flex;
                 align-items: center;
                 gap: 24px;
                 width: 100%;
                 padding: 12px 4px 16px 4px;
                 flex-wrap: wrap;
-            }
+            }}
 
-            .eco-brand-logo {
+            .eco-brand-logo {{
                 flex: 0 0 125px;
                 max-width: 125px;
                 display: flex;
                 align-items: center;
-            }
+            }}
 
-            .eco-brand-info {
+            .eco-brand-info {{
                 flex: 1 1 220px;
                 min-width: 0;
-            }
+            }}
 
-            .eco-brand-title {
+            .eco-brand-title {{
                 margin: 0;
                 font-size: 30px;
                 line-height: 1.15;
                 font-weight: 800;
                 letter-spacing: -0.8px;
                 color: #176B45;
-            }
+            }}
 
-            .eco-brand-powered {
+            .eco-brand-powered {{
                 margin: 7px 0 4px 0;
                 font-size: 14px;
                 font-weight: 700;
                 line-height: 1.4;
                 color: #263D32;
-            }
+            }}
 
-            .eco-brand-tagline {
+            .eco-brand-tagline {{
                 margin: 4px 0 0 0;
                 font-size: 12px;
                 line-height: 1.6;
                 color: #52645A;
-            }
+            }}
 
-            @media (max-width: 600px) {
-                .eco-brand-header {
+            @media (max-width: 600px) {{
+                .eco-brand-header {{
                     gap: 14px;
-                }
+                }}
 
-                .eco-brand-logo {
+                .eco-brand-logo {{
                     flex-basis: 100px;
                     max-width: 100px;
-                }
+                }}
 
-                .eco-brand-title {
+                .eco-brand-title {{
                     font-size: 27px;
-                }
-            }
+                }}
+            }}
         </style>
     </head>
 
@@ -4806,10 +4800,6 @@ def show_app_header():
     </html>
     """
 
-    # ---------------------------------------------
-    # RENDER HEADER
-    # ---------------------------------------------
-
     st.components.v1.html(
         header_html,
         height=230,
@@ -4819,6 +4809,9 @@ def show_app_header():
     st.divider()
 
 
+
+
+            
 
 
 # ---------------------------------------------
