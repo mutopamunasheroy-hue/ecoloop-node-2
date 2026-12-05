@@ -1166,112 +1166,49 @@ def get_table_count(table_name):
 
 
 
+
 # =====================================================
 # ECOLOOP — MOBILE BRAND HEADER
 # =====================================================
 
 import os
-import base64
-from textwrap import dedent
 
 LOGO_FILE = "IMG-20261028-WA0000.jpg"
 
 
 def show_app_header():
 
-    if os.path.exists(LOGO_FILE):
-
-        with open(LOGO_FILE, "rb") as logo_file:
-            logo_data = base64.b64encode(
-                logo_file.read()
-            ).decode("utf-8")
-
-        logo_html = (
-            f'<img src="data:image/jpeg;base64,{logo_data}" '
-            'style="width:125px; max-width:100%; height:auto; '
-            'object-fit:contain; display:block;">'
-        )
-
-    else:
-        logo_html = (
-            '<div style="font-size:22px; font-weight:800; '
-            'color:#176B45;">NGIH</div>'
-        )
-
-    header_html = dedent(f"""
-        <div class="eco-brand-header" style="
-            display:flex;
-            align-items:center;
-            gap:24px;
-            width:100%;
-            padding:12px 4px 16px 4px;
-            box-sizing:border-box;
-            flex-wrap:wrap;
-        ">
-
-            <div style="
-                flex:0 0 125px;
-                max-width:125px;
-                display:flex;
-                align-items:center;
-            ">
-                {logo_html}
-            </div>
-
-            <div style="
-                flex:1 1 220px;
-                min-width:0;
-            ">
-
-                <h2 style="
-                    margin:0;
-                    font-size:30px;
-                    line-height:1.15;
-                    font-weight:800;
-                    letter-spacing:-0.8px;
-                    color:var(--eco-heading);
-                ">
-                    {APP_NAME}
-                </h2>
-
-                <p style="
-                    margin:7px 0 4px 0;
-                    font-size:14px;
-                    font-weight:700;
-                    line-height:1.4;
-                    color:var(--eco-text);
-                ">
-                    Powered by {NGIH_NAME} (NGIH)
-                </p>
-
-                <p style="
-                    margin:4px 0 0 0;
-                    font-size:12px;
-                    line-height:1.6;
-                    color:var(--eco-muted);
-                ">
-                    {APP_TAGLINE}
-                </p>
-
-            </div>
-
-        </div>
-
-        <style>
-            @media (max-width: 600px) {{
-                .eco-brand-header h2 {{
-                    font-size:27px !important;
-                }}
-            }}
-        </style>
-    """)
-
-    st.markdown(
-        header_html,
-        unsafe_allow_html=True
+    logo_path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        LOGO_FILE
     )
 
+    col_logo, col_brand = st.columns(
+        [1, 3],
+        vertical_alignment="center"
+    )
+
+    with col_logo:
+
+        if os.path.exists(logo_path):
+            st.image(logo_path, width=125)
+        else:
+            st.markdown("### NGIH")
+
+    with col_brand:
+
+        st.markdown(
+            f"<h2 style='font-size:30px; margin-bottom:5px;'>"
+            f"{APP_NAME}</h2>",
+            unsafe_allow_html=True
+        )
+
+        st.markdown(f"**Powered by {NGIH_NAME} (NGIH)**")
+
+        st.caption(APP_TAGLINE)
+
     st.divider()
+
 
 
 # =====================================================
