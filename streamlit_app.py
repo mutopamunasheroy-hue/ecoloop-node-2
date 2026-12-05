@@ -4636,84 +4636,188 @@ PAGE_ROUTES = {
 }
 
 
-# ---------------------------------------------
-# RENDER NAVIGATION
-# ---------------------------------------------
 
-show_app_header()
-render_navigation()
-    
+# =====================================================
+# ECOLOOP — MOBILE BRAND HEADER
+# =====================================================
+
+import os
+import base64
+import streamlit as st
+
+LOGO_FILE = "IMG-20261028-WA0000.jpg"
 
 
-# ---------------------------------------------
-# DISPLAY SELECTED PAGE
-# ---------------------------------------------
+def show_app_header():
 
-current_page = st.session_state.get(
-    "current_page",
-    "Home"
-)
+    # ---------------------------------------------
+    # LOAD ORIGINAL NGIH LOGO
+    # ---------------------------------------------
 
-# LEVEL 2: SECTION LANDING PAGE
-if str(current_page).startswith("__section__:"):
-
-    section_name = str(current_page).split(":", 1)[1]
-
-    render_section_landing_page(section_name)
-
-# LEVEL 3: SELECTED DESTINATION PAGE
-else:
-
-    parent_section = st.session_state.get(
-        "navigation_parent"
+    logo_path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        LOGO_FILE
     )
 
-    if (
-        parent_section
-        and current_page not in ["Home", "Login", "Register"]
-    ):
+    if os.path.exists(logo_path):
 
-        back_label = (
-            "← Back to Dashboard"
-            if parent_section == "Home"
-            else f"← Back to {parent_section}"
-        )
+        with open(logo_path, "rb") as logo_file:
+            logo_data = base64.b64encode(
+                logo_file.read()
+            ).decode("utf-8")
 
-        if st.button(
-            back_label,
-            key="ecopulse_back_to_parent"
-        ):
+        logo_html = f"""
+            <img
+                src="data:image/jpeg;base64,{logo_data}"
+                alt="Next Gen Impact Hub Logo"
+                style="
+                    width:125px;
+                    max-width:100%;
+                    height:auto;
+                    object-fit:contain;
+                    display:block;
+                "
+            >
+        """
 
-            if parent_section == "Home":
+    else:
 
-                st.session_state["current_page"] = "Home"
+        logo_html = """
+            <div style="
+                font-size:22px;
+                font-weight:800;
+                color:#176B45;
+            ">
+                NGIH
+            </div>
+        """
 
-                st.session_state.pop(
-                    "navigation_parent",
-                    None
-                )
+    # ---------------------------------------------
+    # HEADER HTML
+    # ---------------------------------------------
 
-                st.session_state.pop(
-                    "main_category",
-                    None
-                )
+    header_html = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-            else:
+        <style>
+            * {
+                box-sizing: border-box;
+            }
 
-                st.session_state["current_page"] = (
-                    f"__section__:{parent_section}"
-                )
+            body {
+                margin: 0;
+                padding: 0;
+                font-family: Arial, sans-serif;
+                background: transparent;
+            }
 
-                st.session_state["main_category"] = parent_section
+            .eco-brand-header {
+                display: flex;
+                align-items: center;
+                gap: 24px;
+                width: 100%;
+                padding: 12px 4px 16px 4px;
+                flex-wrap: wrap;
+            }
 
-            st.rerun()
+            .eco-brand-logo {
+                flex: 0 0 125px;
+                max-width: 125px;
+                display: flex;
+                align-items: center;
+            }
 
-    selected_page = PAGE_ROUTES.get(
-        current_page,
-        home_page
+            .eco-brand-info {
+                flex: 1 1 220px;
+                min-width: 0;
+            }
+
+            .eco-brand-title {
+                margin: 0;
+                font-size: 30px;
+                line-height: 1.15;
+                font-weight: 800;
+                letter-spacing: -0.8px;
+                color: #176B45;
+            }
+
+            .eco-brand-powered {
+                margin: 7px 0 4px 0;
+                font-size: 14px;
+                font-weight: 700;
+                line-height: 1.4;
+                color: #263D32;
+            }
+
+            .eco-brand-tagline {
+                margin: 4px 0 0 0;
+                font-size: 12px;
+                line-height: 1.6;
+                color: #52645A;
+            }
+
+            @media (max-width: 600px) {
+                .eco-brand-header {
+                    gap: 14px;
+                }
+
+                .eco-brand-logo {
+                    flex-basis: 100px;
+                    max-width: 100px;
+                }
+
+                .eco-brand-title {
+                    font-size: 27px;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <div class="eco-brand-header">
+
+            <div class="eco-brand-logo">
+                {logo_html}
+            </div>
+
+            <div class="eco-brand-info">
+
+                <h2 class="eco-brand-title">
+                    {APP_NAME}
+                </h2>
+
+                <p class="eco-brand-powered">
+                    Powered by {NGIH_NAME} (NGIH)
+                </p>
+
+                <p class="eco-brand-tagline">
+                    {APP_TAGLINE}
+                </p>
+
+            </div>
+
+        </div>
+
+    </body>
+    </html>
+    """
+
+    # ---------------------------------------------
+    # RENDER HEADER
+    # ---------------------------------------------
+
+    st.components.v1.html(
+        header_html,
+        height=230,
+        scrolling=False
     )
 
-    selected_page()
+    st.divider()
+
 
 
 
