@@ -40,7 +40,6 @@ def is_primary_super_admin(user_id, profile):
         and str(user_id) == primary_admin_id
     )
 
-from ad_center import render_ad_center
 from ad_center_ui import render_ad_center
 # =====================================================
 # ECOLOOP — APP CONFIGURATION
