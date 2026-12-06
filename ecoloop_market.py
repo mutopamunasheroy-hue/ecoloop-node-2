@@ -306,6 +306,162 @@ def render_ecoloop_market(*args, **kwargs):
             return None
 
     # --------------------------------------------------------
+    # CENTRAL AD CENTER — MARKET PLACEMENT
+    # --------------------------------------------------------
+
+    def render_market_advertisement():
+        try:
+            import ad_center as ad_api
+
+            advertisement = ad_api.get_advertisement_for_user(
+                supabase,
+                uid,
+                "market",
+            )
+
+            if not advertisement:
+                return
+
+            ad_id = advertisement.get("id")
+
+            if not ad_id:
+                return
+
+            dismissed_key = f"market_ad_dismissed_{ad_id}"
+
+            if st.session_state.get(dismissed_key):
+                return
+
+            st.divider()
+
+            st.caption(
+                advertisement.get("promotion_label")
+                or advertisement.get("label")
+                or "SPONSORED"
+            )
+
+            headline = (
+                advertisement.get("headline")
+                or advertisement.get("title")
+                or "Sponsored content"
+            )
+
+            description = (
+                advertisement.get("description")
+                or advertisement.get("message")
+                or ""
+            )
+
+            st.markdown(f"#### {headline}")
+
+            if description:
+                st.write(description)
+
+            media_url = advertisement.get("media_url")
+            creative_format = (
+                advertisement.get("creative_format")
+                or advertisement.get("format")
+                or "image"
+            ).lower()
+
+            if media_url:
+                if creative_format == "video":
+                    st.video(media_url)
+                else:
+                    st.image(
+                        media_url,
+                        use_container_width=True,
+                    )
+
+            destination_url = advertisement.get("destination_url")
+
+            if destination_url:
+                st.link_button(
+                    "Learn More",
+                    destination_url,
+                    use_container_width=True,
+                )
+
+            action_col, report_col = st.columns(2)
+
+            with action_col:
+                if st.button(
+                    "Dismiss Advertisement",
+                    key=f"market_dismiss_ad_{ad_id}",
+                    use_container_width=True,
+                ):
+                    st.session_state[dismissed_key] = True
+                    st.rerun()
+
+            with report_col:
+                with st.expander("Report advertisement"):
+                    reason = st.selectbox(
+                        "Why are you reporting this advertisement?",
+                        [
+                            "Misleading information",
+                            "Inappropriate content",
+                            "Spam",
+                            "Suspicious link",
+                            "Other",
+                        ],
+                        key=f"market_ad_report_reason_{ad_id}",
+                    )
+
+                    if st.button(
+                        "Submit Report",
+                        key=f"market_ad_report_submit_{ad_id}",
+                    ):
+                        try:
+                            result = ad_api.report_advertisement(
+                                supabase,
+                                uid,
+                                ad_id,
+                                reason,
+                            )
+
+                            if result.get("success"):
+                                st.success(
+                                    "Your report has been submitted."
+                                )
+
+                                if result.get("automatically_paused"):
+                                    st.info(
+                                        "This advertisement has been "
+                                        "paused pending review."
+                                    )
+                            else:
+                                st.error(
+                                    "Your report could not be submitted."
+                                )
+
+                        except Exception as error:
+                            st.error(
+                                f"Could not submit report: {error}"
+                            )
+
+            impression_key = f"market_ad_impression_{ad_id}"
+
+            if not st.session_state.get(impression_key):
+                try:
+                    ad_api.record_ad_impression(
+                        supabase,
+                        ad_id,
+                        uid,
+                        "market",
+                    )
+
+                    st.session_state[impression_key] = True
+
+                except Exception:
+                    pass
+
+            st.divider()
+
+        except Exception:
+            # Advertising errors must never prevent Market access.
+            return
+
+    # --------------------------------------------------------
     # GET MARKET LISTINGS
     # --------------------------------------------------------
 
@@ -715,6 +871,14 @@ def render_ecoloop_market(*args, **kwargs):
     )
 
     st.divider()
+
+    # --------------------------------------------------------
+    # CENTRAL AD CENTER — MARKET PLACEMENT
+    # --------------------------------------------------------
+
+    render_market_advertisement()
+
+    
 
     # --------------------------------------------------------
     # LISTING CARD
