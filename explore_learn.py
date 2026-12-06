@@ -1758,9 +1758,135 @@ def _resource_approval(supabase):
                         )
 
 
+
 # ============================================================
 # 9. MAIN EXPLORE & LEARN PAGE
 # ============================================================
+
+def _render_explore_learn_advertisement(supabase, user_id):
+    """Display an approved central Ad Center advertisement."""
+
+    try:
+        import ad_center as ad_api
+
+        advertisement = ad_api.get_advertisement_for_user(
+            supabase,
+            user_id,
+            "learn"
+        )
+
+        if not advertisement:
+            return
+
+        ad_id = advertisement.get("id")
+
+        if not ad_id:
+            return
+
+        dismissed_key = f"learn_ad_dismissed_{ad_id}"
+
+        if st.session_state.get(dismissed_key, False):
+            return
+
+        # Record one impression per advertisement per session.
+        impression_key = f"learn_ad_impression_{ad_id}"
+
+        if not st.session_state.get(impression_key, False):
+            try:
+                ad_api.record_ad_impression(
+                    supabase,
+                    ad_id,
+                    user_id,
+                    "learn"
+                )
+                st.session_state[impression_key] = True
+            except Exception:
+                pass
+
+        st.divider()
+
+        st.caption(
+            advertisement.get("promotion_label", "SPONSORED")
+        )
+
+        headline = advertisement.get("headline")
+        description = advertisement.get("description")
+        media_url = advertisement.get("media_url")
+        creative_format = str(
+            advertisement.get("creative_format", "image")
+        ).lower()
+
+        if headline:
+            st.subheader(headline)
+
+        if description:
+            st.write(description)
+
+        if media_url:
+            if creative_format == "video":
+                st.video(media_url)
+            else:
+                st.image(
+                    media_url,
+                    use_container_width=True
+                )
+
+        destination_url = advertisement.get("destination_url")
+
+        if destination_url:
+            st.link_button(
+                "Learn more",
+                destination_url
+            )
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            if st.button(
+                "Dismiss",
+                key=f"learn_ad_dismiss_{ad_id}"
+            ):
+                st.session_state[dismissed_key] = True
+                st.rerun()
+
+        with col2:
+            with st.popover("Report advertisement"):
+                report_reason = st.selectbox(
+                    "Why are you reporting this advertisement?",
+                    [
+                        "Misleading information",
+                        "Inappropriate content",
+                        "Spam",
+                        "Suspicious link",
+                        "Other"
+                    ],
+                    key=f"learn_ad_reason_{ad_id}"
+                )
+
+                if st.button(
+                    "Submit report",
+                    key=f"learn_ad_report_{ad_id}"
+                ):
+                    result = ad_api.report_advertisement(
+                        supabase,
+                        user_id,
+                        ad_id,
+                        report_reason
+                    )
+
+                    if result.get("success"):
+                        st.success(
+                            "Thank you. Your report has been submitted."
+                        )
+                        st.session_state[dismissed_key] = True
+                        st.rerun()
+                    else:
+                        st.error("The report could not be submitted.")
+
+    except Exception:
+        # An advertisement error must never break Explore & Learn.
+        return
+
 
 def render_explore_learn(
     supabase,
@@ -1829,14 +1955,20 @@ def render_explore_learn(
         ):
             _resource_approval(supabase)
 
+    # Central Ad Center placement: Learn & Grow.
+    _render_explore_learn_advertisement(
+        supabase,
+        user_id
+    )
+
     st.divider()
 
     st.markdown(
         """
         <div style="text-align:center; padding:12px;">
-            <b>Explore & Learn | EcoLoop Node</b><br>
+            <b>Explore & Learn | EcoLoop</b><br>
             <small>Powered by Next Gen Impact Hub (NGIH)</small>
         </div>
         """,
         unsafe_allow_html=True
-)
+    )
