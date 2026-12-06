@@ -1673,9 +1673,6 @@ def update_advertiser_enquiry(
     return records[0]
 
 
-# ============================================================
-# ADVERTISING RATES
-# ============================================================
 
 def get_advertising_rates(client):
 
@@ -1687,7 +1684,12 @@ def get_advertising_rates(client):
         .execute()
     )
 
-    return response_data(result)
+    rates = response_data(result)
+
+    for rate in rates:
+        rate["price"] = rate.get("monthly_price", 0)
+
+    return rates
 
 
 def update_advertising_rate(
@@ -1719,9 +1721,11 @@ def update_advertising_rate(
             "One or more rate fields cannot be updated."
         )
 
-    if "price" in changes:
+    database_changes = dict(changes)
+
+    if "price" in database_changes:
         try:
-            price = float(changes["price"])
+            price = float(database_changes.pop("price"))
         except (TypeError, ValueError):
             raise AdCenterError("Enter a valid price.")
 
@@ -1730,14 +1734,13 @@ def update_advertising_rate(
                 "Price cannot be negative."
             )
 
-        changes["price"] = price
+        database_changes["monthly_price"] = price
+
+    database_changes["updated_at"] = iso_now()
 
     result = (
         client.table(TABLE_RATES)
-        .update({
-            **changes,
-            "updated_at": iso_now(),
-        })
+        .update(database_changes)
         .eq("id", rate_id)
         .execute()
     )
@@ -1749,7 +1752,10 @@ def update_advertising_rate(
             "Advertising rate update failed."
         )
 
-    return records[0]
+    record = records[0]
+    record["price"] = record.get("monthly_price", 0)
+
+    return record
 
 
 def create_advertising_rate(
@@ -1797,7 +1803,7 @@ def create_advertising_rate(
     record = {
         "plan_name": str(plan_name).strip(),
         "plan_type": plan_type,
-        "price": price,
+        "monthly_price": price,
         "currency": str(currency).strip().upper(),
         "billing_period": "monthly",
         "plan_features": plan_features or {},
@@ -1819,7 +1825,12 @@ def create_advertising_rate(
             "Advertising plan could not be created."
         )
 
-    return records[0]
+    created = records[0]
+    created["price"] = created.get("monthly_price", 0)
+
+    return created
+
+    
 
 
 # ============================================================
