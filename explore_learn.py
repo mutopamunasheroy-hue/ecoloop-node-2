@@ -1763,6 +1763,7 @@ def _resource_approval(supabase):
 # 9. MAIN EXPLORE & LEARN PAGE
 # ============================================================
 
+
 def _render_explore_learn_advertisement(supabase, user_id):
     """Display an approved central Ad Center advertisement."""
 
@@ -1772,7 +1773,7 @@ def _render_explore_learn_advertisement(supabase, user_id):
         advertisement = ad_api.get_advertisement_for_user(
             supabase,
             user_id,
-            "learn"
+            "learn_grow"
         )
 
         if not advertisement:
@@ -1791,13 +1792,13 @@ def _render_explore_learn_advertisement(supabase, user_id):
         # Record one impression per advertisement per session.
         impression_key = f"learn_ad_impression_{ad_id}"
 
-        if not st.session_state.get(impression_key, False):
+        if user_id and not st.session_state.get(impression_key, False):
             try:
                 ad_api.record_ad_impression(
                     supabase,
                     ad_id,
                     user_id,
-                    "learn"
+                    "learn_grow"
                 )
                 st.session_state[impression_key] = True
             except Exception:
@@ -1812,6 +1813,7 @@ def _render_explore_learn_advertisement(supabase, user_id):
         headline = advertisement.get("headline")
         description = advertisement.get("description")
         media_url = advertisement.get("media_url")
+
         creative_format = str(
             advertisement.get("creative_format", "image")
         ).lower()
@@ -1850,42 +1852,50 @@ def _render_explore_learn_advertisement(supabase, user_id):
                 st.rerun()
 
         with col2:
-            with st.popover("Report advertisement"):
-                report_reason = st.selectbox(
-                    "Why are you reporting this advertisement?",
-                    [
-                        "Misleading information",
-                        "Inappropriate content",
-                        "Spam",
-                        "Suspicious link",
-                        "Other"
-                    ],
-                    key=f"learn_ad_reason_{ad_id}"
-                )
-
-                if st.button(
-                    "Submit report",
-                    key=f"learn_ad_report_{ad_id}"
-                ):
-                    result = ad_api.report_advertisement(
-                        supabase,
-                        user_id,
-                        ad_id,
-                        report_reason
+            if user_id:
+                with st.popover("Report advertisement"):
+                    report_reason = st.selectbox(
+                        "Why are you reporting this advertisement?",
+                        [
+                            "Misleading information",
+                            "Inappropriate content",
+                            "Spam",
+                            "Suspicious link",
+                            "Other"
+                        ],
+                        key=f"learn_ad_reason_{ad_id}"
                     )
 
-                    if result.get("success"):
-                        st.success(
-                            "Thank you. Your report has been submitted."
+                    if st.button(
+                        "Submit report",
+                        key=f"learn_ad_report_{ad_id}"
+                    ):
+                        result = ad_api.report_advertisement(
+                            supabase,
+                            user_id,
+                            ad_id,
+                            report_reason
                         )
-                        st.session_state[dismissed_key] = True
-                        st.rerun()
-                    else:
-                        st.error("The report could not be submitted.")
+
+                        if result.get("success"):
+                            st.success(
+                                "Thank you. Your report has been submitted."
+                            )
+                            st.session_state[dismissed_key] = True
+                            st.rerun()
+                        else:
+                            st.error(
+                                "The report could not be submitted."
+                            )
+            else:
+                st.caption("Sign in to report this advertisement.")
 
     except Exception:
         # An advertisement error must never break Explore & Learn.
         return
+
+
+
 
 
 def render_explore_learn(
