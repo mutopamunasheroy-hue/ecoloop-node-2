@@ -1291,15 +1291,15 @@ NAVIGATION = {
 }
 
 
-
 # =====================================================
 # ADMINISTRATION PAGES
 # =====================================================
 
 ADMIN_PAGES = [
     "Verify Contributions",
+    "System Diagnostics",
     "Admin Studio",
-    "System Diagnostics"
+    "Ad Center"
 ]
 
 
@@ -4539,6 +4539,22 @@ def collection_management_page():
         user_role=user_role
     )
 
+
+# =====================================================
+# PAGE 18 — AD CENTER
+# =====================================================
+
+def ad_center_page():
+
+    from ad_center import render_ad_center
+
+    render_ad_center(
+        supabase,
+        st.session_state.get("user_id"),
+        st.session_state.get("profile") or {}
+    )
+    
+
 # ---------------------------------------------
 # PAGE ROUTING
 # ---------------------------------------------
@@ -4597,13 +4613,13 @@ PAGE_ROUTES = {
     ),
 
     "Verify Contributions": verify_contributions_page,
-    "Admin Studio": admin_studio_page,
     "System Diagnostics": system_diagnostics_page,
+    "Admin Studio": admin_studio_page,
+    "Ad Center": ad_center_page,
 
     "My Profile": account_page,
     "About NGIH": about_ngih_page
 }
-
 
 
 # ---------------------------------------------
