@@ -41,7 +41,7 @@ def is_primary_super_admin(user_id, profile):
     )
 
 from ad_center import render_ad_center
-import ad_center as ad_api
+from ad_center_ui import render_ad_center
 # =====================================================
 # ECOLOOP — APP CONFIGURATION
 # =====================================================
