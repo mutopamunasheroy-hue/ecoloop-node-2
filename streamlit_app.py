@@ -4541,12 +4541,12 @@ def collection_management_page():
 
 
 # =====================================================
-# PAGE 18 — AD CENTER
+# AD CENTER PAGE
 # =====================================================
 
 def ad_center_page():
 
-    from ad_center import render_ad_center
+    from ad_center_ui import render_ad_center
 
     render_ad_center(
         supabase,
