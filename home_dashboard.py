@@ -3,6 +3,7 @@
 EcoLoop — EcoPulse Home Dashboard
 Responsive Tropical Energy + Ocean Depth design.
 Preserves existing application functionality.
+Includes live Ad Center integration.
 """
 
 import html
@@ -27,6 +28,7 @@ COLOURS = {
 
 # Theme-aware colours are inherited from the main
 # application design system in streamlit_app.py.
+
 LIGHT_BACKGROUND = "#BFD5AD"
 CARD_BACKGROUND = "#FFFFFF"
 TEXT_PRIMARY = "#172B20"
@@ -279,6 +281,27 @@ def _dashboard_styles():
         border: 1px solid rgba(255,255,255,.2);
     }
 
+    .eco-ad-media {
+        width: 100%;
+        overflow: hidden;
+        border-radius: 18px;
+        margin-top: 18px;
+    }
+
+    .eco-ad-media img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 18px;
+        object-fit: cover;
+    }
+
+    .eco-ad-description {
+        font-size: 15px;
+        line-height: 1.65;
+        margin-top: 8px;
+    }
+
     /* =================================================
        7. COMMUNITY LEADERBOARD PREVIEW
     ================================================= */
@@ -358,7 +381,6 @@ def _dashboard_styles():
 
     /* =================================================
        9. ECOLOOP OVERVIEW PANEL
-       Existing blue identity retained
     ================================================= */
 
     .st-key-ecopulse_overview_panel {
@@ -397,7 +419,6 @@ def _dashboard_styles():
 
     /* =================================================
        10. RECENT CONTRIBUTIONS PANEL
-       Existing purple identity retained
     ================================================= */
 
     .st-key-ecopulse_recent_panel {
@@ -522,7 +543,6 @@ def _dashboard_styles():
 
     /* =================================================
        13. QUICK ACTION BUTTONS
-       Existing individual colours retained
     ================================================= */
 
     .st-key-ecopulse_action_record div[data-testid="stButton"] button {
@@ -731,19 +751,276 @@ def _render_impact_card(icon, label, value):
     )
 
 
-def _render_advertisement():
+# =====================================================
+# AD CENTER INTEGRATION
+# =====================================================
+
+def _render_advertisement(supabase, user_id, navigate_to):
+    """
+    Load and display the current Home advertisement.
+
+    Uses ad_center.py as the central advertisement API.
+    """
+
+    # Keep dismissal limited to the current Streamlit session.
+    dismissed_ads = st.session_state.setdefault(
+        "ecoloop_dismissed_home_ads",
+        set()
+    )
+
+    # Load the central advertisement API.
+    try:
+        import ad_center as ad_api
+    except Exception:
+        _render_advertise_with_ecoloop(navigate_to)
+        return
+
+    # Load an eligible Home advertisement.
+    try:
+        result = ad_api.get_home_advertisement(
+            supabase,
+            user_id
+        )
+    except Exception:
+        _render_advertise_with_ecoloop(navigate_to)
+        return
+
+    if not isinstance(result, dict):
+        _render_advertise_with_ecoloop(navigate_to)
+        return
+
+    # No eligible advert: display the EcoLoop fallback.
+    if result.get("type") != "advertisement":
+        _render_advertise_with_ecoloop(navigate_to)
+        return
+
+    advertisement = result.get("advertisement") or {}
+
+    if not isinstance(advertisement, dict):
+        _render_advertise_with_ecoloop(navigate_to)
+        return
+
+    advertisement_id = advertisement.get("id")
+
+    if not advertisement_id:
+        _render_advertise_with_ecoloop(navigate_to)
+        return
+
+    # Do not show an advert dismissed during this session.
+    if str(advertisement_id) in dismissed_ads:
+        return
+
+    # Read the API's mapped advertisement fields.
+    headline = (
+        advertisement.get("headline")
+        or advertisement.get("title")
+        or "Featured EcoLoop Promotion"
+    )
+
+    description = (
+        advertisement.get("description")
+        or advertisement.get("message")
+        or ""
+    )
+
+    label = (
+        advertisement.get("promotion_label")
+        or advertisement.get("label")
+        or "ADVERTISEMENT"
+    )
+
+    creative_format = str(
+        advertisement.get("creative_format")
+        or advertisement.get("format")
+        or "image"
+    ).lower()
+
+    media_url = advertisement.get("media_url")
+
+    destination_url = advertisement.get("destination_url")
+
+    # Record one impression per advertisement per session.
+    # The API requires a signed-in user for impression recording.
+    if user_id:
+        impression_key = (
+            f"ecoloop_home_impression_{user_id}_{advertisement_id}"
+        )
+
+        if not st.session_state.get(impression_key):
+
+            try:
+                ad_api.record_ad_impression(
+                    supabase,
+                    advertisement_id,
+                    user_id,
+                    "home"
+                )
+
+                st.session_state[impression_key] = True
+
+            except Exception:
+                # An impression failure must not prevent
+                # the advertisement from being displayed.
+                pass
+
+    # Advertisement container.
+    st.markdown(
+        f"""
+        <div class="eco-ad-slot">
+            <span class="eco-ad-label">
+                {html.escape(str(label).upper())}
+            </span>
+
+            <h3>{html.escape(str(headline))}</h3>
+
+            <div class="eco-ad-description">
+                {html.escape(str(description))}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    # Display image or video media.
+    if media_url:
+
+        try:
+            if creative_format == "video":
+                st.video(media_url)
+
+            else:
+                st.image(
+                    media_url,
+                    use_container_width=True
+                )
+
+        except Exception:
+            st.info(
+                "This advertisement's media is temporarily unavailable."
+            )
+
+    # Advertiser destination.
+    if destination_url:
+
+        try:
+            st.link_button(
+                "Visit Advertiser →",
+                destination_url,
+                use_container_width=True
+            )
+        except Exception:
+            st.caption(
+                "The advertiser's destination is temporarily unavailable."
+            )
+
+    # Dismiss and report controls.
+    control_columns = st.columns([1, 1])
+
+    with control_columns[0]:
+
+        if st.button(
+            "✕ Dismiss",
+            key=f"ecoloop_dismiss_ad_{advertisement_id}",
+            use_container_width=True
+        ):
+
+            dismissed_ads.add(str(advertisement_id))
+
+            st.session_state[
+                "ecoloop_dismissed_home_ads"
+            ] = dismissed_ads
+
+            st.rerun()
+
+    with control_columns[1]:
+
+        if user_id:
+
+            with st.popover(
+                "Report advertisement",
+                use_container_width=True
+            ):
+
+                st.caption(
+                    "Let us know why this advertisement should be reviewed."
+                )
+
+                report_reasons = {
+                    "Inappropriate content": "inappropriate",
+                    "Misleading information": "misleading",
+                    "Broken destination": "broken_destination",
+                    "Copyright concern": "copyright_concern",
+                    "Spam": "spam",
+                    "Other": "other",
+                }
+
+                selected_reason = st.selectbox(
+                    "Reason",
+                    options=list(report_reasons.keys()),
+                    key=f"ecoloop_ad_report_reason_{advertisement_id}"
+                )
+
+                if st.button(
+                    "Submit Report",
+                    key=f"ecoloop_submit_ad_report_{advertisement_id}",
+                    use_container_width=True
+                ):
+
+                    try:
+                        ad_api.report_advertisement(
+                            supabase,
+                            user_id,
+                            advertisement_id,
+                            report_reasons[selected_reason]
+                        )
+
+                        st.success(
+                            "Thank you. Your report has been submitted for review."
+                        )
+
+                    except Exception:
+                        st.error(
+                            "Your report could not be submitted. Please try again later."
+                        )
+
+        else:
+            st.caption("Sign in to report this advertisement.")
+
+
+def _render_advertise_with_ecoloop(navigate_to):
+    """
+    Display the Home fallback when no eligible advertisement
+    is available.
+    """
 
     st.markdown("""
     <div class="eco-ad-slot">
-        <span class="eco-ad-label">ADVERTISEMENT</span>
-        <h3>Discover opportunities with EcoLoop</h3>
+        <span class="eco-ad-label">ADVERTISE WITH ECOLOOP</span>
+
+        <h3>Have something worth sharing?</h3>
+
         <p>
-            Featured partner campaigns and community promotions
-            will appear here.
+            Promote your business, music, creative work,
+            product, event or campaign through EcoLoop.
         </p>
     </div>
     """, unsafe_allow_html=True)
 
+    if st.button(
+        "Ask EcoLoop Assistant →",
+        key="ecoloop_home_advertising_enquiry",
+        use_container_width=True
+    ):
+
+        _go_to_home_destination(
+            navigate_to,
+            "EcoLoop Assistant"
+        )
+
+
+# =====================================================
+# COMMUNITY LEADERBOARD
+# =====================================================
 
 def _render_leaderboard_slot(supabase, navigate_to):
 
@@ -754,9 +1031,15 @@ def _render_leaderboard_slot(supabase, navigate_to):
     """, unsafe_allow_html=True)
 
     if not supabase:
-        st.info("Leaderboard rankings are temporarily unavailable.")
+
+        st.info(
+            "Leaderboard rankings are temporarily unavailable."
+        )
+
     else:
+
         try:
+
             response = (
                 supabase
                 .table("individual_leaderboard")
@@ -771,6 +1054,7 @@ def _render_leaderboard_slot(supabase, navigate_to):
             individuals = response.data or []
 
             if individuals:
+
                 medals = {
                     1: "🥇",
                     2: "🥈",
@@ -789,44 +1073,60 @@ def _render_leaderboard_slot(supabase, navigate_to):
                         rank_number = index + 1
 
                     medal = medals.get(rank_number, "🏅")
-                    name = _safe_name(member.get("full_name"))
+
+                    name = _safe_name(
+                        member.get("full_name")
+                    )
 
                     try:
-                        points = int(member.get("total_points") or 0)
+                        points = int(
+                            member.get("total_points") or 0
+                        )
+
                         points_display = f"{points:,}"
+
                     except (ValueError, TypeError):
+
                         points_display = html.escape(
                             str(member.get("total_points") or 0)
                         )
 
                     with columns[index]:
+
                         st.markdown(
                             f"""
                             <div class="eco-leaderboard-member">
+
                                 <div class="eco-leaderboard-medal">
                                     {medal}
                                 </div>
+
                                 <div class="eco-leaderboard-rank">
                                     RANK {html.escape(str(rank))}
                                 </div>
+
                                 <div class="eco-leaderboard-name">
                                     {name}
                                 </div>
+
                                 <div class="eco-leaderboard-points">
                                     {points_display} Points
                                 </div>
+
                             </div>
                             """,
                             unsafe_allow_html=True
                         )
 
             else:
+
                 st.info(
                     "Individual rankings will appear here "
                     "as members earn universal points."
                 )
 
         except Exception:
+
             st.warning(
                 "The community leaderboard could not be loaded right now."
             )
@@ -838,7 +1138,11 @@ def _render_leaderboard_slot(supabase, navigate_to):
         key="ecopulse_home_full_leaderboard",
         use_container_width=True
     ):
-        _go_to_home_destination(navigate_to, "Leaderboard")
+
+        _go_to_home_destination(
+            navigate_to,
+            "Leaderboard"
+        )
 
 
 # =====================================================
@@ -882,16 +1186,23 @@ def render_home_dashboard(
     )
 
     if not supabase:
+
         st.warning(
             "The database connection is currently unavailable. "
             "Some dashboard information may not load."
         )
 
     # -------------------------------------------------
-    # 2. ADVERTISEMENT
+    # 2. LIVE AD CENTER ADVERTISEMENT
     # -------------------------------------------------
 
-    _render_advertisement()
+    user_id = st.session_state.get("user_id")
+
+    _render_advertisement(
+        supabase=supabase,
+        user_id=user_id,
+        navigate_to=navigate_to
+    )
 
     # -------------------------------------------------
     # 3. LIVE COMMUNITY LEADERBOARD PREVIEW
@@ -923,6 +1234,7 @@ def render_home_dashboard(
         col1, col2, col3 = st.columns(3)
 
         with col1:
+
             eco_card(
                 "Record your environmental action",
                 "Contribute recyclable waste and help build "
@@ -931,6 +1243,7 @@ def render_home_dashboard(
             )
 
         with col2:
+
             eco_card(
                 "Connect with your community",
                 "Join environmental groups, take part in "
@@ -939,6 +1252,7 @@ def render_home_dashboard(
             )
 
         with col3:
+
             eco_card(
                 "Track environmental progress",
                 "Follow verified contributions and discover "
@@ -954,20 +1268,30 @@ def render_home_dashboard(
         col1, col2 = st.columns(2)
 
         with col1:
+
             if st.button(
                 "Create an Account",
                 key="ecopulse_guest_register",
                 use_container_width=True
             ):
-                _go_to_page(navigate_to, "Register")
+
+                _go_to_page(
+                    navigate_to,
+                    "Register"
+                )
 
         with col2:
+
             if st.button(
                 "Log In",
                 key="ecopulse_guest_login",
                 use_container_width=True
             ):
-                _go_to_page(navigate_to, "Login")
+
+                _go_to_page(
+                    navigate_to,
+                    "Login"
+                )
 
         st.markdown(
             '<h3 class="eco-section-heading">About EcoLoop</h3>',
@@ -989,16 +1313,20 @@ def render_home_dashboard(
     # -------------------------------------------------
 
     profile = st.session_state.get("profile") or {}
+
     user = st.session_state.get("user")
-    metadata = getattr(user, "user_metadata", None) or {}
+
+    metadata = getattr(
+        user,
+        "user_metadata",
+        None
+    ) or {}
 
     display_name = (
         profile.get("full_name")
         or metadata.get("full_name")
         or "EcoLoop Member"
     )
-
-    user_id = st.session_state.get("user_id")
 
     st.markdown(
         f"""
@@ -1053,6 +1381,7 @@ def render_home_dashboard(
             )
 
         except Exception:
+
             st.warning(
                 "Your contribution summary could not be loaded."
             )
@@ -1066,9 +1395,14 @@ def render_home_dashboard(
     if supabase and user_id:
 
         try:
-            total_points = get_user_points(supabase, user_id)
+
+            total_points = get_user_points(
+                supabase,
+                user_id
+            )
 
         except Exception:
+
             total_points = 0
 
     # -------------------------------------------------
@@ -1095,24 +1429,28 @@ def render_home_dashboard(
         overview_columns = st.columns(4)
 
         with overview_columns[0]:
+
             st.metric(
                 "Total Contributions",
                 len(contributions)
             )
 
         with overview_columns[1]:
+
             st.metric(
                 "Verified Waste",
                 f"{verified_weight:.1f} kg"
             )
 
         with overview_columns[2]:
+
             st.metric(
                 "Pending Contributions",
                 pending_count
             )
 
         with overview_columns[3]:
+
             st.metric(
                 "Universal Points",
                 f"{int(total_points or 0):,}"
@@ -1186,6 +1524,7 @@ def render_home_dashboard(
                 key="ecopulse_quick_record_waste",
                 use_container_width=True
             ):
+
                 _go_to_home_destination(
                     navigate_to,
                     "Record Waste"
@@ -1200,6 +1539,7 @@ def render_home_dashboard(
                 key="ecopulse_quick_view_impact",
                 use_container_width=True
             ):
+
                 _go_to_home_destination(
                     navigate_to,
                     "Environmental Impact"
@@ -1214,6 +1554,7 @@ def render_home_dashboard(
                 key="ecopulse_quick_leaderboard",
                 use_container_width=True
             ):
+
                 _go_to_home_destination(
                     navigate_to,
                     "Leaderboard"
@@ -1245,6 +1586,7 @@ def render_home_dashboard(
             key="ecopulse_open_assistant",
             use_container_width=True
         ):
+
             _go_to_home_destination(
                 navigate_to,
                 "EcoLoop Assistant"
@@ -1257,7 +1599,9 @@ def render_home_dashboard(
     st.markdown("""
     <div class="eco-every-contribution">
         <div class="eco-every-contribution-icon">🌱</div>
+
         <h3>Every contribution counts</h3>
+
         <p>
             Your verified environmental actions contribute
             to a wider community effort towards responsible
