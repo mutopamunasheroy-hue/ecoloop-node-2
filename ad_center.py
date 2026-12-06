@@ -39,9 +39,9 @@ PROMOTION_LABELS = {
 
 CREATIVE_FORMATS = {"image", "video"}
 
+# EcoLoop is the application name, not a separate ad placement.
 PLACEMENTS = {
     "home",
-    "ecoloop",
     "community",
     "learn_grow",
     "ecoloop_market",
@@ -207,7 +207,6 @@ def can_manage_ad(actor, advertisement):
 
 # Python-facing names are retained for compatibility with the UI.
 # These are the actual Supabase column names.
-
 AD_FIELD_MAP = {
     "promotion_label": "label",
     "creative_format": "format",
@@ -217,7 +216,6 @@ AD_FIELD_MAP = {
 
 def ad_to_api(record):
     """Convert a Supabase advertisement row to API field names."""
-
     if not record:
         return record
 
@@ -232,7 +230,6 @@ def ad_to_api(record):
 
 def ad_to_database(record):
     """Convert API advertisement fields to actual DB columns."""
-
     result = dict(record)
 
     for api_name, db_name in AD_FIELD_MAP.items():
@@ -252,7 +249,6 @@ def get_advertisement(client, advertisement_id):
     )
 
     records = response_data(result)
-
     return ad_to_api(records[0]) if records else None
 
 
@@ -272,7 +268,6 @@ def safe_count(client, table, advertisement_id):
 # ============================================================
 
 def validate_destination(destination_type, destination_url):
-
     if not destination_url:
         return None, None
 
@@ -335,7 +330,6 @@ def validate_destination(destination_type, destination_url):
 # ============================================================
 
 def validate_placements(placements):
-
     if not isinstance(placements, (list, tuple, set)):
         raise AdCenterError("Invalid placement selection.")
 
@@ -355,7 +349,6 @@ def validate_placements(placements):
 
 
 def validate_advertisement(payload):
-
     if not isinstance(payload, dict):
         raise AdCenterError(
             "Advertisement information is required."
@@ -456,7 +449,6 @@ def upload_ad_media(
     filename,
     content_type,
 ):
-
     if not is_ad_creator(actor):
         raise AdCenterError(
             "You cannot upload advertisement media."
@@ -503,10 +495,7 @@ def upload_ad_media(
         )
 
     user_id, _ = require_actor(actor)
-
-    storage_path = (
-        f"{user_id}/{uuid.uuid4().hex}{extension}"
-    )
+    storage_path = f"{user_id}/{uuid.uuid4().hex}{extension}"
 
     try:
         client.storage.from_(STORAGE_BUCKET).upload(
@@ -558,7 +547,6 @@ def upload_ad_media(
 # ============================================================
 
 def create_advertisement(client, actor, payload):
-
     user_id, role = require_actor(actor)
 
     if role not in {ROLE_SUPER_ADMIN, ROLE_SUPER_USER}:
@@ -615,7 +603,6 @@ def list_advertisements(
     approval_status=None,
     ad_status=None,
 ):
-
     user_id, role = require_actor(actor)
 
     if role not in {ROLE_SUPER_ADMIN, ROLE_SUPER_USER}:
@@ -669,7 +656,6 @@ def update_advertisement(
     advertisement_id,
     changes,
 ):
-
     advertisement = get_advertisement(
         client,
         advertisement_id,
@@ -729,7 +715,6 @@ def update_advertisement(
     }
 
     updated_data.update(changes)
-
     validated = validate_advertisement(updated_data)
 
     record = {
@@ -768,7 +753,6 @@ def approve_advertisement(
     actor,
     advertisement_id,
 ):
-
     require_super_admin(actor)
 
     advertisement = get_advertisement(
@@ -813,7 +797,6 @@ def reject_advertisement(
     advertisement_id,
     reason=None,
 ):
-
     require_super_admin(actor)
 
     advertisement = get_advertisement(
@@ -857,7 +840,6 @@ def pause_advertisement(
     advertisement_id,
     reason=None,
 ):
-
     advertisement = get_advertisement(
         client,
         advertisement_id,
@@ -897,7 +879,6 @@ def resume_advertisement(
     actor,
     advertisement_id,
 ):
-
     advertisement = get_advertisement(
         client,
         advertisement_id,
@@ -917,7 +898,6 @@ def resume_advertisement(
         )
 
     now = utc_now()
-
     starts_at = parse_datetime(advertisement["starts_at"])
     ends_at = parse_datetime(advertisement["ends_at"])
 
@@ -952,7 +932,6 @@ def archive_advertisement(
     actor,
     advertisement_id,
 ):
-
     advertisement = get_advertisement(
         client,
         advertisement_id,
@@ -991,7 +970,6 @@ def archive_advertisement(
 # ============================================================
 
 def expire_advertisements(client):
-
     now = iso_now()
 
     result = (
@@ -1022,7 +1000,6 @@ def get_advertisement_for_user(
     placement,
     frequency_hours=DEFAULT_FREQUENCY_CAP_HOURS,
 ):
-
     if placement not in PLACEMENTS:
         raise AdCenterError(
             "Invalid advertisement placement."
@@ -1052,8 +1029,19 @@ def get_advertisement_for_user(
     if not eligible:
         return None
 
-    if user_id:
+    # Apply the same delivery rules used by impression tracking.
+    eligible = [
+        ad for ad in eligible
+        if is_advertisement_deliverable(
+            ad_to_api(ad),
+            placement,
+        )
+    ]
 
+    if not eligible:
+        return None
+
+    if user_id:
         cutoff = (
             now - timedelta(hours=frequency_hours)
         ).isoformat()
@@ -1092,7 +1080,6 @@ def get_advertisement_for_user(
         ).hexdigest()
 
         generator = random.Random(seed)
-
         return ad_to_api(generator.choice(eligible))
 
     return ad_to_api(random.choice(eligible))
@@ -1103,7 +1090,6 @@ def get_advertisement_for_user(
 # ============================================================
 
 def get_home_advertisement(client, user_id=None):
-
     advertisement = get_advertisement_for_user(
         client,
         user_id,
@@ -1120,6 +1106,24 @@ def get_home_advertisement(client, user_id=None):
 
 
 # ============================================================
+# PROMOTION LABEL / VISIBLE BANNER
+# ============================================================
+
+def get_advertisement_banner(advertisement):
+    """Return the approved visible label for an advertisement banner."""
+    if not advertisement:
+        return "SPONSORED"
+
+    label = str(
+        advertisement.get("promotion_label")
+        or advertisement.get("label")
+        or "SPONSORED"
+    ).upper().strip()
+
+    return label if label in PROMOTION_LABELS else "SPONSORED"
+
+
+# ============================================================
 # IMPRESSION TRACKING
 # ============================================================
 
@@ -1129,7 +1133,6 @@ def record_ad_impression(
     user_id,
     placement,
 ):
-
     if placement not in PLACEMENTS:
         raise AdCenterError("Invalid placement.")
 
@@ -1187,7 +1190,6 @@ def record_ad_click(
     user_id,
     placement,
 ):
-
     if placement not in PLACEMENTS:
         raise AdCenterError("Invalid placement.")
 
@@ -1255,7 +1257,6 @@ def report_advertisement(
     reason,
     report_threshold=DEFAULT_REPORT_THRESHOLD,
 ):
-
     if not user_id:
         raise AdCenterError(
             "Sign in before reporting an advertisement."
@@ -1345,7 +1346,6 @@ def list_advertisement_reports(
     actor,
     advertisement_id=None,
 ):
-
     require_super_admin(actor)
 
     query = (
@@ -1373,7 +1373,6 @@ def resolve_advertisement_reports(
     advertisement_id,
     resolution,
 ):
-
     require_super_admin(actor)
 
     allowed = {
@@ -1396,7 +1395,6 @@ def resolve_advertisement_reports(
         raise AdCenterError("Advertisement not found.")
 
     if resolution == "reinstated":
-
         if advertisement.get("approval_status") != "approved":
             raise AdCenterError(
                 "Only approved advertisements can be reinstated."
@@ -1419,7 +1417,7 @@ def resolve_advertisement_reports(
     else:
         new_status = "paused"
 
-    # Resolve the report records in the REPORTS table.
+    # Resolve report records in the REPORTS table.
     # The resolution column already exists there.
     client.table(TABLE_REPORTS).update({
         "status": "resolved",
@@ -1466,7 +1464,6 @@ def get_advertisement_analytics(
     actor,
     advertisement_id,
 ):
-
     require_super_admin(actor)
 
     advertisement = get_advertisement(
@@ -1510,7 +1507,6 @@ def get_advertisement_analytics(
 
 
 def get_ad_center_overview(client, actor):
-
     require_super_admin(actor)
 
     ads = response_data(
@@ -1545,7 +1541,6 @@ def get_ad_center_overview(client, actor):
 # ============================================================
 
 def submit_advertiser_enquiry(client, enquiry):
-
     if not isinstance(enquiry, dict):
         raise AdCenterError(
             "Enquiry information is required."
@@ -1609,7 +1604,6 @@ def list_advertiser_enquiries(
     actor,
     status=None,
 ):
-
     require_super_admin(actor)
 
     query = (
@@ -1635,7 +1629,6 @@ def update_advertiser_enquiry(
     status,
     internal_note=None,
 ):
-
     require_super_admin(actor)
 
     allowed_statuses = {
@@ -1673,9 +1666,7 @@ def update_advertiser_enquiry(
     return records[0]
 
 
-
 def get_advertising_rates(client):
-
     result = (
         client.table(TABLE_RATES)
         .select("*")
@@ -1698,7 +1689,6 @@ def update_advertising_rate(
     rate_id,
     changes,
 ):
-
     require_super_admin(actor)
 
     allowed_fields = {
@@ -1767,7 +1757,6 @@ def create_advertising_rate(
     currency,
     plan_features=None,
 ):
-
     require_super_admin(actor)
 
     if plan_type not in {
@@ -1830,8 +1819,6 @@ def create_advertising_rate(
 
     return created
 
-    
-
 
 # ============================================================
 # ADVERTISING SUBSCRIPTIONS
@@ -1847,7 +1834,6 @@ def create_advertising_subscription(
     currency,
     payment_reference=None,
 ):
-
     require_super_admin(actor)
 
     if not advertiser_name or not advertiser_email:
@@ -1903,7 +1889,6 @@ def update_subscription_payment(
     subscription_id,
     payment_status,
 ):
-
     require_super_admin(actor)
 
     if payment_status not in {
@@ -1944,7 +1929,6 @@ def update_subscription_payment(
 
 
 def list_advertising_subscriptions(client, actor):
-
     require_super_admin(actor)
 
     result = (
@@ -1962,10 +1946,8 @@ def list_advertising_subscriptions(client, actor):
 # ============================================================
 
 def get_available_placements():
-
     return [
         {"id": "home", "name": "Home"},
-        {"id": "ecoloop", "name": "EcoLoop"},
         {"id": "community", "name": "Community"},
         {"id": "learn_grow", "name": "Learn & Grow"},
         {"id": "ecoloop_market", "name": "EcoLoop Market"},
@@ -1977,7 +1959,6 @@ def get_available_placements():
 # ============================================================
 
 def get_ad_display_settings(creative_format):
-
     if creative_format == "video":
         return {
             "autoplay": True,
@@ -2009,7 +1990,6 @@ def is_advertisement_deliverable(
     advertisement,
     placement,
 ):
-
     if not advertisement:
         return False
 
@@ -2029,7 +2009,6 @@ def is_advertisement_deliverable(
         return False
 
     now = utc_now()
-
     return starts <= now <= ends
 
 
@@ -2042,7 +2021,6 @@ def delete_ad_media(
     actor,
     storage_path,
 ):
-
     require_super_admin(actor)
 
     if not storage_path:
