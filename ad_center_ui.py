@@ -4,7 +4,6 @@
 # ============================================================
 
 import streamlit as st
-
 from datetime import date, datetime, time, timedelta, timezone
 
 import ad_center as api
@@ -15,7 +14,6 @@ import ad_center as api
 # ============================================================
 
 def _get_primary_admin_id():
-
     try:
         return str(
             st.secrets.get("PRIMARY_SUPER_ADMIN_ID", "")
@@ -25,17 +23,14 @@ def _get_primary_admin_id():
 
 
 def _is_primary_admin(user_id, role):
-
     if role != api.ROLE_SUPER_ADMIN:
         return False
 
     primary_id = _get_primary_admin_id()
-
     return bool(primary_id and str(user_id) == primary_id)
 
 
 def _actor(user_id, profile):
-
     profile = profile or {}
 
     return {
@@ -45,17 +40,14 @@ def _actor(user_id, profile):
 
 
 def _show_error(message):
-
     st.error(str(message))
 
 
 def _show_success(message):
-
     st.success(str(message))
 
 
 def _safe_call(function, *args, **kwargs):
-
     try:
         return function(*args, **kwargs)
 
@@ -64,14 +56,11 @@ def _safe_call(function, *args, **kwargs):
         return None
 
     except Exception as exc:
-        _show_error(
-            f"Something went wrong: {exc}"
-        )
+        _show_error(f"Something went wrong: {exc}")
         return None
 
 
 def _format_date(value):
-
     if not value:
         return "Not specified"
 
@@ -83,19 +72,35 @@ def _format_date(value):
 
 
 def _status_label(value):
-
     return str(value or "unknown").replace("_", " ").title()
 
 
-def _display_advertisement(advertisement, show_controls=False,
-                           client=None, actor=None,
-                           primary_admin=False):
+# ============================================================
+# ADVERTISEMENT DISPLAY
+# ============================================================
+
+def _display_advertisement(
+    advertisement,
+    show_controls=False,
+    client=None,
+    actor=None,
+    primary_admin=False,
+):
 
     ad_id = advertisement.get("id")
-    label = advertisement.get("promotion_label", "ADVERTISEMENT")
-    creative_format = advertisement.get("creative_format", "image")
+    label = advertisement.get(
+        "promotion_label",
+        "ADVERTISEMENT"
+    )
+    creative_format = advertisement.get(
+        "creative_format",
+        "image"
+    )
     status = advertisement.get("status", "unknown")
-    approval = advertisement.get("approval_status", "unknown")
+    approval = advertisement.get(
+        "approval_status",
+        "unknown"
+    )
     media_url = advertisement.get("media_url")
     placements = advertisement.get("placements") or []
 
@@ -118,16 +123,22 @@ def _display_advertisement(advertisement, show_controls=False,
 
         with col2:
             st.write("**Placements**")
-            st.write(", ".join(
-                item.replace("_", " ").title()
-                for item in placements
-            ) or "None")
+            st.write(
+                ", ".join(
+                    item.replace("_", " ").title()
+                    for item in placements
+                ) or "None"
+            )
 
             st.write("**Starts**")
-            st.write(_format_date(advertisement.get("starts_at")))
+            st.write(_format_date(
+                advertisement.get("starts_at")
+            ))
 
             st.write("**Ends**")
-            st.write(_format_date(advertisement.get("ends_at")))
+            st.write(_format_date(
+                advertisement.get("ends_at")
+            ))
 
         if media_url:
 
@@ -141,13 +152,11 @@ def _display_advertisement(advertisement, show_controls=False,
                     use_container_width=True
                 )
 
-            st.markdown(
-                f"[Open media]({media_url})"
-            )
+            st.markdown(f"[Open media]({media_url})")
 
         if advertisement.get("destination_url"):
             st.markdown(
-                f"[Open advertisement destination]"
+                "[Open advertisement destination]"
                 f"({advertisement['destination_url']})"
             )
 
@@ -157,75 +166,32 @@ def _display_advertisement(advertisement, show_controls=False,
                 f"{advertisement['rejection_reason']}"
             )
 
-        if show_controls and client and actor:
+        if not (show_controls and client and actor):
+            return
 
-            st.divider()
+        st.divider()
 
-            # Primary super_admin approval controls.
-            if (
-                primary_admin
-                and approval == "pending"
-            ):
+        # PRIMARY ADMIN APPROVAL CONTROLS
 
-                reason = st.text_input(
-                    "Rejection reason",
-                    key=f"reject_reason_{ad_id}"
-                )
+        if primary_admin and approval == "pending":
 
-                col_a, col_b = st.columns(2)
+            reason = st.text_input(
+                "Rejection reason",
+                key=f"reject_reason_{ad_id}"
+            )
 
-                with col_a:
-                    if st.button(
-                        "Approve advertisement",
-                        key=f"approve_{ad_id}",
-                        use_container_width=True
-                    ):
+            col_a, col_b = st.columns(2)
 
-                        result = _safe_call(
-                            api.approve_advertisement,
-                            client,
-                            actor,
-                            ad_id
-                        )
-
-                        if result:
-                            _show_success(
-                                "Advertisement approved."
-                            )
-                            st.rerun()
-
-                with col_b:
-                    if st.button(
-                        "Reject advertisement",
-                        key=f"reject_{ad_id}",
-                        use_container_width=True
-                    ):
-
-                        result = _safe_call(
-                            api.reject_advertisement,
-                            client,
-                            actor,
-                            ad_id,
-                            reason or "Does not meet advertising requirements."
-                        )
-
-                        if result:
-                            _show_success(
-                                "Advertisement rejected."
-                            )
-                            st.rerun()
-
-            # Owners and the primary admin can archive ads.
-            if status != "archived":
+            with col_a:
 
                 if st.button(
-                    "Archive advertisement",
-                    key=f"archive_{ad_id}",
+                    "Approve advertisement",
+                    key=f"approve_{ad_id}",
                     use_container_width=True
                 ):
 
                     result = _safe_call(
-                        api.archive_advertisement,
+                        api.approve_advertisement,
                         client,
                         actor,
                         ad_id
@@ -233,46 +199,129 @@ def _display_advertisement(advertisement, show_controls=False,
 
                     if result:
                         _show_success(
-                            "Advertisement archived."
+                            "Advertisement approved."
                         )
                         st.rerun()
 
-            # Analytics are restricted to the primary admin.
-            if primary_admin:
+            with col_b:
 
-                analytics = _safe_call(
-                    api.get_advertisement_analytics,
+                if st.button(
+                    "Reject advertisement",
+                    key=f"reject_{ad_id}",
+                    use_container_width=True
+                ):
+
+                    result = _safe_call(
+                        api.reject_advertisement,
+                        client,
+                        actor,
+                        ad_id,
+                        reason or (
+                            "Does not meet advertising requirements."
+                        )
+                    )
+
+                    if result:
+                        _show_success(
+                            "Advertisement rejected."
+                        )
+                        st.rerun()
+
+        # ARCHIVING
+
+        if status != "archived":
+
+            if st.button(
+                "Archive advertisement",
+                key=f"archive_{ad_id}",
+                use_container_width=True
+            ):
+
+                result = _safe_call(
+                    api.archive_advertisement,
                     client,
                     actor,
                     ad_id
                 )
 
-                if analytics:
-
-                    st.divider()
-                    st.write("**Advertisement performance**")
-
-                    m1, m2, m3, m4 = st.columns(4)
-
-                    m1.metric(
-                        "Impressions",
-                        analytics["impressions"]
+                if result:
+                    _show_success(
+                        "Advertisement archived."
                     )
+                    st.rerun()
 
-                    m2.metric(
-                        "Clicks",
-                        analytics["clicks"]
-                    )
+        # PERMANENT DELETION
 
-                    m3.metric(
-                        "Reports",
-                        analytics["reports"]
-                    )
+        if primary_admin:
 
-                    m4.metric(
-                        "Click rate",
-                        f"{analytics['click_through_rate']}%"
+            st.divider()
+
+            st.warning(
+                "Permanent deletion cannot be undone."
+            )
+
+            confirm_delete = st.checkbox(
+                "I confirm that I want to permanently delete this advertisement.",
+                key=f"confirm_delete_{ad_id}"
+            )
+
+            if st.button(
+                "Permanently delete advertisement",
+                key=f"delete_{ad_id}",
+                disabled=not confirm_delete,
+                use_container_width=True
+            ):
+
+                result = _safe_call(
+                    api.delete_advertisement,
+                    client,
+                    actor,
+                    ad_id
+                )
+
+                if result:
+                    _show_success(
+                        "Advertisement permanently deleted."
                     )
+                    st.rerun()
+
+        # ANALYTICS
+
+        if primary_admin:
+
+            analytics = _safe_call(
+                api.get_advertisement_analytics,
+                client,
+                actor,
+                ad_id
+            )
+
+            if analytics:
+
+                st.divider()
+                st.write("**Advertisement performance**")
+
+                m1, m2, m3, m4 = st.columns(4)
+
+                m1.metric(
+                    "Impressions",
+                    analytics["impressions"]
+                )
+
+                m2.metric(
+                    "Clicks",
+                    analytics["clicks"]
+                )
+
+                m3.metric(
+                    "Reports",
+                    analytics["reports"]
+                )
+
+                m4.metric(
+                    "Click rate",
+                    f"{analytics['click_through_rate']}%"
+                )
 
 
 # ============================================================
@@ -356,15 +405,15 @@ def _render_overview(client, actor, primary_admin):
 
     placements = api.get_available_placements()
 
-    cols = st.columns(3)
+    cols = st.columns(2)
 
     for index, placement in enumerate(placements):
 
-        with cols[index % 3]:
+        with cols[index % 2]:
             st.info(placement["name"])
 
     st.caption(
-        "An advertisement can appear in up to three placements."
+        "Advertisements can be assigned to available placements."
     )
 
 
@@ -380,6 +429,13 @@ def _render_create_advertisement(client, actor):
         "Submit an image or video advertisement for placement "
         "across selected EcoLoop sections."
     )
+
+    placement_labels = {
+        "home": "Home",
+        "community": "Community",
+        "learn_grow": "Learn & Grow",
+        "ecoloop_market": "EcoLoop Market"
+    }
 
     with st.form("create_advertisement_form"):
 
@@ -408,20 +464,11 @@ def _render_create_advertisement(client, actor):
 
         selected_placements = st.multiselect(
             "Where should this advertisement appear?",
-            options=[
-                "home",
-                "ecoloop",
-                "community",
-                "learn_grow",
-                "ecoloop_market"
-            ],
-            format_func=lambda value: {
-                "home": "Home",
-                "ecoloop": "EcoLoop",
-                "community": "Community",
-                "learn_grow": "Learn & Grow",
-                "ecoloop_market": "EcoLoop Market"
-            }.get(value, value),
+            options=list(placement_labels.keys()),
+            format_func=lambda value: placement_labels.get(
+                value,
+                value
+            ),
             max_selections=3
         )
 
@@ -443,7 +490,8 @@ def _render_create_advertisement(client, actor):
                 "app_download"
             ],
             format_func=lambda value: value.replace(
-                "_", " "
+                "_",
+                " "
             ).title()
         )
 
@@ -495,7 +543,8 @@ def _render_create_advertisement(client, actor):
             )
 
             st.caption(
-                "Video advertisements must be between 30 and 60 seconds."
+                "Video advertisements must be between "
+                "30 and 60 seconds."
             )
 
         submitted = st.form_submit_button(
@@ -507,15 +556,13 @@ def _render_create_advertisement(client, actor):
         return
 
     if not uploaded_file:
-        st.error("Please upload an advertisement image or video.")
+        st.error(
+            "Please upload an advertisement image or video."
+        )
         return
 
     if not selected_placements:
         st.error("Select at least one placement.")
-        return
-
-    if len(selected_placements) > 3:
-        st.error("You can select a maximum of three placements.")
         return
 
     starts_at = datetime.combine(
@@ -531,7 +578,9 @@ def _render_create_advertisement(client, actor):
     )
 
     if ends_at <= starts_at:
-        st.error("The campaign end must be after its start.")
+        st.error(
+            "The campaign end must be after its start."
+        )
         return
 
     creative_format = (
@@ -584,10 +633,11 @@ def _render_create_advertisement(client, actor):
         )
         return
 
-    # Store the uploaded storage path for future media management.
     try:
 
-        client.table(api.TABLE_ADVERTISEMENTS).update({
+        client.table(
+            api.TABLE_ADVERTISEMENTS
+        ).update({
             "media_path": upload["storage_path"]
         }).eq(
             "id",
@@ -684,7 +734,9 @@ def _render_advertisements(client, actor, primary_admin):
 def _render_approvals(client, actor, primary_admin):
 
     if not primary_admin:
-        st.error("You do not have permission to review advertisements.")
+        st.error(
+            "You do not have permission to review advertisements."
+        )
         return
 
     st.subheader("Pending approvals")
@@ -700,7 +752,10 @@ def _render_approvals(client, actor, primary_admin):
         return
 
     if not pending:
-        st.success("There are no advertisements awaiting approval.")
+        st.success(
+            "There are no advertisements awaiting approval."
+        )
+
     else:
 
         for advertisement in pending:
@@ -728,6 +783,7 @@ def _render_approvals(client, actor, primary_admin):
 
     if not reports:
         st.info("There are no advertisement reports.")
+
     else:
 
         for report in reports:
@@ -776,7 +832,9 @@ def _render_approvals(client, actor, primary_admin):
 def _render_enquiries(client, actor, primary_admin):
 
     if not primary_admin:
-        st.error("You do not have permission to manage enquiries.")
+        st.error(
+            "You do not have permission to manage enquiries."
+        )
         return
 
     st.subheader("Advertiser enquiries")
@@ -804,11 +862,17 @@ def _render_enquiries(client, actor, primary_admin):
         ):
 
             st.write("**Email:**", enquiry.get("email"))
-            st.write("**Contact:**", enquiry.get("contact") or "Not supplied")
+
+            st.write(
+                "**Contact:**",
+                enquiry.get("contact") or "Not supplied"
+            )
+
             st.write(
                 "**Organisation:**",
                 enquiry.get("organisation") or "Not supplied"
             )
+
             st.write("**Message:**")
             st.write(enquiry.get("message", ""))
 
@@ -892,7 +956,9 @@ def _render_rates(client, actor, primary_admin):
 
             with st.container(border=True):
 
-                st.write(f"### {rate.get('plan_name', 'Advertising plan')}")
+                st.write(
+                    f"### {rate.get('plan_name', 'Advertising plan')}"
+                )
 
                 st.write(
                     rate.get("plan_type", "").replace(
@@ -911,6 +977,7 @@ def _render_rates(client, actor, primary_admin):
                 if isinstance(features, dict):
 
                     for key, value in features.items():
+
                         st.write(
                             f"**{str(key).replace('_', ' ').title()}:** "
                             f"{value}"
@@ -975,9 +1042,11 @@ def _render_rates(client, actor, primary_admin):
 
         else:
 
-            features = {
-                "description": features_text.strip()
-            } if features_text.strip() else {}
+            features = (
+                {"description": features_text.strip()}
+                if features_text.strip()
+                else {}
+            )
 
             result = _safe_call(
                 api.create_advertising_rate,
@@ -1002,7 +1071,9 @@ def _render_rates(client, actor, primary_admin):
 def _render_subscriptions(client, actor, primary_admin):
 
     if not primary_admin:
-        st.error("You do not have permission to view subscriptions.")
+        st.error(
+            "You do not have permission to view subscriptions."
+        )
         return
 
     st.subheader("Advertising subscriptions")
@@ -1017,8 +1088,17 @@ def _render_subscriptions(client, actor, primary_admin):
         return
 
     if not subscriptions:
-        st.info("No advertising subscriptions have been recorded.")
+        st.info(
+            "No advertising subscriptions have been recorded."
+        )
         return
+
+    payment_options = [
+        "pending",
+        "paid",
+        "failed",
+        "refunded"
+    ]
 
     for subscription in subscriptions:
 
@@ -1029,39 +1109,39 @@ def _render_subscriptions(client, actor, primary_admin):
             f"{_status_label(subscription.get('payment_status'))}"
         ):
 
-            st.write("**Email:**", subscription.get("advertiser_email"))
-            st.write("**Amount:**", subscription.get("amount"))
-            st.write("**Currency:**", subscription.get("currency"))
+            st.write(
+                "**Email:**",
+                subscription.get("advertiser_email")
+            )
+
+            st.write(
+                "**Amount:**",
+                subscription.get("amount")
+            )
+
+            st.write(
+                "**Currency:**",
+                subscription.get("currency")
+            )
+
             st.write(
                 "**Payment status:**",
                 _status_label(subscription.get("payment_status"))
             )
+
             st.write(
                 "**Subscription status:**",
                 _status_label(subscription.get("subscription_status"))
             )
 
+            current_payment = subscription.get("payment_status")
+
             payment_status = st.selectbox(
                 "Update payment status",
-                [
-                    "pending",
-                    "paid",
-                    "failed",
-                    "refunded"
-                ],
+                payment_options,
                 index=(
-                    [
-                        "pending",
-                        "paid",
-                        "failed",
-                        "refunded"
-                    ].index(subscription.get("payment_status"))
-                    if subscription.get("payment_status") in {
-                        "pending",
-                        "paid",
-                        "failed",
-                        "refunded"
-                    }
+                    payment_options.index(current_payment)
+                    if current_payment in payment_options
                     else 0
                 ),
                 key=f"payment_status_{subscription_id}"
@@ -1105,6 +1185,7 @@ def render_advertising_enquiry(client):
         name = st.text_input("Your name")
         email = st.text_input("Email address")
         contact = st.text_input("Phone or WhatsApp number")
+
         organisation = st.text_input(
             "Business or organisation (optional)"
         )
@@ -1119,6 +1200,13 @@ def render_advertising_enquiry(client):
         )
 
     if submitted:
+
+        if not name.strip() or not email.strip() or not message.strip():
+            st.error(
+                "Please provide your name, email address "
+                "and enquiry message."
+            )
+            return
 
         result = _safe_call(
             api.submit_advertiser_enquiry,
@@ -1174,8 +1262,6 @@ def render_ad_center(supabase, current_user_id, profile):
         role
     )
 
-    # Do not allow an unverified super_admin account to
-    # access primary-admin controls.
     if role == api.ROLE_SUPER_ADMIN and not primary_admin:
 
         st.error(
