@@ -5,7 +5,7 @@ Supabase-compatible replacement.
 Existing database tables are preserved.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 from hashlib import sha256
@@ -90,7 +90,7 @@ VIDEO_SKIP_AFTER_SECONDS = 10
 IMAGE_DISPLAY_SECONDS = 5
 
 DEFAULT_REPORT_THRESHOLD = 5
-DEFAULT_FREQUENCY_CAP_HOURS = 24
+DEFAULT_FREQUENCY_CAP_HOURS = 0  # No frequency cap; retained for API compatibility.
 MAX_MEDIA_SIZE_MB = 100
 
 ALLOWED_IMAGE_TYPES = {
@@ -417,13 +417,16 @@ def validate_advertisement(payload):
         payload.get("destination_url"),
     )
 
-    starts_at = parse_datetime(payload.get("starts_at"))
-    ends_at = parse_datetime(payload.get("ends_at"))
+    starts_value = payload.get("starts_at") or iso_now()
+    starts_at = parse_datetime(starts_value)
 
-    if ends_at <= starts_at:
-        raise AdCenterError(
-            "The end date must be after the start date."
-        )
+    # Advertisements run until an authorised manager pauses or archives them.
+    # Keep ends_at populated for compatibility with existing NOT NULL database
+    # schemas, but do not use it as an automatic delivery or expiry condition.
+    # A legacy UI may still submit an end date; it is intentionally ignored.
+    # The far-future value also keeps compatibility with schemas where
+    # advertisements.ends_at is NOT NULL and with older SELECT policies.
+    ends_at = datetime(9999, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
 
     return {
         "promotion_label": label,
@@ -899,11 +902,10 @@ def resume_advertisement(
 
     now = utc_now()
     starts_at = parse_datetime(advertisement["starts_at"])
-    ends_at = parse_datetime(advertisement["ends_at"])
 
-    if not starts_at <= now <= ends_at:
+    if now < starts_at:
         raise AdCenterError(
-            "The advertisement is outside its scheduled period."
+            "The advertisement's scheduled start time has not arrived yet."
         )
 
     result = (
@@ -965,29 +967,79 @@ def archive_advertisement(
     return ad_to_api(records[0])
 
 
+def delete_advertisement(
+    client,
+    actor,
+    advertisement_id,
+):
+    """Permanently delete an advertisement owned by the actor.
+
+    The primary super_admin may delete any advertisement. A super_user may
+    delete only advertisements they submitted. This is a real row deletion,
+    not an archive operation. Database foreign keys should use ON DELETE
+    CASCADE for impression, click and report history if that history is to be
+    removed with the advertisement.
+    """
+    advertisement = get_advertisement(
+        client,
+        advertisement_id,
+    )
+
+    if not advertisement:
+        raise AdCenterError("Advertisement not found.")
+
+    if not can_manage_ad(actor, advertisement):
+        raise AdCenterError(
+            "You cannot delete this advertisement."
+        )
+
+    try:
+        (
+            client.table(TABLE_ADVERTISEMENTS)
+            .delete()
+            .eq("id", advertisement_id)
+            .execute()
+        )
+    except Exception as exc:
+        raise AdCenterError(
+            "Advertisement deletion failed. Check the advertisements "
+            f"table DELETE permission: {exc}"
+        )
+
+    # Remove the uploaded object when its public URL identifies a path in
+    # this bucket. Media cleanup is best-effort after the row is deleted.
+    media_url = str(advertisement.get("media_url") or "")
+    bucket_marker = f"/object/public/{STORAGE_BUCKET}/"
+    storage_path = None
+    if bucket_marker in media_url:
+        storage_path = media_url.split(bucket_marker, 1)[1].split("?", 1)[0]
+
+    if storage_path and is_super_admin(actor):
+        try:
+            client.storage.from_(STORAGE_BUCKET).remove([storage_path])
+        except Exception:
+            # The advertisement is already deleted. Do not report a failed
+            # deletion merely because storage cleanup needs separate access.
+            pass
+
+    return {
+        "success": True,
+        "advertisement_id": advertisement_id,
+        "deleted": True,
+    }
+
+
 # ============================================================
 # EXPIRE ADVERTISEMENTS
 # ============================================================
 
 def expire_advertisements(client):
-    now = iso_now()
+    """Legacy compatibility function; ads no longer expire automatically.
 
-    result = (
-        client.table(TABLE_ADVERTISEMENTS)
-        .update({
-            "status": "expired",
-            "updated_at": now,
-        })
-        .eq("approval_status", "approved")
-        .eq("status", "active")
-        .lt("ends_at", now)
-        .execute()
-    )
-
-    return [
-        ad_to_api(record)
-        for record in response_data(result)
-    ]
+    Advertisements remain active until an authorised manager pauses or
+    archives them. The function intentionally performs no database update.
+    """
+    return []
 
 
 # ============================================================
@@ -998,21 +1050,25 @@ def get_advertisement_for_user(
     client,
     user_id,
     placement,
-    frequency_hours=DEFAULT_FREQUENCY_CAP_HOURS,
+    frequency_hours=None,
 ):
+    """Return an approved, active ad without frequency-based blanking.
+
+    ``frequency_hours`` remains in the signature for compatibility with
+    existing integrations, but it is deliberately ignored. A user who has
+    already seen every eligible advertisement must still receive an ad.
+    Selection is stable for each user, placement and UTC day to prevent
+    Streamlit reruns from constantly changing the displayed creative.
+    """
     if placement not in PLACEMENTS:
         raise AdCenterError(
             "Invalid advertisement placement."
         )
 
-    try:
-        frequency_hours = max(1, int(frequency_hours))
-    except (TypeError, ValueError):
-        frequency_hours = DEFAULT_FREQUENCY_CAP_HOURS
-
     now = utc_now()
     now_iso = now.isoformat()
 
+    # Do not filter by ends_at. Campaign end dates no longer stop delivery.
     result = (
         client.table(TABLE_ADVERTISEMENTS)
         .select("*")
@@ -1020,69 +1076,28 @@ def get_advertisement_for_user(
         .eq("status", "active")
         .contains("placements", [placement])
         .lte("starts_at", now_iso)
-        .gte("ends_at", now_iso)
         .execute()
     )
 
-    eligible = response_data(result)
-
-    if not eligible:
-        return None
-
-    # Apply the same delivery rules used by impression tracking.
     eligible = [
-        ad for ad in eligible
-        if is_advertisement_deliverable(
-            ad_to_api(ad),
-            placement,
-        )
+        ad_to_api(ad)
+        for ad in response_data(result)
+        if is_advertisement_deliverable(ad_to_api(ad), placement)
     ]
 
     if not eligible:
         return None
 
     if user_id:
-        cutoff = (
-            now - timedelta(hours=frequency_hours)
-        ).isoformat()
-
-        history_result = (
-            client.table(TABLE_IMPRESSIONS)
-            .select("advertisement_id")
-            .eq("user_id", str(user_id))
-            .eq("placement", placement)
-            .gte("created_at", cutoff)
-            .execute()
+        rotation_key = (
+            f"{user_id}:{placement}:{now.strftime('%Y-%m-%d')}"
         )
+    else:
+        rotation_key = f"public:{placement}:{now.strftime('%Y-%m-%d')}"
 
-        recently_seen = {
-            str(item["advertisement_id"])
-            for item in response_data(history_result)
-            if item.get("advertisement_id")
-        }
-
-        unseen = [
-            ad for ad in eligible
-            if str(ad["id"]) not in recently_seen
-        ]
-
-        if not unseen:
-            return None
-
-        eligible = unseen
-
-        rotation_window = int(
-            now.timestamp() // (frequency_hours * 3600)
-        )
-
-        seed = sha256(
-            f"{user_id}:{placement}:{rotation_window}".encode()
-        ).hexdigest()
-
-        generator = random.Random(seed)
-        return ad_to_api(generator.choice(eligible))
-
-    return ad_to_api(random.choice(eligible))
+    seed = sha256(rotation_key.encode("utf-8")).hexdigest()
+    generator = random.Random(seed)
+    return generator.choice(eligible)
 
 
 # ============================================================
@@ -1402,11 +1417,10 @@ def resolve_advertisement_reports(
 
         now = utc_now()
         starts = parse_datetime(advertisement["starts_at"])
-        ends = parse_datetime(advertisement["ends_at"])
 
-        if not starts <= now <= ends:
+        if now < starts:
             raise AdCenterError(
-                "The campaign is outside its scheduled period."
+                "The advertisement's scheduled start time has not arrived yet."
             )
 
         new_status = "active"
@@ -2004,12 +2018,12 @@ def is_advertisement_deliverable(
 
     try:
         starts = parse_datetime(advertisement["starts_at"])
-        ends = parse_datetime(advertisement["ends_at"])
     except (KeyError, AdCenterError):
         return False
 
-    now = utc_now()
-    return starts <= now <= ends
+    # End dates are intentionally ignored. Active, approved ads continue
+    # until manually paused or archived by an authorised manager.
+    return utc_now() >= starts
 
 
 # ============================================================
