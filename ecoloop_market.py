@@ -305,6 +305,7 @@ def render_ecoloop_market(*args, **kwargs):
             st.error(f"Image upload failed: {error}")
             return None
 
+    
     # --------------------------------------------------------
     # CENTRAL AD CENTER — MARKET PLACEMENT
     # --------------------------------------------------------
@@ -316,7 +317,7 @@ def render_ecoloop_market(*args, **kwargs):
             advertisement = ad_api.get_advertisement_for_user(
                 supabase,
                 uid,
-                "market",
+                "ecoloop_market",
             )
 
             if not advertisement:
@@ -358,7 +359,8 @@ def render_ecoloop_market(*args, **kwargs):
                 st.write(description)
 
             media_url = advertisement.get("media_url")
-            creative_format = (
+
+            creative_format = str(
                 advertisement.get("creative_format")
                 or advertisement.get("format")
                 or "image"
@@ -381,6 +383,20 @@ def render_ecoloop_market(*args, **kwargs):
                     destination_url,
                     use_container_width=True,
                 )
+
+            impression_key = f"market_ad_impression_{ad_id}"
+
+            if not st.session_state.get(impression_key):
+                try:
+                    ad_api.record_ad_impression(
+                        supabase,
+                        ad_id,
+                        uid,
+                        "ecoloop_market",
+                    )
+                    st.session_state[impression_key] = True
+                except Exception:
+                    pass
 
             action_col, report_col = st.columns(2)
 
@@ -439,27 +455,14 @@ def render_ecoloop_market(*args, **kwargs):
                                 f"Could not submit report: {error}"
                             )
 
-            impression_key = f"market_ad_impression_{ad_id}"
-
-            if not st.session_state.get(impression_key):
-                try:
-                    ad_api.record_ad_impression(
-                        supabase,
-                        ad_id,
-                        uid,
-                        "market",
-                    )
-
-                    st.session_state[impression_key] = True
-
-                except Exception:
-                    pass
-
             st.divider()
 
         except Exception:
             # Advertising errors must never prevent Market access.
             return
+
+
+
 
     # --------------------------------------------------------
     # GET MARKET LISTINGS
