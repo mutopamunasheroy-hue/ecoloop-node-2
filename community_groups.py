@@ -1,4 +1,3 @@
-
 import streamlit as st
 import uuid
 import html
@@ -174,7 +173,6 @@ def render_community_groups_page(*args, **kwargs):
             return None
 
         try:
-            # Confirm the authenticated Supabase user before uploading.
             current_user = supabase.auth.get_user().user
             authenticated_uid = str(current_user.id) if current_user else None
 
@@ -190,7 +188,6 @@ def render_community_groups_page(*args, **kwargs):
                 if "." in file.name else "jpg"
             )
 
-            # Every upload goes inside the authenticated user's own folder.
             path = (
                 f"{authenticated_uid}/{folder}/"
                 f"{uuid.uuid4().hex}.{extension}"
@@ -198,7 +195,7 @@ def render_community_groups_page(*args, **kwargs):
 
             content_type = file.type or "application/octet-stream"
 
-            result = supabase.storage.from_(BUCKET).upload(
+            supabase.storage.from_(BUCKET).upload(
                 path,
                 file.getvalue(),
                 {
@@ -256,6 +253,172 @@ def render_community_groups_page(*args, **kwargs):
             return profiles
         except Exception:
             return []
+
+    # --------------------------------------------------
+    # CENTRAL AD CENTER — COMMUNITY PLACEMENT
+    # --------------------------------------------------
+
+    def render_community_advertisement():
+        try:
+            import ad_center as ad_api
+
+            advertisement = ad_api.get_advertisement_for_user(
+                supabase,
+                uid,
+                "community",
+            )
+
+        except Exception:
+            return
+
+        if not advertisement:
+            return
+
+        advertisement_id = advertisement.get("id")
+
+        if not advertisement_id:
+            return
+
+        dismissed_key = (
+            f"community_ad_dismissed_{advertisement_id}"
+        )
+
+        if st.session_state.get(dismissed_key):
+            return
+
+        st.divider()
+
+        with st.container():
+            label = (
+                advertisement.get("promotion_label")
+                or advertisement.get("label")
+                or "SPONSORED"
+            )
+
+            st.caption(f"📢 {str(label).upper()}")
+
+            headline = (
+                advertisement.get("headline")
+                or advertisement.get("title")
+                or "A message from our community partners"
+            )
+
+            description = (
+                advertisement.get("description")
+                or advertisement.get("message")
+                or ""
+            )
+
+            st.markdown(f"### {esc(headline)}")
+
+            if description:
+                st.write(description)
+
+            media_url = advertisement.get("media_url")
+            creative_format = str(
+                advertisement.get("creative_format")
+                or advertisement.get("format")
+                or "image"
+            ).lower()
+
+            if media_url:
+                try:
+                    if creative_format == "video":
+                        st.video(media_url)
+                    else:
+                        st.image(
+                            media_url,
+                            use_container_width=True,
+                        )
+                except Exception:
+                    st.caption("Advertisement media is unavailable.")
+
+            destination_url = advertisement.get("destination_url")
+
+            if destination_url:
+                destination_label = (
+                    advertisement.get("action_label")
+                    or "Learn more"
+                )
+
+                st.link_button(
+                    destination_label,
+                    destination_url,
+                    use_container_width=True,
+                )
+
+            dismiss_col, report_col = st.columns(2)
+
+            with dismiss_col:
+                if st.button(
+                    "Dismiss",
+                    key=f"community_ad_dismiss_{advertisement_id}",
+                    use_container_width=True,
+                ):
+                    st.session_state[dismissed_key] = True
+                    st.rerun()
+
+            with report_col:
+                with st.popover(
+                    "Report",
+                    use_container_width=True,
+                ):
+                    report_reason = st.selectbox(
+                        "Why are you reporting this advertisement?",
+                        [
+                            "Misleading information",
+                            "Inappropriate content",
+                            "Spam",
+                            "Suspicious link",
+                            "Other",
+                        ],
+                        key=f"community_ad_report_reason_{advertisement_id}",
+                    )
+
+                    if st.button(
+                        "Submit report",
+                        key=f"community_ad_report_submit_{advertisement_id}",
+                        use_container_width=True,
+                    ):
+                        try:
+                            result = ad_api.report_advertisement(
+                                supabase,
+                                uid,
+                                advertisement_id,
+                                report_reason,
+                            )
+
+                            if result and result.get("success"):
+                                st.success(
+                                    "Your report has been submitted."
+                                )
+                            else:
+                                st.warning(
+                                    "Your report could not be submitted."
+                                )
+
+                        except Exception:
+                            st.error(
+                                "Your report could not be submitted."
+                            )
+
+            impression_key = (
+                f"community_ad_impression_{advertisement_id}"
+            )
+
+            if not st.session_state.get(impression_key):
+                try:
+                    ad_api.record_ad_impression(
+                        supabase,
+                        advertisement_id,
+                        uid,
+                        "community",
+                    )
+                    st.session_state[impression_key] = True
+                except Exception:
+                    pass
+
+        st.divider()
 
     # --------------------------------------------------
     # CHAT HELPERS
@@ -720,6 +883,9 @@ def render_community_groups_page(*args, **kwargs):
 
     st.divider()
 
+    # The Community placement is shared by EcoLoop Connect and Stories.
+    render_community_advertisement()
+
     # --------------------------------------------------
     # ECOLOOP CONNECT
     # --------------------------------------------------
@@ -733,7 +899,6 @@ def render_community_groups_page(*args, **kwargs):
             unsafe_allow_html=True,
         )
 
-        # MY PROFILE IS NOW AT THE TOP.
         my_profile = get_profile(uid)
 
         profile_col1, profile_col2, profile_col3 = st.columns([1, 3, 2])
