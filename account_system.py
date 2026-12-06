@@ -151,33 +151,34 @@ def establish_session(auth_response, supabase=None):
     user = getattr(auth_response, "user", None)
     session = getattr(auth_response, "session", None)
 
-    if not user:
+    if not user or not session:
         return False
 
-    initialise_account_session()
+    try:
+        if supabase:
+            supabase.auth.set_session(
+                session.access_token,
+                session.refresh_token
+            )
 
-    st.session_state["user"] = user
-    st.session_state["user_id"] = str(user.id)
-    st.session_state["logged_in"] = True
+        initialise_account_session()
 
-    if session:
+        st.session_state["user"] = user
+        st.session_state["user_id"] = str(user.id)
+        st.session_state["access_token"] = session.access_token
+        st.session_state["refresh_token"] = session.refresh_token
+        st.session_state["logged_in"] = True
 
-        st.session_state["access_token"] = (
-            session.access_token
-        )
+        if supabase:
+            load_account_profiles(supabase, str(user.id))
 
-        st.session_state["refresh_token"] = (
-            session.refresh_token
-        )
+        return True
 
-    if supabase:
+    except Exception as error:
+        st.session_state["account_error"] = str(error)
+        return False
 
-        load_account_profiles(
-            supabase,
-            str(user.id)
-        )
 
-    return True
 
 
 def restore_account_session(supabase):
