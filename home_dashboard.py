@@ -26,9 +26,6 @@ COLOURS = {
     "admin": "#C58A24",
 }
 
-# Theme-aware colours are inherited from the main
-# application design system in streamlit_app.py.
-
 LIGHT_BACKGROUND = "#BFD5AD"
 CARD_BACKGROUND = "#FFFFFF"
 TEXT_PRIMARY = "#172B20"
@@ -45,9 +42,7 @@ def _dashboard_styles():
     st.markdown("""
     <style>
 
-    /* =================================================
-       1. APPLICATION BACKGROUND
-    ================================================= */
+    /* APPLICATION BACKGROUND */
 
     [data-testid="stAppViewContainer"],
     [data-testid="stMain"] {
@@ -60,9 +55,7 @@ def _dashboard_styles():
         max-width: 1400px;
     }
 
-    /* =================================================
-       2. WELCOME BANNER
-    ================================================= */
+    /* WELCOME BANNER */
 
     .eco-pulse-hero {
         position: relative;
@@ -129,9 +122,7 @@ def _dashboard_styles():
         border: 1px solid rgba(255,255,255,.2);
     }
 
-    /* =================================================
-       3. SECTION HEADINGS
-    ================================================= */
+    /* SECTION HEADINGS */
 
     .eco-section-heading {
         color: var(--eco-heading, #176B45) !important;
@@ -148,26 +139,18 @@ def _dashboard_styles():
         margin: -8px 0 17px 0;
     }
 
-    /* =================================================
-       4. HOME FEATURE CARDS
-    ================================================= */
+    /* HOME FEATURE CARDS */
 
     .eco-section-card {
         min-height: 180px;
         padding: 21px;
         border-radius: 20px;
         margin-bottom: 9px;
-
         background: var(--eco-surface, #FFFFFF);
         color: var(--eco-text, #172B20);
-
         border: 1px solid var(--eco-border, #C9DCC8);
         box-shadow: var(--eco-card-shadow, 0 5px 18px rgba(18, 61, 43, .10));
-
-        transition:
-            transform .2s ease,
-            box-shadow .2s ease,
-            border-color .2s ease;
+        transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
     }
 
     .eco-section-card:hover {
@@ -203,9 +186,7 @@ def _dashboard_styles():
         margin: 0;
     }
 
-    /* =================================================
-       5. GENERAL BUTTONS
-    ================================================= */
+    /* GENERAL BUTTONS */
 
     div.stButton > button {
         border-radius: 13px;
@@ -219,9 +200,7 @@ def _dashboard_styles():
         transform: translateY(-1px);
     }
 
-    /* =================================================
-       6. ADVERTISEMENT
-    ================================================= */
+    /* ADVERTISEMENT */
 
     .eco-ad-slot {
         min-height: 190px;
@@ -302,9 +281,44 @@ def _dashboard_styles():
         margin-top: 8px;
     }
 
-    /* =================================================
-       7. COMMUNITY LEADERBOARD PREVIEW
-    ================================================= */
+    /* NATIVE ADVERTISEMENT FALLBACK */
+
+    .st-key-ecoloop_advertise_fallback {
+        background:
+            radial-gradient(
+                circle at 90% 10%,
+                rgba(168, 217, 79, .18),
+                transparent 35%
+            ),
+            linear-gradient(
+                120deg,
+                #123D2B,
+                #176B45 60%,
+                #105E59
+            ) !important;
+        padding: 30px !important;
+        border-radius: 24px !important;
+        margin: 27px 0 !important;
+        box-shadow: 0 9px 25px rgba(18, 61, 43, .18) !important;
+    }
+
+    .st-key-ecoloop_advertise_fallback,
+    .st-key-ecoloop_advertise_fallback * {
+        color: #FFFFFF !important;
+    }
+
+    .st-key-ecoloop_advertise_fallback h3 {
+        font-size: 27px !important;
+        font-weight: 900 !important;
+    }
+
+    .st-key-ecoloop_advertise_fallback div[data-testid="stButton"] button {
+        background: #0B6846 !important;
+        color: #FFFFFF !important;
+        border: 1px solid #FFFFFF !important;
+    }
+
+    /* COMMUNITY LEADERBOARD */
 
     .eco-leaderboard-slot {
         background: var(--eco-surface, #FFFFFF);
@@ -330,45 +344,80 @@ def _dashboard_styles():
         margin: 0;
     }
 
-    .eco-leaderboard-member {
-        background: var(--eco-surface-alt, #E7F0E2);
-        border: 1px solid var(--eco-border, #C9DCC8);
-        border-radius: 14px;
-        padding: 15px 12px;
-        min-height: 125px;
-        text-align: center;
-        margin-top: 16px;
+    .st-key-ecopulse_leaderboard_panel {
+        background: var(--eco-surface, #FFFFFF) !important;
+        border: 1px solid var(--eco-border, #C9DCC8) !important;
+        border-left: 6px solid #E34B91 !important;
+        border-radius: 18px !important;
+        padding: 20px !important;
+        margin: 22px 0 !important;
+        box-shadow: var(--eco-card-shadow, 0 5px 18px rgba(18, 61, 43, .10)) !important;
     }
 
-    .eco-leaderboard-medal {
-        font-size: 27px;
-        margin-bottom: 5px;
+    .st-key-ecopulse_leaderboard_member_1,
+    .st-key-ecopulse_leaderboard_member_2,
+    .st-key-ecopulse_leaderboard_member_3 {
+        background: var(--eco-surface-alt, #E7F0E2) !important;
+        border: 1px solid var(--eco-border, #C9DCC8) !important;
+        border-radius: 14px !important;
+        padding: 15px 12px !important;
+        min-height: 125px !important;
+        text-align: center !important;
+        margin-top: 16px !important;
     }
 
-    .eco-leaderboard-rank {
-        color: #A72C68;
-        font-size: 12px;
-        font-weight: 900;
-        margin-bottom: 6px;
+    .st-key-ecopulse_leaderboard_member_1,
+    .st-key-ecopulse_leaderboard_member_2,
+    .st-key-ecopulse_leaderboard_member_3 {
+        text-align: center !important;
     }
 
-    .eco-leaderboard-name {
-        color: var(--eco-text, #172B20) !important;
-        font-size: 14px;
-        font-weight: 900;
-        overflow-wrap: anywhere;
+    .st-key-ecopulse_leaderboard_member_1 [data-testid="stMarkdownContainer"],
+    .st-key-ecopulse_leaderboard_member_2 [data-testid="stMarkdownContainer"],
+    .st-key-ecopulse_leaderboard_member_3 [data-testid="stMarkdownContainer"] {
+        text-align: center !important;
     }
 
-    .eco-leaderboard-points {
-        color: #A72C68;
-        font-size: 13px;
-        font-weight: 800;
-        margin-top: 7px;
+    /* EVERY CONTRIBUTION COUNTS */
+
+    .st-key-ecopulse_every_contribution {
+        background:
+            radial-gradient(
+                circle at 90% 10%,
+                rgba(168, 217, 79, .23),
+                transparent 35%
+            ),
+            linear-gradient(
+                120deg,
+                #176B45,
+                #16864B 60%,
+                #168C83
+            ) !important;
+
+        color: #FFFFFF !important;
+        padding: 27px !important;
+        border-radius: 22px !important;
+        margin: 24px 0 12px 0 !important;
+        box-shadow: 0 8px 22px rgba(22, 134, 75, .20) !important;
     }
 
-    /* =================================================
-       8. GENERAL DASHBOARD PANELS
-    ================================================= */
+    .st-key-ecopulse_every_contribution,
+    .st-key-ecopulse_every_contribution * {
+        color: #FFFFFF !important;
+    }
+
+    .st-key-ecopulse_every_contribution h3 {
+        font-size: 23px !important;
+        font-weight: 900 !important;
+    }
+
+    .st-key-ecopulse_every_contribution p {
+        font-size: 15px !important;
+        font-weight: 600 !important;
+        line-height: 1.65 !important;
+    }
+
+    /* GENERAL DASHBOARD PANELS */
 
     .eco-dashboard-panel {
         background: var(--eco-surface, #FFFFFF);
@@ -379,9 +428,7 @@ def _dashboard_styles():
         margin-bottom: 16px;
     }
 
-    /* =================================================
-       9. ECOLOOP OVERVIEW PANEL
-    ================================================= */
+    /* ECOLOOP OVERVIEW PANEL */
 
     .st-key-ecopulse_overview_panel {
         background:
@@ -391,7 +438,6 @@ def _dashboard_styles():
                 #3188D8 65%,
                 #168CBB
             ) !important;
-
         padding: 24px !important;
         border-radius: 22px !important;
         margin: 20px 0 28px 0 !important;
@@ -417,9 +463,7 @@ def _dashboard_styles():
         font-weight: 900 !important;
     }
 
-    /* =================================================
-       10. RECENT CONTRIBUTIONS PANEL
-    ================================================= */
+    /* RECENT CONTRIBUTIONS PANEL */
 
     .st-key-ecopulse_recent_panel {
         background: linear-gradient(
@@ -427,7 +471,6 @@ def _dashboard_styles():
             #6740BE,
             #7544D8
         );
-
         padding: 24px;
         border-radius: 22px;
         margin: 20px 0 28px 0;
@@ -449,67 +492,14 @@ def _dashboard_styles():
         border-radius: 12px;
     }
 
-    /* =================================================
-       11. EVERY CONTRIBUTION COUNTS PANEL
-    ================================================= */
-
-    .eco-every-contribution {
-        background:
-            radial-gradient(
-                circle at 90% 10%,
-                rgba(168, 217, 79, .23),
-                transparent 35%
-            ),
-            linear-gradient(
-                120deg,
-                #176B45,
-                #16864B 60%,
-                #168C83
-            );
-
-        color: #FFFFFF;
-        padding: 27px;
-        border-radius: 22px;
-        margin: 24px 0 12px 0;
-        box-shadow: 0 8px 22px rgba(22, 134, 75, .20);
-    }
-
-    .eco-every-contribution h3,
-    .eco-every-contribution p {
-        color: #FFFFFF !important;
-    }
-
-    .eco-every-contribution h3 {
-        font-size: 23px;
-        font-weight: 900;
-        margin: 0 0 9px 0;
-    }
-
-    .eco-every-contribution p {
-        font-size: 15px;
-        font-weight: 600;
-        line-height: 1.65;
-        margin: 0;
-        opacity: .97;
-    }
-
-    .eco-every-contribution-icon {
-        font-size: 35px;
-        margin-bottom: 10px;
-    }
-
-    /* =================================================
-       12. ECOLOOP ASSISTANT SHORTCUT
-    ================================================= */
+    /* ECOLOOP ASSISTANT SHORTCUT */
 
     .st-key-ecopulse_assistant_shortcut {
-        background:
-            linear-gradient(
-                125deg,
-                #117F7C,
-                #159E9A
-            ) !important;
-
+        background: linear-gradient(
+            125deg,
+            #117F7C,
+            #159E9A
+        ) !important;
         padding: 21px !important;
         border-radius: 20px !important;
         margin: 24px 0 !important;
@@ -541,9 +531,7 @@ def _dashboard_styles():
         border-color: #FFFFFF !important;
     }
 
-    /* =================================================
-       13. QUICK ACTION BUTTONS
-    ================================================= */
+    /* QUICK ACTION BUTTONS */
 
     .st-key-ecopulse_action_record div[data-testid="stButton"] button {
         background: #16864B !important;
@@ -569,9 +557,7 @@ def _dashboard_styles():
         filter: brightness(.92);
     }
 
-    /* =================================================
-       14. MOBILE
-    ================================================= */
+    /* MOBILE */
 
     @media (max-width: 700px) {
 
@@ -634,34 +620,25 @@ def _dashboard_styles():
             padding: 10px !important;
         }
 
-        .eco-every-contribution {
-            padding: 21px;
-            border-radius: 18px;
+        .st-key-ecopulse_every_contribution {
+            padding: 21px !important;
+            border-radius: 18px !important;
         }
 
         .st-key-ecopulse_assistant_shortcut {
             padding: 17px !important;
         }
 
-        .eco-leaderboard-member {
-            padding: 12px 7px;
-        }
-
-        .eco-leaderboard-name {
-            font-size: 12px;
-        }
-
-        .eco-leaderboard-points {
-            font-size: 11px;
+        .st-key-ecopulse_leaderboard_member_1,
+        .st-key-ecopulse_leaderboard_member_2,
+        .st-key-ecopulse_leaderboard_member_3 {
+            padding: 12px 7px !important;
         }
     }
 
-    /* =================================================
-       15. REDUCED MOTION
-    ================================================= */
+    /* REDUCED MOTION */
 
     @media (prefers-reduced-motion: reduce) {
-
         *,
         *::before,
         *::after {
@@ -680,7 +657,7 @@ def _dashboard_styles():
 # =====================================================
 
 def _safe_name(value):
-    return html.escape(str(value or "EcoLoop Member"))
+    return str(value or "EcoLoop Member")
 
 
 def _go_to_page(navigate_to, page):
@@ -762,20 +739,17 @@ def _render_advertisement(supabase, user_id, navigate_to):
     Uses ad_center.py as the central advertisement API.
     """
 
-    # Keep dismissal limited to the current Streamlit session.
     dismissed_ads = st.session_state.setdefault(
         "ecoloop_dismissed_home_ads",
         set()
     )
 
-    # Load the central advertisement API.
     try:
         import ad_center as ad_api
     except Exception:
         _render_advertise_with_ecoloop(navigate_to)
         return
 
-    # Load an eligible Home advertisement.
     try:
         result = ad_api.get_home_advertisement(
             supabase,
@@ -789,7 +763,6 @@ def _render_advertisement(supabase, user_id, navigate_to):
         _render_advertise_with_ecoloop(navigate_to)
         return
 
-    # No eligible advert: display the EcoLoop fallback.
     if result.get("type") != "advertisement":
         _render_advertise_with_ecoloop(navigate_to)
         return
@@ -806,11 +779,9 @@ def _render_advertisement(supabase, user_id, navigate_to):
         _render_advertise_with_ecoloop(navigate_to)
         return
 
-    # Do not show an advert dismissed during this session.
     if str(advertisement_id) in dismissed_ads:
         return
 
-    # Read the API's mapped advertisement fields.
     headline = (
         advertisement.get("headline")
         or advertisement.get("title")
@@ -836,12 +807,12 @@ def _render_advertisement(supabase, user_id, navigate_to):
     ).lower()
 
     media_url = advertisement.get("media_url")
-
     destination_url = advertisement.get("destination_url")
 
     # Record one impression per advertisement per session.
-    # The API requires a signed-in user for impression recording.
+
     if user_id:
+
         impression_key = (
             f"ecoloop_home_impression_{user_id}_{advertisement_id}"
         )
@@ -859,11 +830,10 @@ def _render_advertisement(supabase, user_id, navigate_to):
                 st.session_state[impression_key] = True
 
             except Exception:
-                # An impression failure must not prevent
-                # the advertisement from being displayed.
                 pass
 
-    # Advertisement container.
+    # Advertisement information.
+
     st.markdown(
         f"""
         <div class="eco-ad-slot">
@@ -882,12 +852,12 @@ def _render_advertisement(supabase, user_id, navigate_to):
     )
 
     # Display image or video media.
+
     if media_url:
 
         try:
             if creative_format == "video":
                 st.video(media_url)
-
             else:
                 st.image(
                     media_url,
@@ -900,6 +870,7 @@ def _render_advertisement(supabase, user_id, navigate_to):
             )
 
     # Advertiser destination.
+
     if destination_url:
 
         try:
@@ -914,6 +885,7 @@ def _render_advertisement(supabase, user_id, navigate_to):
             )
 
     # Dismiss and report controls.
+
     control_columns = st.columns([1, 1])
 
     with control_columns[0]:
@@ -991,31 +963,31 @@ def _render_advertise_with_ecoloop(navigate_to):
     """
     Display the Home fallback when no eligible advertisement
     is available.
+
+    Uses native Streamlit components instead of HTML content.
     """
 
-    st.markdown("""
-    <div class="eco-ad-slot">
-        <span class="eco-ad-label">ADVERTISE WITH ECOLOOP</span>
+    with st.container(key="ecoloop_advertise_fallback"):
 
-        <h3>Have something worth sharing?</h3>
+        st.caption("ADVERTISE WITH ECOLOOP")
 
-        <p>
-            Promote your business, music, creative work,
-            product, event or campaign through EcoLoop.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+        st.subheader("Have something worth sharing?")
 
-    if st.button(
-        "Ask EcoLoop Assistant →",
-        key="ecoloop_home_advertising_enquiry",
-        use_container_width=True
-    ):
-
-        _go_to_home_destination(
-            navigate_to,
-            "EcoLoop Assistant"
+        st.write(
+            "Promote your business, music, creative work, "
+            "product, event or campaign through EcoLoop."
         )
+
+        if st.button(
+            "Ask EcoLoop Assistant →",
+            key="ecoloop_home_advertising_enquiry",
+            use_container_width=True
+        ):
+
+            _go_to_home_destination(
+                navigate_to,
+                "EcoLoop Assistant"
+            )
 
 
 # =====================================================
@@ -1023,115 +995,118 @@ def _render_advertise_with_ecoloop(navigate_to):
 # =====================================================
 
 def _render_leaderboard_slot(supabase, navigate_to):
+    """
+    Display the Home leaderboard preview.
 
-    st.markdown("""
-    <div class="eco-leaderboard-slot">
-        <h3>🏆 Community Leaderboard</h3>
-        <p>Celebrating members making an impact across EcoLoop.</p>
-    """, unsafe_allow_html=True)
+    Preserves the existing database query, ranking logic,
+    medals, member names, points and navigation.
 
-    if not supabase:
+    Uses native Streamlit components for presentation.
+    """
 
-        st.info(
-            "Leaderboard rankings are temporarily unavailable."
+    with st.container(key="ecopulse_leaderboard_panel"):
+
+        st.subheader("🏆 Community Leaderboard")
+
+        st.caption(
+            "Celebrating members making an impact across EcoLoop."
         )
 
-    else:
+        if not supabase:
 
-        try:
-
-            response = (
-                supabase
-                .table("individual_leaderboard")
-                .select(
-                    "universal_rank, full_name, total_points"
-                )
-                .order("universal_rank")
-                .limit(3)
-                .execute()
+            st.info(
+                "Leaderboard rankings are temporarily unavailable."
             )
 
-            individuals = response.data or []
+        else:
 
-            if individuals:
+            try:
 
-                medals = {
-                    1: "🥇",
-                    2: "🥈",
-                    3: "🥉"
-                }
+                response = (
+                    supabase
+                    .table("individual_leaderboard")
+                    .select(
+                        "universal_rank, full_name, total_points"
+                    )
+                    .order("universal_rank")
+                    .limit(3)
+                    .execute()
+                )
 
-                columns = st.columns(3)
+                individuals = response.data or []
 
-                for index, member in enumerate(individuals[:3]):
+                if individuals:
 
-                    rank = member.get("universal_rank")
+                    medals = {
+                        1: "🥇",
+                        2: "🥈",
+                        3: "🥉"
+                    }
 
-                    try:
-                        rank_number = int(rank)
-                    except (ValueError, TypeError):
-                        rank_number = index + 1
+                    columns = st.columns(3)
 
-                    medal = medals.get(rank_number, "🏅")
+                    for index, member in enumerate(individuals[:3]):
 
-                    name = _safe_name(
-                        member.get("full_name")
+                        rank = member.get("universal_rank")
+
+                        try:
+                            rank_number = int(rank)
+                        except (ValueError, TypeError):
+                            rank_number = index + 1
+
+                        medal = medals.get(rank_number, "🏅")
+
+                        name = _safe_name(
+                            member.get("full_name")
+                        )
+
+                        try:
+                            points = int(
+                                member.get("total_points") or 0
+                            )
+
+                            points_display = f"{points:,}"
+
+                        except (ValueError, TypeError):
+
+                            points_display = str(
+                                member.get("total_points") or 0
+                            )
+
+                        with columns[index]:
+
+                            with st.container(
+                                key=f"ecopulse_leaderboard_member_{index + 1}"
+                            ):
+
+                                st.markdown(
+                                    f"## {medal}"
+                                )
+
+                                st.caption(
+                                    f"RANK {rank_number}"
+                                )
+
+                                st.markdown(
+                                    f"**{name}**"
+                                )
+
+                                st.markdown(
+                                    f"**{points_display} Points**"
+                                )
+
+                else:
+
+                    st.info(
+                        "Individual rankings will appear here "
+                        "as members earn universal points."
                     )
 
-                    try:
-                        points = int(
-                            member.get("total_points") or 0
-                        )
+            except Exception:
 
-                        points_display = f"{points:,}"
-
-                    except (ValueError, TypeError):
-
-                        points_display = html.escape(
-                            str(member.get("total_points") or 0)
-                        )
-
-                    with columns[index]:
-
-                        st.markdown(
-                            f"""
-                            <div class="eco-leaderboard-member">
-
-                                <div class="eco-leaderboard-medal">
-                                    {medal}
-                                </div>
-
-                                <div class="eco-leaderboard-rank">
-                                    RANK {html.escape(str(rank))}
-                                </div>
-
-                                <div class="eco-leaderboard-name">
-                                    {name}
-                                </div>
-
-                                <div class="eco-leaderboard-points">
-                                    {points_display} Points
-                                </div>
-
-                            </div>
-                            """,
-                            unsafe_allow_html=True
-                        )
-
-            else:
-
-                st.info(
-                    "Individual rankings will appear here "
-                    "as members earn universal points."
+                st.warning(
+                    "The community leaderboard could not be loaded right now."
                 )
-
-        except Exception:
-
-            st.warning(
-                "The community leaderboard could not be loaded right now."
-            )
-
-    st.markdown("</div>", unsafe_allow_html=True)
 
     if st.button(
         "View Full Leaderboard →",
@@ -1332,7 +1307,7 @@ def render_home_dashboard(
         f"""
         <div class="eco-pulse-hero">
             <span class="eco-hero-tag">YOUR ECOLOOP JOURNEY</span>
-            <h2>Welcome back, {_safe_name(display_name)}!</h2>
+            <h2>Welcome back, {html.escape(str(display_name))}!</h2>
             <p>Your environmental journey, all in one place.</p>
         </div>
         """,
@@ -1596,16 +1571,14 @@ def render_home_dashboard(
     # 12. EVERY CONTRIBUTION COUNTS — GREEN PANEL
     # -------------------------------------------------
 
-    st.markdown("""
-    <div class="eco-every-contribution">
-        <div class="eco-every-contribution-icon">🌱</div>
+    with st.container(key="ecopulse_every_contribution"):
 
-        <h3>Every contribution counts</h3>
+        st.markdown("🌱")
 
-        <p>
-            Your verified environmental actions contribute
-            to a wider community effort towards responsible
-            waste management and environmental protection.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+        st.subheader("Every contribution counts")
+
+        st.write(
+            "Your verified environmental actions contribute "
+            "to a wider community effort towards responsible "
+            "waste management and environmental protection."
+        )
