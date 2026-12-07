@@ -1034,6 +1034,7 @@ def expire_advertisements(client):
     return []
 
 
+
 # ============================================================
 # USER-SPECIFIC ADVERTISEMENT ROTATION
 # ============================================================
@@ -1043,12 +1044,25 @@ def get_advertisement_for_user(
     user_id,
     placement,
     frequency_hours=None,
+    excluded_advertisement_ids=None,
 ):
-    """Return an approved, active ad without frequency-based blanking."""
+    """
+    Return one eligible advertisement.
+
+    Selection remains stable for the same user, placement and
+    dismissed-ad list. Dismissing an ad changes the selection
+    to another eligible advertisement.
+    """
     if placement not in PLACEMENTS:
         raise AdCenterError(
             "Invalid advertisement placement."
         )
+
+    excluded_ids = {
+        str(ad_id)
+        for ad_id in (excluded_advertisement_ids or [])
+        if ad_id
+    }
 
     now = utc_now()
     now_iso = now.isoformat()
@@ -1063,32 +1077,45 @@ def get_advertisement_for_user(
         .execute()
     )
 
-    eligible = [
-        ad_to_api(ad)
-        for ad in response_data(result)
-        if is_advertisement_deliverable(
-            ad_to_api(ad),
-            placement,
+    eligible = []
+
+    for record in response_data(result):
+        advertisement = ad_to_api(record)
+        advertisement_id = str(
+            advertisement.get("id") or ""
         )
-    ]
+
+        if advertisement_id in excluded_ids:
+            continue
+
+        if is_advertisement_deliverable(
+            advertisement,
+            placement,
+        ):
+            eligible.append(advertisement)
 
     if not eligible:
         return None
 
     if user_id:
-        rotation_key = (
-            f"{user_id}:{placement}:{now.strftime('%Y-%m-%d')}"
-        )
+        rotation_key = str(user_id)
     else:
-        rotation_key = (
-            f"public:{placement}:{now.strftime('%Y-%m-%d')}"
-        )
+        rotation_key = "public"
+
+    excluded_key = ",".join(sorted(excluded_ids))
+
+    seed_source = (
+        f"{rotation_key}:{placement}:"
+        f"{now.strftime('%Y-%m-%d')}:"
+        f"{excluded_key}"
+    )
 
     seed = sha256(
-        rotation_key.encode("utf-8")
+        seed_source.encode("utf-8")
     ).hexdigest()
 
     generator = random.Random(seed)
+
     return generator.choice(eligible)
 
 
@@ -1096,11 +1123,18 @@ def get_advertisement_for_user(
 # HOME ADVERTISEMENT OR FALLBACK
 # ============================================================
 
-def get_home_advertisement(client, user_id=None):
+def get_home_advertisement(
+    client,
+    user_id=None,
+    dismissed_advertisement_ids=None,
+):
     advertisement = get_advertisement_for_user(
         client,
         user_id,
         "home",
+        excluded_advertisement_ids=(
+            dismissed_advertisement_ids or []
+        ),
     )
 
     if advertisement:
@@ -1110,6 +1144,7 @@ def get_home_advertisement(client, user_id=None):
         }
 
     return HOME_FALLBACK.copy()
+
 
 
 # ============================================================
