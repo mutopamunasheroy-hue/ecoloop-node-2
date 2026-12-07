@@ -777,129 +777,134 @@ def _render_advertisement(supabase, user_id, navigate_to):
             + '</div>'
         )
 
-       # Advertisement information.
-    # Native Streamlit rendering — no HTML.
+    # =================================================
+    # COMPLETE HOME ADVERTISEMENT CARD
+    # Native Streamlit components — no HTML
+    # =================================================
 
-    with st.container(key="ecoloop_home_ad_card"):
+    with st.container(
+        key="ecoloop_home_ad_card",
+        border=True
+    ):
 
-        st.caption(str(label).upper())
+        # Advertisement label and text
+
+        st.caption(f"📢 {str(label).upper()}")
 
         st.subheader(str(headline))
 
         if str(description or "").strip():
-            st.write(str(description).strip()) 
+            st.write(str(description).strip())
 
+        # Advertisement image or video
 
+        if media_url:
 
-    
+            try:
+                if creative_format == "video":
+                    st.video(media_url)
+                else:
+                    st.image(
+                        media_url,
+                        use_container_width=True
+                    )
 
+            except Exception:
+                st.info(
+                    "This advertisement's media is temporarily unavailable."
+                )
 
-    # Display advertisement media.
+        # Advertiser destination
 
-    if media_url:
+        if destination_url:
 
-        try:
-            if creative_format == "video":
-                st.video(media_url)
-            else:
-                st.image(
-                    media_url,
+            try:
+                st.link_button(
+                    "Visit Advertiser →",
+                    destination_url,
                     use_container_width=True
                 )
 
-        except Exception:
-            st.info(
-                "This advertisement's media is temporarily unavailable."
-            )
+            except Exception:
+                st.caption(
+                    "The advertiser's destination is temporarily unavailable."
+                )
 
-    # Advertiser destination.
+        # Dismiss and report controls
 
-    if destination_url:
+        control_columns = st.columns(2)
 
-        try:
-            st.link_button(
-                "Visit Advertiser →",
-                destination_url,
-                use_container_width=True
-            )
-        except Exception:
-            st.caption(
-                "The advertiser's destination is temporarily unavailable."
-            )
+        with control_columns[0]:
 
-    # Dismiss and report controls.
-
-    control_columns = st.columns([1, 1])
-
-    with control_columns[0]:
-
-        if st.button(
-            "✕ Dismiss",
-            key=f"ecoloop_dismiss_ad_{advertisement_id}",
-            use_container_width=True
-        ):
-
-            dismissed_ads.add(str(advertisement_id))
-
-            st.session_state[
-                "ecoloop_dismissed_home_ads"
-            ] = dismissed_ads
-
-            st.rerun()
-
-    with control_columns[1]:
-
-        if user_id:
-
-            with st.popover(
-                "Report advertisement",
+            if st.button(
+                "✕ Dismiss",
+                key=f"ecoloop_dismiss_ad_{advertisement_id}",
                 use_container_width=True
             ):
 
-                st.caption(
-                    "Let us know why this advertisement should be reviewed."
-                )
+                dismissed_ads.add(str(advertisement_id))
 
-                report_reasons = {
-                    "Inappropriate content": "inappropriate",
-                    "Misleading information": "misleading",
-                    "Broken destination": "broken_destination",
-                    "Copyright concern": "copyright_concern",
-                    "Spam": "spam",
-                    "Other": "other",
-                }
+                st.session_state[
+                    "ecoloop_dismissed_home_ads"
+                ] = dismissed_ads
 
-                selected_reason = st.selectbox(
-                    "Reason",
-                    options=list(report_reasons.keys()),
-                    key=f"ecoloop_ad_report_reason_{advertisement_id}"
-                )
+                st.rerun()
 
-                if st.button(
-                    "Submit Report",
-                    key=f"ecoloop_submit_ad_report_{advertisement_id}",
+        with control_columns[1]:
+
+            if user_id:
+
+                with st.popover(
+                    "Report Advertisement",
                     use_container_width=True
                 ):
 
-                    try:
-                        ad_api.report_advertisement(
-                            supabase,
-                            user_id,
-                            advertisement_id,
-                            report_reasons[selected_reason]
-                        )
+                    st.caption(
+                        "Let us know why this advertisement should be reviewed."
+                    )
 
-                        st.success(
-                            "Thank you. Your report has been submitted for review."
-                        )
+                    report_reasons = {
+                        "Inappropriate content": "inappropriate",
+                        "Misleading information": "misleading",
+                        "Broken destination": "broken_destination",
+                        "Copyright concern": "copyright_concern",
+                        "Spam": "spam",
+                        "Other": "other",
+                    }
 
-                    except Exception:
-                        st.error(
-                            "Your report could not be submitted. Please try again later."
-                        )
+                    selected_reason = st.selectbox(
+                        "Reason",
+                        options=list(report_reasons.keys()),
+                        key=f"ecoloop_ad_report_reason_{advertisement_id}"
+                    )
 
-        else:
-            st.caption("Sign in to report this advertisement.")
+                    if st.button(
+                        "Submit Report",
+                        key=f"ecoloop_submit_ad_report_{advertisement_id}",
+                        use_container_width=True
+                    ):
+
+                        try:
+                            ad_api.report_advertisement(
+                                supabase,
+                                user_id,
+                                advertisement_id,
+                                report_reasons[selected_reason]
+                            )
+
+                            st.success(
+                                "Thank you. Your report has been submitted for review."
+                            )
+
+                        except Exception:
+                            st.error(
+                                "Your report could not be submitted. Please try again later."
+                            )
+
+            else:
+                st.caption(
+                    "Sign in to report this advertisement."
+                )
 
 
 def _render_advertise_with_ecoloop(navigate_to):
