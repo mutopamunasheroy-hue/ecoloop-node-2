@@ -1,4 +1,3 @@
-
 """
 EcoLoop — EcoPulse Home Dashboard
 Responsive Tropical Energy + Ocean Depth design.
@@ -7,6 +6,7 @@ Includes live Ad Center integration.
 """
 
 import html
+import textwrap
 import pandas as pd
 import streamlit as st
 
@@ -42,8 +42,6 @@ def _dashboard_styles():
     st.markdown("""
     <style>
 
-    /* APPLICATION BACKGROUND */
-
     [data-testid="stAppViewContainer"],
     [data-testid="stMain"] {
         background: transparent !important;
@@ -55,8 +53,6 @@ def _dashboard_styles():
         max-width: 1400px;
     }
 
-    /* WELCOME BANNER */
-
     .eco-pulse-hero {
         position: relative;
         overflow: hidden;
@@ -64,20 +60,9 @@ def _dashboard_styles():
         border-radius: 24px;
         margin: 8px 0 26px 0;
         color: #FFFFFF;
-
         background:
-            radial-gradient(
-                circle at 90% 10%,
-                rgba(168, 217, 79, .22),
-                transparent 35%
-            ),
-            linear-gradient(
-                120deg,
-                #123D2B 0%,
-                #176B45 55%,
-                #168C83 100%
-            );
-
+            radial-gradient(circle at 90% 10%, rgba(168, 217, 79, .22), transparent 35%),
+            linear-gradient(120deg, #123D2B 0%, #176B45 55%, #168C83 100%);
         box-shadow: 0 12px 30px rgba(18, 61, 43, .22);
     }
 
@@ -122,8 +107,6 @@ def _dashboard_styles():
         border: 1px solid rgba(255,255,255,.2);
     }
 
-    /* SECTION HEADINGS */
-
     .eco-section-heading {
         color: var(--eco-heading, #176B45) !important;
         font-size: 25px;
@@ -138,8 +121,6 @@ def _dashboard_styles():
         font-weight: 600;
         margin: -8px 0 17px 0;
     }
-
-    /* HOME FEATURE CARDS */
 
     .eco-section-card {
         min-height: 180px;
@@ -186,8 +167,6 @@ def _dashboard_styles():
         margin: 0;
     }
 
-    /* GENERAL BUTTONS */
-
     div.stButton > button {
         border-radius: 13px;
         font-size: 15px;
@@ -211,20 +190,9 @@ def _dashboard_styles():
         border-radius: 24px;
         margin: 27px 0;
         color: #FFFFFF;
-
         background:
-            radial-gradient(
-                circle at 90% 10%,
-                rgba(168, 217, 79, .18),
-                transparent 35%
-            ),
-            linear-gradient(
-                120deg,
-                #123D2B,
-                #176B45 60%,
-                #105E59
-            );
-
+            radial-gradient(circle at 90% 10%, rgba(168, 217, 79, .18), transparent 35%),
+            linear-gradient(120deg, #123D2B, #176B45 60%, #105E59);
         box-shadow: 0 9px 25px rgba(18, 61, 43, .18);
     }
 
@@ -276,26 +244,17 @@ def _dashboard_styles():
     }
 
     .eco-ad-description {
+        color: #FFFFFF !important;
         font-size: 15px;
         line-height: 1.65;
-        margin-top: 8px;
+        margin: 8px 0 0 0;
+        font-weight: 600;
     }
-
-    /* NATIVE ADVERTISEMENT FALLBACK */
 
     .st-key-ecoloop_advertise_fallback {
         background:
-            radial-gradient(
-                circle at 90% 10%,
-                rgba(168, 217, 79, .18),
-                transparent 35%
-            ),
-            linear-gradient(
-                120deg,
-                #123D2B,
-                #176B45 60%,
-                #105E59
-            ) !important;
+            radial-gradient(circle at 90% 10%, rgba(168, 217, 79, .18), transparent 35%),
+            linear-gradient(120deg, #123D2B, #176B45 60%, #105E59) !important;
         padding: 30px !important;
         border-radius: 24px !important;
         margin: 27px 0 !important;
@@ -318,7 +277,7 @@ def _dashboard_styles():
         border: 1px solid #FFFFFF !important;
     }
 
-    /* COMMUNITY LEADERBOARD */
+    /* LEADERBOARD */
 
     .eco-leaderboard-slot {
         background: var(--eco-surface, #FFFFFF);
@@ -382,18 +341,8 @@ def _dashboard_styles():
 
     .st-key-ecopulse_every_contribution {
         background:
-            radial-gradient(
-                circle at 90% 10%,
-                rgba(168, 217, 79, .23),
-                transparent 35%
-            ),
-            linear-gradient(
-                120deg,
-                #176B45,
-                #16864B 60%,
-                #168C83
-            ) !important;
-
+            radial-gradient(circle at 90% 10%, rgba(168, 217, 79, .23), transparent 35%),
+            linear-gradient(120deg, #176B45, #16864B 60%, #168C83) !important;
         color: #FFFFFF !important;
         padding: 27px !important;
         border-radius: 22px !important;
@@ -417,8 +366,6 @@ def _dashboard_styles():
         line-height: 1.65 !important;
     }
 
-    /* GENERAL DASHBOARD PANELS */
-
     .eco-dashboard-panel {
         background: var(--eco-surface, #FFFFFF);
         border: 1px solid var(--eco-border, #C9DCC8);
@@ -428,16 +375,10 @@ def _dashboard_styles():
         margin-bottom: 16px;
     }
 
-    /* ECOLOOP OVERVIEW PANEL */
+    /* ECOLOOP OVERVIEW */
 
     .st-key-ecopulse_overview_panel {
-        background:
-            linear-gradient(
-                125deg,
-                #2478C1,
-                #3188D8 65%,
-                #168CBB
-            ) !important;
+        background: linear-gradient(125deg, #2478C1, #3188D8 65%, #168CBB) !important;
         padding: 24px !important;
         border-radius: 22px !important;
         margin: 20px 0 28px 0 !important;
@@ -463,14 +404,10 @@ def _dashboard_styles():
         font-weight: 900 !important;
     }
 
-    /* RECENT CONTRIBUTIONS PANEL */
+    /* RECENT CONTRIBUTIONS */
 
     .st-key-ecopulse_recent_panel {
-        background: linear-gradient(
-            125deg,
-            #6740BE,
-            #7544D8
-        );
+        background: linear-gradient(125deg, #6740BE, #7544D8);
         padding: 24px;
         border-radius: 22px;
         margin: 20px 0 28px 0;
@@ -492,14 +429,10 @@ def _dashboard_styles():
         border-radius: 12px;
     }
 
-    /* ECOLOOP ASSISTANT SHORTCUT */
+    /* ASSISTANT SHORTCUT */
 
     .st-key-ecopulse_assistant_shortcut {
-        background: linear-gradient(
-            125deg,
-            #117F7C,
-            #159E9A
-        ) !important;
+        background: linear-gradient(125deg, #117F7C, #159E9A) !important;
         padding: 21px !important;
         border-radius: 20px !important;
         margin: 24px 0 !important;
@@ -531,7 +464,7 @@ def _dashboard_styles():
         border-color: #FFFFFF !important;
     }
 
-    /* QUICK ACTION BUTTONS */
+    /* QUICK ACTIONS */
 
     .st-key-ecopulse_action_record div[data-testid="stButton"] button {
         background: #16864B !important;
@@ -556,8 +489,6 @@ def _dashboard_styles():
     .st-key-ecopulse_action_leaderboard div[data-testid="stButton"] button:hover {
         filter: brightness(.92);
     }
-
-    /* MOBILE */
 
     @media (max-width: 700px) {
 
@@ -636,8 +567,6 @@ def _dashboard_styles():
         }
     }
 
-    /* REDUCED MOTION */
-
     @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
@@ -666,11 +595,6 @@ def _go_to_page(navigate_to, page):
 
 
 def _go_to_home_destination(navigate_to, page):
-    """
-    Open a standalone destination from Home and retain
-    Home as its return destination.
-    """
-
     st.session_state["navigation_parent"] = "Home"
     st.session_state.pop("main_category", None)
 
@@ -733,11 +657,6 @@ def _render_impact_card(icon, label, value):
 # =====================================================
 
 def _render_advertisement(supabase, user_id, navigate_to):
-    """
-    Load and display the current Home advertisement.
-
-    Uses ad_center.py as the central advertisement API.
-    """
 
     dismissed_ads = st.session_state.setdefault(
         "ecoloop_dismissed_home_ads",
@@ -832,26 +751,52 @@ def _render_advertisement(supabase, user_id, navigate_to):
             except Exception:
                 pass
 
-    # Advertisement information.
+    # Prepare safe advertisement content.
+
+    safe_label = html.escape(str(label).upper())
+    safe_headline = html.escape(str(headline))
+    description_text = str(description or "").strip()
+
+    description_html = ""
+
+    if description_text:
+        description_html = (
+            '<p class="eco-ad-description">'
+            + html.escape(description_text)
+            + '</p>'
+        )
+
+        # Advertisement information.
+
+    description_html = ""
+
+    if str(description or "").strip():
+        description_html = (
+            '<div class="eco-ad-description">'
+            + html.escape(str(description).strip())
+            + '</div>'
+        )
+
+    # Remove indentation so Markdown does not treat
+    # the HTML as a code block.
+
+    ad_card_html = (
+        '<div class="eco-ad-slot">'
+        f'<span class="eco-ad-label">{html.escape(str(label).upper())}</span>'
+        f'<h3>{html.escape(str(headline))}</h3>'
+        f'{description_html}'
+        '</div>'
+    )
 
     st.markdown(
-        f"""
-        <div class="eco-ad-slot">
-            <span class="eco-ad-label">
-                {html.escape(str(label).upper())}
-            </span>
-
-            <h3>{html.escape(str(headline))}</h3>
-
-            <div class="eco-ad-description">
-                {html.escape(str(description))}
-            </div>
-        </div>
-        """,
+        ad_card_html,
         unsafe_allow_html=True
     )
 
-    # Display image or video media.
+    
+
+
+    # Display advertisement media.
 
     if media_url:
 
@@ -960,12 +905,6 @@ def _render_advertisement(supabase, user_id, navigate_to):
 
 
 def _render_advertise_with_ecoloop(navigate_to):
-    """
-    Display the Home fallback when no eligible advertisement
-    is available.
-
-    Uses native Streamlit components instead of HTML content.
-    """
 
     with st.container(key="ecoloop_advertise_fallback"):
 
@@ -995,14 +934,6 @@ def _render_advertise_with_ecoloop(navigate_to):
 # =====================================================
 
 def _render_leaderboard_slot(supabase, navigate_to):
-    """
-    Display the Home leaderboard preview.
-
-    Preserves the existing database query, ranking logic,
-    medals, member names, points and navigation.
-
-    Uses native Streamlit components for presentation.
-    """
 
     with st.container(key="ecopulse_leaderboard_panel"):
 
@@ -1064,11 +995,9 @@ def _render_leaderboard_slot(supabase, navigate_to):
                             points = int(
                                 member.get("total_points") or 0
                             )
-
                             points_display = f"{points:,}"
 
                         except (ValueError, TypeError):
-
                             points_display = str(
                                 member.get("total_points") or 0
                             )
@@ -1079,21 +1008,10 @@ def _render_leaderboard_slot(supabase, navigate_to):
                                 key=f"ecopulse_leaderboard_member_{index + 1}"
                             ):
 
-                                st.markdown(
-                                    f"## {medal}"
-                                )
-
-                                st.caption(
-                                    f"RANK {rank_number}"
-                                )
-
-                                st.markdown(
-                                    f"**{name}**"
-                                )
-
-                                st.markdown(
-                                    f"**{points_display} Points**"
-                                )
+                                st.markdown(f"## {medal}")
+                                st.caption(f"RANK {rank_number}")
+                                st.markdown(f"**{name}**")
+                                st.markdown(f"**{points_display} Points**")
 
                 else:
 
@@ -1145,9 +1063,7 @@ def render_home_dashboard(
         )
     )
 
-    # -------------------------------------------------
     # 1. WELCOME TO ECOLOOP
-    # -------------------------------------------------
 
     st.markdown(
         f"""
@@ -1161,15 +1077,12 @@ def render_home_dashboard(
     )
 
     if not supabase:
-
         st.warning(
             "The database connection is currently unavailable. "
             "Some dashboard information may not load."
         )
 
-    # -------------------------------------------------
     # 2. LIVE AD CENTER ADVERTISEMENT
-    # -------------------------------------------------
 
     user_id = st.session_state.get("user_id")
 
@@ -1179,18 +1092,14 @@ def render_home_dashboard(
         navigate_to=navigate_to
     )
 
-    # -------------------------------------------------
     # 3. LIVE COMMUNITY LEADERBOARD PREVIEW
-    # -------------------------------------------------
 
     _render_leaderboard_slot(
         supabase=supabase,
         navigate_to=navigate_to
     )
 
-    # -------------------------------------------------
     # 4. GUEST VIEW
-    # -------------------------------------------------
 
     if not is_logged_in():
 
@@ -1209,7 +1118,6 @@ def render_home_dashboard(
         col1, col2, col3 = st.columns(3)
 
         with col1:
-
             eco_card(
                 "Record your environmental action",
                 "Contribute recyclable waste and help build "
@@ -1218,7 +1126,6 @@ def render_home_dashboard(
             )
 
         with col2:
-
             eco_card(
                 "Connect with your community",
                 "Join environmental groups, take part in "
@@ -1227,7 +1134,6 @@ def render_home_dashboard(
             )
 
         with col3:
-
             eco_card(
                 "Track environmental progress",
                 "Follow verified contributions and discover "
@@ -1243,30 +1149,20 @@ def render_home_dashboard(
         col1, col2 = st.columns(2)
 
         with col1:
-
             if st.button(
                 "Create an Account",
                 key="ecopulse_guest_register",
                 use_container_width=True
             ):
-
-                _go_to_page(
-                    navigate_to,
-                    "Register"
-                )
+                _go_to_page(navigate_to, "Register")
 
         with col2:
-
             if st.button(
                 "Log In",
                 key="ecopulse_guest_login",
                 use_container_width=True
             ):
-
-                _go_to_page(
-                    navigate_to,
-                    "Login"
-                )
+                _go_to_page(navigate_to, "Login")
 
         st.markdown(
             '<h3 class="eco-section-heading">About EcoLoop</h3>',
@@ -1283,12 +1179,9 @@ def render_home_dashboard(
 
         return
 
-    # -------------------------------------------------
     # 5. WELCOME BACK
-    # -------------------------------------------------
 
     profile = st.session_state.get("profile") or {}
-
     user = st.session_state.get("user")
 
     metadata = getattr(
@@ -1314,9 +1207,7 @@ def render_home_dashboard(
         unsafe_allow_html=True
     )
 
-    # -------------------------------------------------
     # 6. LOAD CONTRIBUTIONS
-    # -------------------------------------------------
 
     contributions = []
     verified = []
@@ -1356,33 +1247,25 @@ def render_home_dashboard(
             )
 
         except Exception:
-
             st.warning(
                 "Your contribution summary could not be loaded."
             )
 
-    # -------------------------------------------------
     # 7. USER POINTS
-    # -------------------------------------------------
 
     total_points = 0
 
     if supabase and user_id:
 
         try:
-
             total_points = get_user_points(
                 supabase,
                 user_id
             )
-
         except Exception:
-
             total_points = 0
 
-    # -------------------------------------------------
-    # 8. ECOLOOP OVERVIEW — BLUE PANEL
-    # -------------------------------------------------
+    # 8. ECOLOOP OVERVIEW
 
     with st.container(key="ecopulse_overview_panel"):
 
@@ -1404,36 +1287,21 @@ def render_home_dashboard(
         overview_columns = st.columns(4)
 
         with overview_columns[0]:
-
-            st.metric(
-                "Total Contributions",
-                len(contributions)
-            )
+            st.metric("Total Contributions", len(contributions))
 
         with overview_columns[1]:
-
-            st.metric(
-                "Verified Waste",
-                f"{verified_weight:.1f} kg"
-            )
+            st.metric("Verified Waste", f"{verified_weight:.1f} kg")
 
         with overview_columns[2]:
-
-            st.metric(
-                "Pending Contributions",
-                pending_count
-            )
+            st.metric("Pending Contributions", pending_count)
 
         with overview_columns[3]:
-
             st.metric(
                 "Universal Points",
                 f"{int(total_points or 0):,}"
             )
 
-    # -------------------------------------------------
-    # 9. RECENT CONTRIBUTIONS — PURPLE PANEL
-    # -------------------------------------------------
+    # 9. RECENT CONTRIBUTIONS
 
     with st.container(key="ecopulse_recent_panel"):
 
@@ -1479,9 +1347,7 @@ def render_home_dashboard(
                 "Your first contribution can start your EcoLoop journey."
             )
 
-    # -------------------------------------------------
     # 10. QUICK ACTIONS
-    # -------------------------------------------------
 
     st.markdown(
         '<h3 class="eco-section-heading">Quick Actions</h3>',
@@ -1499,11 +1365,7 @@ def render_home_dashboard(
                 key="ecopulse_quick_record_waste",
                 use_container_width=True
             ):
-
-                _go_to_home_destination(
-                    navigate_to,
-                    "Record Waste"
-                )
+                _go_to_home_destination(navigate_to, "Record Waste")
 
     with action_columns[1]:
 
@@ -1514,11 +1376,7 @@ def render_home_dashboard(
                 key="ecopulse_quick_view_impact",
                 use_container_width=True
             ):
-
-                _go_to_home_destination(
-                    navigate_to,
-                    "Environmental Impact"
-                )
+                _go_to_home_destination(navigate_to, "Environmental Impact")
 
     with action_columns[2]:
 
@@ -1529,15 +1387,9 @@ def render_home_dashboard(
                 key="ecopulse_quick_leaderboard",
                 use_container_width=True
             ):
+                _go_to_home_destination(navigate_to, "Leaderboard")
 
-                _go_to_home_destination(
-                    navigate_to,
-                    "Leaderboard"
-                )
-
-    # -------------------------------------------------
     # 11. ECOLOOP ASSISTANT SHORTCUT
-    # -------------------------------------------------
 
     with st.container(key="ecopulse_assistant_shortcut"):
 
@@ -1561,24 +1413,17 @@ def render_home_dashboard(
             key="ecopulse_open_assistant",
             use_container_width=True
         ):
+            _go_to_home_destination(navigate_to, "EcoLoop Assistant")
 
-            _go_to_home_destination(
-                navigate_to,
-                "EcoLoop Assistant"
-            )
-
-    # -------------------------------------------------
-    # 12. EVERY CONTRIBUTION COUNTS — GREEN PANEL
-    # -------------------------------------------------
+    # 12. EVERY CONTRIBUTION COUNTS
 
     with st.container(key="ecopulse_every_contribution"):
 
         st.markdown("🌱")
-
         st.subheader("Every contribution counts")
 
         st.write(
             "Your verified environmental actions contribute "
             "to a wider community effort towards responsible "
             "waste management and environmental protection."
-        )
+            )
