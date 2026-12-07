@@ -1,3 +1,4 @@
+
 # ============================================================
 # ECOLOOP — AD CENTER USER INTERFACE
 # File: ad_center_ui.py
@@ -536,15 +537,15 @@ def _render_create_advertisement(client, actor):
 
             video_duration = st.number_input(
                 "Video duration in seconds",
-                min_value=30,
-                max_value=60,
-                value=30,
+                min_value=1,
+                max_value=30,
+                value=15,
                 step=1
             )
 
             st.caption(
-                "Video advertisements must be between "
-                "30 and 60 seconds."
+                "Video advertisements can be up to 30 seconds long. "
+                "Shorter videos are allowed."
             )
 
         submitted = st.form_submit_button(
@@ -588,6 +589,13 @@ def _render_create_advertisement(client, actor):
         if uploaded_file.type.startswith("video/")
         else "image"
     )
+
+    if creative_format == "video":
+        if not video_duration or not 1 <= int(video_duration) <= 30:
+            st.error(
+                "Video advertisements must be between 1 and 30 seconds."
+            )
+            return
 
     with st.spinner("Uploading advertisement media..."):
 
