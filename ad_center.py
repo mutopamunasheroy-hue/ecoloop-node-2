@@ -39,7 +39,6 @@ PROMOTION_LABELS = {
 
 CREATIVE_FORMATS = {"image", "video"}
 
-# EcoLoop is the application name, not a separate ad placement.
 PLACEMENTS = {
     "home",
     "community",
@@ -84,13 +83,16 @@ REPORT_REASONS = {
 }
 
 MAX_PLACEMENTS = 3
-MIN_VIDEO_SECONDS = 30
-MAX_VIDEO_SECONDS = 60
+
+# Video advertisements can be between 1 and 30 seconds.
+MIN_VIDEO_SECONDS = 1
+MAX_VIDEO_SECONDS = 30
+
 VIDEO_SKIP_AFTER_SECONDS = 10
 IMAGE_DISPLAY_SECONDS = 5
 
 DEFAULT_REPORT_THRESHOLD = 5
-DEFAULT_FREQUENCY_CAP_HOURS = 0  # No frequency cap; retained for API compatibility.
+DEFAULT_FREQUENCY_CAP_HOURS = 0
 MAX_MEDIA_SIZE_MB = 100
 
 ALLOWED_IMAGE_TYPES = {
@@ -205,8 +207,6 @@ def can_manage_ad(actor, advertisement):
 # DATABASE FIELD MAPPING
 # ============================================================
 
-# Python-facing names are retained for compatibility with the UI.
-# These are the actual Supabase column names.
 AD_FIELD_MAP = {
     "promotion_label": "label",
     "creative_format": "format",
@@ -409,7 +409,7 @@ def validate_advertisement(payload):
             <= MAX_VIDEO_SECONDS
         ):
             raise AdCenterError(
-                "Videos must be between 30 and 60 seconds."
+                "Videos must be between 1 and 30 seconds."
             )
 
     destination_type, destination_url = validate_destination(
@@ -424,9 +424,10 @@ def validate_advertisement(payload):
     # Keep ends_at populated for compatibility with existing NOT NULL database
     # schemas, but do not use it as an automatic delivery or expiry condition.
     # A legacy UI may still submit an end date; it is intentionally ignored.
-    # The far-future value also keeps compatibility with schemas where
-    # advertisements.ends_at is NOT NULL and with older SELECT policies.
-    ends_at = datetime(9999, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
+    ends_at = datetime(
+        9999, 12, 31, 23, 59, 59,
+        tzinfo=timezone.utc,
+    )
 
     return {
         "promotion_label": label,
@@ -562,13 +563,16 @@ def create_advertisement(client, actor, payload):
     record = {
         **validated,
         "submitted_by": user_id,
-        "approval_status": "approved" if role == ROLE_SUPER_ADMIN else "pending",
-        "status": "active" if role == ROLE_SUPER_ADMIN else "pending",
+        "approval_status": (
+            "approved" if role == ROLE_SUPER_ADMIN else "pending"
+        ),
+        "status": (
+            "active" if role == ROLE_SUPER_ADMIN else "pending"
+        ),
         "created_at": iso_now(),
         "updated_at": iso_now(),
     }
 
-    # Map API names to the real Supabase column names.
     database_record = ad_to_database(record)
 
     try:
@@ -701,8 +705,6 @@ def update_advertisement(
 
     _, role = require_actor(actor)
 
-    # The approval trigger protects approval fields.
-    # A super_user may edit only their own pending advertisement.
     if (
         role == ROLE_SUPER_USER
         and advertisement.get("approval_status") != "pending"
@@ -725,7 +727,6 @@ def update_advertisement(
         "updated_at": iso_now(),
     }
 
-    # Super-admin edits to approved ads require renewed approval.
     if role == ROLE_SUPER_ADMIN:
         record["approval_status"] = "pending"
         record["status"] = "pending"
@@ -972,14 +973,7 @@ def delete_advertisement(
     actor,
     advertisement_id,
 ):
-    """Permanently delete an advertisement owned by the actor.
-
-    The primary super_admin may delete any advertisement. A super_user may
-    delete only advertisements they submitted. This is a real row deletion,
-    not an archive operation. Database foreign keys should use ON DELETE
-    CASCADE for impression, click and report history if that history is to be
-    removed with the advertisement.
-    """
+    """Permanently delete an advertisement owned by the actor."""
     advertisement = get_advertisement(
         client,
         advertisement_id,
@@ -1006,20 +1000,22 @@ def delete_advertisement(
             f"table DELETE permission: {exc}"
         )
 
-    # Remove the uploaded object when its public URL identifies a path in
-    # this bucket. Media cleanup is best-effort after the row is deleted.
     media_url = str(advertisement.get("media_url") or "")
     bucket_marker = f"/object/public/{STORAGE_BUCKET}/"
     storage_path = None
+
     if bucket_marker in media_url:
-        storage_path = media_url.split(bucket_marker, 1)[1].split("?", 1)[0]
+        storage_path = media_url.split(
+            bucket_marker,
+            1,
+        )[1].split("?", 1)[0]
 
     if storage_path and is_super_admin(actor):
         try:
-            client.storage.from_(STORAGE_BUCKET).remove([storage_path])
+            client.storage.from_(STORAGE_BUCKET).remove([
+                storage_path
+            ])
         except Exception:
-            # The advertisement is already deleted. Do not report a failed
-            # deletion merely because storage cleanup needs separate access.
             pass
 
     return {
@@ -1034,11 +1030,7 @@ def delete_advertisement(
 # ============================================================
 
 def expire_advertisements(client):
-    """Legacy compatibility function; ads no longer expire automatically.
-
-    Advertisements remain active until an authorised manager pauses or
-    archives them. The function intentionally performs no database update.
-    """
+    """Legacy compatibility function; ads no longer expire automatically."""
     return []
 
 
@@ -1052,14 +1044,7 @@ def get_advertisement_for_user(
     placement,
     frequency_hours=None,
 ):
-    """Return an approved, active ad without frequency-based blanking.
-
-    ``frequency_hours`` remains in the signature for compatibility with
-    existing integrations, but it is deliberately ignored. A user who has
-    already seen every eligible advertisement must still receive an ad.
-    Selection is stable for each user, placement and UTC day to prevent
-    Streamlit reruns from constantly changing the displayed creative.
-    """
+    """Return an approved, active ad without frequency-based blanking."""
     if placement not in PLACEMENTS:
         raise AdCenterError(
             "Invalid advertisement placement."
@@ -1068,7 +1053,6 @@ def get_advertisement_for_user(
     now = utc_now()
     now_iso = now.isoformat()
 
-    # Do not filter by ends_at. Campaign end dates no longer stop delivery.
     result = (
         client.table(TABLE_ADVERTISEMENTS)
         .select("*")
@@ -1082,7 +1066,10 @@ def get_advertisement_for_user(
     eligible = [
         ad_to_api(ad)
         for ad in response_data(result)
-        if is_advertisement_deliverable(ad_to_api(ad), placement)
+        if is_advertisement_deliverable(
+            ad_to_api(ad),
+            placement,
+        )
     ]
 
     if not eligible:
@@ -1093,9 +1080,14 @@ def get_advertisement_for_user(
             f"{user_id}:{placement}:{now.strftime('%Y-%m-%d')}"
         )
     else:
-        rotation_key = f"public:{placement}:{now.strftime('%Y-%m-%d')}"
+        rotation_key = (
+            f"public:{placement}:{now.strftime('%Y-%m-%d')}"
+        )
 
-    seed = sha256(rotation_key.encode("utf-8")).hexdigest()
+    seed = sha256(
+        rotation_key.encode("utf-8")
+    ).hexdigest()
+
     generator = random.Random(seed)
     return generator.choice(eligible)
 
@@ -1135,7 +1127,11 @@ def get_advertisement_banner(advertisement):
         or "SPONSORED"
     ).upper().strip()
 
-    return label if label in PROMOTION_LABELS else "SPONSORED"
+    return (
+        label
+        if label in PROMOTION_LABELS
+        else "SPONSORED"
+    )
 
 
 # ============================================================
@@ -1329,11 +1325,16 @@ def report_advertisement(
     )
 
     try:
-        report_threshold = max(1, int(report_threshold))
+        report_threshold = max(
+            1,
+            int(report_threshold),
+        )
     except (TypeError, ValueError):
         report_threshold = DEFAULT_REPORT_THRESHOLD
 
-    automatically_paused = report_count >= report_threshold
+    automatically_paused = (
+        report_count >= report_threshold
+    )
 
     if automatically_paused:
         client.table(TABLE_ADVERTISEMENTS).update({
@@ -1416,7 +1417,9 @@ def resolve_advertisement_reports(
             )
 
         now = utc_now()
-        starts = parse_datetime(advertisement["starts_at"])
+        starts = parse_datetime(
+            advertisement["starts_at"]
+        )
 
         if now < starts:
             raise AdCenterError(
@@ -1431,8 +1434,6 @@ def resolve_advertisement_reports(
     else:
         new_status = "paused"
 
-    # Resolve report records in the REPORTS table.
-    # The resolution column already exists there.
     client.table(TABLE_REPORTS).update({
         "status": "resolved",
         "resolution": resolution,
@@ -1447,7 +1448,6 @@ def resolve_advertisement_reports(
         "pending",
     ).execute()
 
-    # Update advertisement status separately.
     result = (
         client.table(TABLE_ADVERTISEMENTS)
         .update({
@@ -1563,9 +1563,11 @@ def submit_advertiser_enquiry(client, enquiry):
     name = str(enquiry.get("name", "")).strip()
     email = str(enquiry.get("email", "")).strip()
     contact = str(enquiry.get("contact", "")).strip()
+
     organisation = str(
         enquiry.get("organisation", "")
     ).strip()
+
     message = str(
         enquiry.get("message", "")
     ).strip()
@@ -1729,9 +1731,13 @@ def update_advertising_rate(
 
     if "price" in database_changes:
         try:
-            price = float(database_changes.pop("price"))
+            price = float(
+                database_changes.pop("price")
+            )
         except (TypeError, ValueError):
-            raise AdCenterError("Enter a valid price.")
+            raise AdCenterError(
+                "Enter a valid price."
+            )
 
         if price < 0:
             raise AdCenterError(
@@ -2017,12 +2023,12 @@ def is_advertisement_deliverable(
         return False
 
     try:
-        starts = parse_datetime(advertisement["starts_at"])
+        starts = parse_datetime(
+            advertisement["starts_at"]
+        )
     except (KeyError, AdCenterError):
         return False
 
-    # End dates are intentionally ignored. Active, approved ads continue
-    # until manually paused or archived by an authorised manager.
     return utc_now() >= starts
 
 
@@ -2042,7 +2048,6 @@ def delete_ad_media(
             "Storage path is required."
         )
 
-    # Only allow paths inside the Ad Center bucket.
     if ".." in str(storage_path).split("/"):
         raise AdCenterError(
             "Invalid advertisement storage path."
