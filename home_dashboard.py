@@ -652,6 +652,7 @@ def _render_impact_card(icon, label, value):
     )
 
 
+
 # =====================================================
 # AD CENTER INTEGRATION
 # =====================================================
@@ -663,6 +664,11 @@ def _render_advertisement(supabase, user_id, navigate_to):
         set()
     )
 
+    fallback_dismissed = st.session_state.get(
+        "ecoloop_home_fallback_dismissed",
+        False
+    )
+
     try:
         import ad_center as ad_api
     except Exception:
@@ -672,7 +678,8 @@ def _render_advertisement(supabase, user_id, navigate_to):
     try:
         result = ad_api.get_home_advertisement(
             supabase,
-            user_id
+            user_id,
+            dismissed_advertisement_ids=list(dismissed_ads)
         )
     except Exception:
         _render_advertise_with_ecoloop(navigate_to)
@@ -682,6 +689,8 @@ def _render_advertisement(supabase, user_id, navigate_to):
         _render_advertise_with_ecoloop(navigate_to)
         return
 
+    # No eligible advertisements remain.
+    # Show the EcoLoop fallback instead.
     if result.get("type") != "advertisement":
         _render_advertise_with_ecoloop(navigate_to)
         return
@@ -698,7 +707,11 @@ def _render_advertisement(supabase, user_id, navigate_to):
         _render_advertise_with_ecoloop(navigate_to)
         return
 
-    if str(advertisement_id) in dismissed_ads:
+    advertisement_id = str(advertisement_id)
+
+    # Safety check: never display a dismissed advertisement.
+    if advertisement_id in dismissed_ads:
+        _render_advertise_with_ecoloop(navigate_to)
         return
 
     headline = (
@@ -729,7 +742,6 @@ def _render_advertisement(supabase, user_id, navigate_to):
     destination_url = advertisement.get("destination_url")
 
     # Record one impression per advertisement per session.
-
     if user_id:
 
         impression_key = (
@@ -751,43 +763,11 @@ def _render_advertisement(supabase, user_id, navigate_to):
             except Exception:
                 pass
 
-    # Prepare safe advertisement content.
-
-    safe_label = html.escape(str(label).upper())
-    safe_headline = html.escape(str(headline))
-    description_text = str(description or "").strip()
-
-    description_html = ""
-
-    if description_text:
-        description_html = (
-            '<p class="eco-ad-description">'
-            + html.escape(description_text)
-            + '</p>'
-        )
-
-        # Advertisement information.
-
-    description_html = ""
-
-    if str(description or "").strip():
-        description_html = (
-            '<div class="eco-ad-description">'
-            + html.escape(str(description).strip())
-            + '</div>'
-        )
-
-    # =================================================
-    # COMPLETE HOME ADVERTISEMENT CARD
-    # Native Streamlit components — no HTML
-    # =================================================
-
+    # Complete native Streamlit advertisement card.
     with st.container(
         key="ecoloop_home_ad_card",
         border=True
     ):
-
-        # Advertisement label and text
 
         st.caption(f"📢 {str(label).upper()}")
 
@@ -796,8 +776,7 @@ def _render_advertisement(supabase, user_id, navigate_to):
         if str(description or "").strip():
             st.write(str(description).strip())
 
-        # Advertisement image or video
-
+        # Advertisement media.
         if media_url:
 
             try:
@@ -814,8 +793,7 @@ def _render_advertisement(supabase, user_id, navigate_to):
                     "This advertisement's media is temporarily unavailable."
                 )
 
-        # Advertiser destination
-
+        # Advertiser destination.
         if destination_url:
 
             try:
@@ -830,8 +808,7 @@ def _render_advertisement(supabase, user_id, navigate_to):
                     "The advertiser's destination is temporarily unavailable."
                 )
 
-        # Dismiss and report controls
-
+        # Dismiss and report controls.
         control_columns = st.columns(2)
 
         with control_columns[0]:
@@ -842,7 +819,7 @@ def _render_advertisement(supabase, user_id, navigate_to):
                 use_container_width=True
             ):
 
-                dismissed_ads.add(str(advertisement_id))
+                dismissed_ads.add(advertisement_id)
 
                 st.session_state[
                     "ecoloop_dismissed_home_ads"
@@ -907,11 +884,25 @@ def _render_advertisement(supabase, user_id, navigate_to):
                 )
 
 
+# =====================================================
+# ADVERTISE WITH ECOLOOP FALLBACK
+# =====================================================
+
 def _render_advertise_with_ecoloop(navigate_to):
 
-    with st.container(key="ecoloop_advertise_fallback"):
+    # Once dismissed, hide the fallback for this session.
+    if st.session_state.get(
+        "ecoloop_home_fallback_dismissed",
+        False
+    ):
+        return
 
-        st.caption("ADVERTISE WITH ECOLOOP")
+    with st.container(
+        key="ecoloop_advertise_fallback",
+        border=True
+    ):
+
+        st.caption("📢 ADVERTISE WITH ECOLOOP")
 
         st.subheader("Have something worth sharing?")
 
@@ -930,6 +921,24 @@ def _render_advertise_with_ecoloop(navigate_to):
                 navigate_to,
                 "EcoLoop Assistant"
             )
+
+        if st.button(
+            "✕ Dismiss",
+            key="ecoloop_dismiss_home_fallback",
+            use_container_width=True
+        ):
+
+            st.session_state[
+                "ecoloop_home_fallback_dismissed"
+            ] = True
+
+            st.rerun()
+
+
+        
+
+        
+                        
 
 
 # =====================================================
