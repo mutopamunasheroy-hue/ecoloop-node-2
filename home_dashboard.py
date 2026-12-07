@@ -777,21 +777,19 @@ def _render_advertisement(supabase, user_id, navigate_to):
             + '</div>'
         )
 
-    # Remove indentation so Markdown does not treat
-    # the HTML as a code block.
+       # Advertisement information.
+    # Native Streamlit rendering — no HTML.
 
-    ad_card_html = (
-        '<div class="eco-ad-slot">'
-        f'<span class="eco-ad-label">{html.escape(str(label).upper())}</span>'
-        f'<h3>{html.escape(str(headline))}</h3>'
-        f'{description_html}'
-        '</div>'
-    )
+    with st.container(key="ecoloop_home_ad_card"):
 
-    st.markdown(
-        ad_card_html,
-        unsafe_allow_html=True
-    )
+        st.caption(str(label).upper())
+
+        st.subheader(str(headline))
+
+        if str(description or "").strip():
+            st.write(str(description).strip()) 
+
+
 
     
 
