@@ -41,6 +41,7 @@ def is_primary_super_admin(user_id, profile):
     )
 
 from ad_center_ui import render_ad_center
+from user_feedback import show_feedback
 # =====================================================
 # ECOLOOP — APP CONFIGURATION
 # =====================================================
@@ -51,6 +52,8 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+show_feedback()
 
 
 # =====================================================
