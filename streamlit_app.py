@@ -4359,6 +4359,7 @@ def admin_studio_page():
         st.session_state.get("profile") or {}
     )
 
+
 # =====================================================
 # PAGE 18 — ABOUT NGIH
 # =====================================================
@@ -4367,12 +4368,57 @@ def about_ngih_page():
 
     section_heading(
         "About Next Gen Impact Hub",
-        "Building a generation of young people who lead, innovate and create impact."
+        "Creating a generation of youth who lead and influence across governance, economy, environment and technology."
     )
 
-    st.markdown(
-        f"## {NGIH_NAME}"
+    st.markdown(f"## {NGIH_NAME}")
+
+    st.write(
+        "Next Gen Impact Hub (NGIH) is a youth-led initiative established "
+        "to create meaningful opportunities for young people to lead, "
+        "contribute and influence the development of their communities."
     )
+
+    st.write(
+        "NGIH was born from a simple observation: young people often gain "
+        "valuable leadership experience through schools, universities and "
+        "youth structures, but their involvement frequently ends when their "
+        "terms or positions come to an end. The skills, networks, knowledge "
+        "and experience they have developed are not always given the space "
+        "to grow into sustained community impact."
+    )
+
+    st.write(
+        "At the same time, youth initiatives are often separated into "
+        "individual areas of focus, limiting opportunities for young people "
+        "to connect their interests, skills and ideas across different "
+        "sectors. NGIH seeks to bridge these gaps by creating a platform "
+        "where young people can continue contributing, collaborate across "
+        "disciplines and turn their abilities into practical action."
+    )
+
+    st.write(
+        "We believe youth leadership should not be limited to holding a "
+        "position or serving a particular term. It should be a continuous "
+        "journey of learning, building, participating and influencing."
+    )
+
+    st.divider()
+
+    st.subheader("Our Vision")
+
+    st.write(
+        "To create a generation of youth who lead and influence across "
+        "governance, economy, environment and technology."
+    )
+
+    st.write(
+        "We envision young people who are confident in their ability to "
+        "shape decisions, develop solutions, create opportunities and "
+        "contribute meaningfully to the communities around them."
+    )
+
+    st.subheader("Our Mission")
 
     st.write(NGIH_MISSION)
 
@@ -4380,22 +4426,45 @@ def about_ngih_page():
 
     st.subheader("Our Four Pillars")
 
+    st.write(
+        "NGIH operates across four interconnected pillars. Each pillar "
+        "addresses a different area of development, while collectively "
+        "creating opportunities for young people to develop diverse skills "
+        "and contribute to broader community progress."
+    )
+
     pillars = [
         (
             "🏛️ Governance & Civic Education",
-            "Encouraging informed, responsible and active citizenship."
+            "We promote informed, responsible and active citizenship. "
+            "Through public speaking, debate, civic education, human rights "
+            "awareness and community dialogue, we encourage young people "
+            "to understand public issues, express their views and participate "
+            "in shaping the decisions that affect their communities."
         ),
         (
             "🌍 Climate Action & Environment",
-            "Promoting environmental protection, sustainability and climate action."
+            "We make environmental responsibility practical and accessible. "
+            "Our focus includes climate awareness, environmental education, "
+            "community clean-ups, tree planting, waste management, recycling "
+            "and youth-led solutions that encourage more sustainable "
+            "communities."
         ),
         (
             "💡 Business & Entrepreneurship",
-            "Supporting enterprise, creativity and youth-led economic opportunities."
+            "We support young people in developing the knowledge and "
+            "confidence to turn ideas into opportunities. Through "
+            "entrepreneurship development, financial and digital literacy, "
+            "business networking, mentorship and practical initiatives, "
+            "we encourage innovation, enterprise and economic participation."
         ),
         (
             "🤖 Technology, Innovation, Media & Arts",
-            "Using technology, innovation and creative expression to solve problems."
+            "We use technology and creativity as tools for development. "
+            "This pillar encourages digital and media literacy, content "
+            "creation, digital storytelling, creative expression and "
+            "technology-driven solutions to challenges affecting young "
+            "people and their communities."
         )
     ]
 
@@ -4408,21 +4477,209 @@ def about_ngih_page():
 
     st.divider()
 
-    st.subheader("About EcoLoop Node")
+    st.subheader("How We Work")
 
     st.write(
-        "EcoLoop Node is an environmental technology initiative "
-        "under NGIH's Climate Action & Environment pillar. "
-        "It aims to encourage responsible waste management, "
-        "community participation and measurable environmental action."
+        "NGIH is built around an approach that values participation, "
+        "practical learning, initiative and accountability."
+    )
+
+    working_approach = [
+        (
+            "Youth-led",
+            "Young people are not simply participants in our work. They "
+            "are encouraged to develop ideas, lead initiatives, organise "
+            "activities and take responsibility for creating change."
+        ),
+        (
+            "Practical and action-oriented",
+            "We believe learning should translate into action. Our approach "
+            "connects knowledge with practical experiences, allowing young "
+            "people to apply skills such as public speaking, debating, "
+            "entrepreneurship, digital communication and problem-solving."
+        ),
+        (
+            "Cross-sector collaboration",
+            "We recognise that community challenges rarely exist in "
+            "isolation. We create opportunities for young people from "
+            "different interests and disciplines to work together, share "
+            "knowledge and develop connected solutions."
+        ),
+        (
+            "Self-sustaining initiative",
+            "NGIH promotes initiative, resourcefulness and responsible "
+            "management of available resources. We aim to build projects "
+            "that can increasingly sustain their activities through "
+            "partnerships, collaboration, community participation and "
+            "reinvestment where appropriate."
+        ),
+        (
+            "Accountability and documentation",
+            "We value transparency and learning. Activities and initiatives "
+            "should be documented through appropriate records, reports "
+            "and evidence of participation so that progress can be "
+            "understood and improved."
+        )
+    ]
+
+    for title, description in working_approach:
+
+        with st.container(border=True):
+
+            st.markdown(f"**{title}**")
+            st.write(description)
+
+    st.divider()
+
+    st.subheader("What Makes NGIH Different")
+
+    st.write(
+        "NGIH looks beyond the idea that young people should only lead "
+        "while they occupy a particular position. We believe leadership "
+        "experience should become a foundation for continued contribution, "
+        "not something that is left behind when a term ends."
+    )
+
+    st.write(
+        "Our cross-sector approach also recognises that young people "
+        "have multiple abilities and interests. Someone can participate "
+        "in civic discussions, contribute to environmental initiatives, "
+        "develop a business idea and use technology or creative media "
+        "to communicate solutions. These areas can reinforce one another "
+        "rather than operate separately."
+    )
+
+    st.write(
+        "We are interested in building a culture where young people "
+        "do not wait for opportunities to be handed to them. They are "
+        "encouraged to identify challenges, organise around ideas, "
+        "use available resources and build initiatives that respond "
+        "to real community needs."
+    )
+
+    st.divider()
+
+    st.subheader("EcoLoop — Turning Environmental Action into Impact")
+
+    st.write(
+        "EcoLoop is a digital environmental and community engagement "
+        "initiative developed under NGIH. It translates the Hub's "
+        "commitment to youth-led environmental action and technology "
+        "into a practical platform where individuals, communities, "
+        "organisations and businesses can participate in environmental "
+        "activities and connect with opportunities."
+    )
+
+    st.write(
+        "EcoLoop goes beyond simply recording waste. It brings together "
+        "environmental action, education, community participation and "
+        "digital engagement in one platform. Its purpose is to make "
+        "responsible environmental practices easier to understand, "
+        "participate in and track."
+    )
+
+    ecoloop_features = [
+        (
+            "♻️ Waste Management & Node Stations",
+            "Users can record different categories of waste, including "
+            "plastic, paper, metal, glass, organic and electronic waste. "
+            "EcoLoop's Node Stations support structured waste recording "
+            "and encourage responsible disposal and recycling practices."
+        ),
+        (
+            "🌱 Community Challenges & Action Gallery",
+            "Users can participate in environmental and community "
+            "challenges, contribute to approved activities and share "
+            "evidence of positive action through the Action Gallery. "
+            "This helps showcase participation and encourage collective "
+            "responsibility."
+        ),
+        (
+            "🤝 EcoLoop Connect",
+            "A community engagement space where users can connect, "
+            "communicate through chats and share stories, helping build "
+            "a more connected community around shared interests and action."
+        ),
+        (
+            "📚 Learn & Grow",
+            "An educational space offering learning materials and "
+            "environmental information, alongside Eco Quizzes that "
+            "encourage users to test their knowledge and learn more "
+            "about sustainability and responsible environmental practices."
+        ),
+        (
+            "🛍️ EcoLoop Market",
+            "A marketplace that connects users, businesses and other "
+            "community participants. It provides opportunities to "
+            "create listings, discover products and services, save "
+            "items of interest and communicate with sellers."
+        ),
+        (
+            "🏆 Points & Recognition",
+            "EcoLoop incorporates points and recognition for eligible "
+            "activities such as waste recording, learning activities, "
+            "quizzes and approved challenges. These features encourage "
+            "participation and help make individual contributions "
+            "more visible."
+        ),
+        (
+            "🤖 EcoLoop Assistant",
+            "An in-platform guide designed to help users understand "
+            "EcoLoop, navigate its features and find information about "
+            "the different activities and services available."
+        )
+    ]
+
+    for title, description in ecoloop_features:
+
+        with st.container(border=True):
+
+            st.subheader(title)
+            st.write(description)
+
+    st.write(
+        "Through these interconnected features, EcoLoop seeks to make "
+        "environmental participation more accessible while bringing "
+        "together learning, community engagement, technology and "
+        "opportunities for positive action."
     )
 
     st.info(
-        "Our vision is to turn everyday environmental action "
-        "into meaningful community impact."
+        "EcoLoop reflects NGIH's belief that technology should do more "
+        "than provide convenience. It can help people learn, participate, "
+        "connect and turn everyday environmental action into measurable "
+        "community impact."
+    )
+
+    st.divider()
+
+    st.subheader("Our Identity")
+
+    st.write(
+        "NGIH was founded by Munashe Roy Mutopa, whose vision was to "
+        "create a platform where young people could continue developing "
+        "their leadership, skills and influence beyond individual "
+        "positions or terms of service."
+    )
+
+    st.write(
+        "The idea behind NGIH was first conceived on 8 April 2026, "
+        "which is recognised as the initiative's founding anniversary."
+    )
+
+    st.caption("Founder & General Coordinator: Munashe Roy Mutopa")
+    st.caption("Founded: 8 April 2026")
+
+    st.divider()
+
+    st.write(
+        "Next Gen Impact Hub is committed to building a generation "
+        "of young people who do not simply wait for the future, but "
+        "actively participate in shaping it."
     )
 
     st.caption(f"Powered by {NGIH_NAME} (NGIH)")
+
 
 # =====================================================
 # PAGE 19 — SYSTEM DIAGNOSTICS
