@@ -659,39 +659,35 @@ def _render_impact_card(icon, label, value):
 
 def _render_advertisement(supabase, user_id, navigate_to):
 
-    dismissed_ads = st.session_state.setdefault(
-        "ecoloop_dismissed_home_ads",
-        set()
+    dismissed_ads = set(
+        st.session_state.get(
+            "ecoloop_dismissed_home_ads",
+            set()
+        ) or []
     )
 
-    fallback_dismissed = st.session_state.get(
-        "ecoloop_home_fallback_dismissed",
-        False
-    )
+    st.session_state[
+        "ecoloop_dismissed_home_ads"
+    ] = dismissed_ads
 
     try:
         import ad_center as ad_api
-    except Exception:
-        _render_advertise_with_ecoloop(navigate_to)
-        return
 
-    try:
         result = ad_api.get_home_advertisement(
             supabase,
             user_id,
             dismissed_advertisement_ids=list(dismissed_ads)
         )
+
     except Exception:
         _render_advertise_with_ecoloop(navigate_to)
         return
 
-    if not isinstance(result, dict):
-        _render_advertise_with_ecoloop(navigate_to)
-        return
-
     # No eligible advertisements remain.
-    # Show the EcoLoop fallback instead.
-    if result.get("type") != "advertisement":
+    if (
+        not isinstance(result, dict)
+        or result.get("type") != "advertisement"
+    ):
         _render_advertise_with_ecoloop(navigate_to)
         return
 
@@ -709,10 +705,15 @@ def _render_advertisement(supabase, user_id, navigate_to):
 
     advertisement_id = str(advertisement_id)
 
-    # Safety check: never display a dismissed advertisement.
     if advertisement_id in dismissed_ads:
         _render_advertise_with_ecoloop(navigate_to)
         return
+
+    # An active advertisement is available again.
+    # Reset any previous fallback dismissal.
+    st.session_state[
+        "ecoloop_home_fallback_dismissed"
+    ] = False
 
     headline = (
         advertisement.get("headline")
@@ -763,20 +764,17 @@ def _render_advertisement(supabase, user_id, navigate_to):
             except Exception:
                 pass
 
-    # Complete native Streamlit advertisement card.
     with st.container(
         key="ecoloop_home_ad_card",
         border=True
     ):
 
         st.caption(f"📢 {str(label).upper()}")
-
         st.subheader(str(headline))
 
         if str(description or "").strip():
             st.write(str(description).strip())
 
-        # Advertisement media.
         if media_url:
 
             try:
@@ -793,7 +791,6 @@ def _render_advertisement(supabase, user_id, navigate_to):
                     "This advertisement's media is temporarily unavailable."
                 )
 
-        # Advertiser destination.
         if destination_url:
 
             try:
@@ -808,7 +805,6 @@ def _render_advertisement(supabase, user_id, navigate_to):
                     "The advertiser's destination is temporarily unavailable."
                 )
 
-        # Dismiss and report controls.
         control_columns = st.columns(2)
 
         with control_columns[0]:
@@ -824,6 +820,12 @@ def _render_advertisement(supabase, user_id, navigate_to):
                 st.session_state[
                     "ecoloop_dismissed_home_ads"
                 ] = dismissed_ads
+
+                # Allow the fallback to appear when
+                # the final eligible advertisement is dismissed.
+                st.session_state[
+                    "ecoloop_home_fallback_dismissed"
+                ] = False
 
                 st.rerun()
 
@@ -883,7 +885,7 @@ def _render_advertisement(supabase, user_id, navigate_to):
                     "Sign in to report this advertisement."
                 )
 
-
+        
 # =====================================================
 # ADVERTISE WITH ECOLOOP FALLBACK
 # =====================================================
