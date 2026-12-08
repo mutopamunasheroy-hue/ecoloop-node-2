@@ -1,12 +1,13 @@
 
 import streamlit as st
-from datetime import date, timedelta
+from datetime import date, timedelta, datetime, timezone
 from uuid import uuid4
 import re
 
 
 # =====================================================
-# ECOLOOP NODE — ENVIRONMENTAL CHALLENGES
+# ECOLOOP — ENVIRONMENTAL CHALLENGES
+# Community submissions and approval workflow
 # =====================================================
 
 EVIDENCE_BUCKET = "challenge-evidence"
@@ -73,6 +74,32 @@ def get_challenges(supabase):
         supabase.table("community_challenges")
         .select("*")
         .eq("is_active", True)
+        .eq("approval_status", "approved")
+        .order("created_at", desc=True)
+        .execute()
+    )
+    return response.data or []
+
+
+def get_my_challenges(supabase, user_id):
+    if not user_id:
+        return []
+
+    response = (
+        supabase.table("community_challenges")
+        .select("*")
+        .eq("submitted_by", user_id)
+        .order("created_at", desc=True)
+        .execute()
+    )
+    return response.data or []
+
+
+def get_pending_challenges(supabase):
+    response = (
+        supabase.table("community_challenges")
+        .select("*")
+        .eq("approval_status", "pending")
         .order("created_at", desc=True)
         .execute()
     )
@@ -107,13 +134,166 @@ def get_my_submissions(supabase, user_id):
 
 
 # =====================================================
+# CHALLENGE VALIDATION
+# =====================================================
+
+def validate_challenge(
+    title,
+    description,
+    start_date,
+    end_date,
+    target_quantity,
+    points_reward
+):
+    if not title.strip():
+        return "Please enter a challenge title."
+
+    if not description.strip():
+        return "Please enter a challenge description."
+
+    if len(title.strip()) > 120:
+        return "The challenge title must be 120 characters or fewer."
+
+    if start_date > end_date:
+        return "The end date cannot be before the start date."
+
+    if target_quantity <= 0:
+        return "The target quantity must be greater than zero."
+
+    if points_reward < 0 or points_reward > 10000:
+        return "The suggested reward must be between 0 and 10,000 points."
+
+    return None
+
+
+# =====================================================
+# CREATE COMMUNITY CHALLENGE
+# =====================================================
+
+def create_community_challenge(
+    supabase,
+    user_id,
+    title,
+    description,
+    challenge_type,
+    target_quantity,
+    points_reward,
+    start_date,
+    end_date
+):
+    record = {
+        "title": title.strip(),
+        "description": description.strip(),
+        "challenge_type": challenge_type,
+        "target_quantity": target_quantity,
+        "points_reward": points_reward,
+        "start_date": start_date.isoformat(),
+        "end_date": end_date.isoformat(),
+        "is_active": False,
+        "submitted_by": user_id,
+        "approval_status": "pending",
+        "review_feedback": None,
+        "reviewed_by": None,
+        "reviewed_at": None,
+    }
+
+    supabase.table("community_challenges").insert(
+        record
+    ).execute()
+
+
+# =====================================================
+# CREATOR EDIT AND RESUBMISSION
+# =====================================================
+
+def update_community_challenge(
+    supabase,
+    challenge_id,
+    user_id,
+    title,
+    description,
+    challenge_type,
+    target_quantity,
+    points_reward,
+    start_date,
+    end_date
+):
+    record = {
+        "title": title.strip(),
+        "description": description.strip(),
+        "challenge_type": challenge_type,
+        "target_quantity": target_quantity,
+        "points_reward": points_reward,
+        "start_date": start_date.isoformat(),
+        "end_date": end_date.isoformat(),
+        "approval_status": "pending",
+        "is_active": False,
+        "review_feedback": None,
+        "reviewed_by": None,
+        "reviewed_at": None,
+    }
+
+    (
+        supabase.table("community_challenges")
+        .update(record)
+        .eq("id", challenge_id)
+        .eq("submitted_by", user_id)
+        .eq("approval_status", "changes_requested")
+        .execute()
+    )
+
+
+# =====================================================
+# REVIEW CHALLENGES
+# =====================================================
+
+def review_challenge(
+    supabase,
+    challenge_id,
+    reviewer_id,
+    decision,
+    feedback=""
+):
+    if decision not in [
+        "approved",
+        "rejected",
+        "changes_requested"
+    ]:
+        raise ValueError("Invalid challenge review decision.")
+
+    record = {
+        "approval_status": decision,
+        "is_active": decision == "approved",
+        "review_feedback": feedback.strip() or None,
+        "reviewed_by": reviewer_id,
+        "reviewed_at": datetime.now(
+            timezone.utc
+        ).isoformat(),
+    }
+
+    (
+        supabase.table("community_challenges")
+        .update(record)
+        .eq("id", challenge_id)
+        .eq("approval_status", "pending")
+        .execute()
+    )
+
+
+# =====================================================
 # PUBLISH STARTER CHALLENGES
 # =====================================================
 
-def publish_starter_challenges(supabase, user_id, challenges):
+def publish_starter_challenges(supabase, user_id):
+    response = (
+        supabase.table("community_challenges")
+        .select("title")
+        .execute()
+    )
+
     existing_titles = {
-        item.get("title", "").strip().lower()
-        for item in challenges
+        (item.get("title") or "").strip().lower()
+        for item in (response.data or [])
     }
 
     today = date.today()
@@ -133,6 +313,13 @@ def publish_starter_challenges(supabase, user_id, challenges):
             "start_date": today.isoformat(),
             "end_date": end_date.isoformat(),
             "is_active": True,
+            "submitted_by": user_id,
+            "approval_status": "approved",
+            "review_feedback": None,
+            "reviewed_by": user_id,
+            "reviewed_at": datetime.now(
+                timezone.utc
+            ).isoformat(),
         }
 
         supabase.table("community_challenges").insert(
@@ -224,7 +411,7 @@ def submit_challenge_progress(
 
 
 # =====================================================
-# DISPLAY SUBMISSION HISTORY
+# SUBMISSION HISTORY
 # =====================================================
 
 def render_submission_history(submissions):
@@ -242,10 +429,8 @@ def render_submission_history(submissions):
         with st.container(border=True):
             if status == "approved":
                 st.success("Approved")
-
             elif status == "rejected":
                 st.error("Rejected")
-
             else:
                 st.info("Pending coordinator review")
 
@@ -263,11 +448,410 @@ def render_submission_history(submissions):
 
 
 # =====================================================
+# CREATOR CHALLENGE FORM
+# =====================================================
+
+def render_create_challenge_form(supabase, user_id):
+    st.subheader("🌱 Create a Community Challenge")
+
+    st.write(
+        "Have an environmental idea? Submit a challenge "
+        "for the EcoLoop community to participate in."
+    )
+
+    with st.form("create_community_challenge_form"):
+        title = st.text_input(
+            "Challenge title",
+            max_chars=120,
+            placeholder="e.g. My Community Recycling Challenge"
+        )
+
+        description = st.text_area(
+            "Challenge description",
+            placeholder="Explain what participants should do and what impact it aims to create."
+        )
+
+        challenge_type = st.selectbox(
+            "Participation type",
+            ["individual", "group", "both"],
+            format_func=lambda x: {
+                "individual": "Individual",
+                "group": "Group",
+                "both": "Individual and Group",
+            }[x]
+        )
+
+        target_quantity = st.number_input(
+            "Target quantity",
+            min_value=1,
+            value=1,
+            step=1
+        )
+
+        points_reward = st.number_input(
+            "Suggested points reward",
+            min_value=0,
+            max_value=10000,
+            value=100,
+            step=10
+        )
+
+        start_date = st.date_input(
+            "Proposed start date",
+            value=date.today() + timedelta(days=7)
+        )
+
+        end_date = st.date_input(
+            "Proposed end date",
+            value=date.today() + timedelta(days=37)
+        )
+
+        submitted = st.form_submit_button(
+            "Submit Challenge for Approval",
+            use_container_width=True
+        )
+
+        if submitted:
+            error = validate_challenge(
+                title,
+                description,
+                start_date,
+                end_date,
+                target_quantity,
+                points_reward
+            )
+
+            if error:
+                st.error(error)
+            else:
+                try:
+                    create_community_challenge(
+                        supabase,
+                        user_id,
+                        title,
+                        description,
+                        challenge_type,
+                        int(target_quantity),
+                        int(points_reward),
+                        start_date,
+                        end_date
+                    )
+
+                    st.success(
+                        "Your challenge has been submitted "
+                        "and is awaiting approval."
+                    )
+                    st.rerun()
+
+                except Exception as e:
+                    st.error("Could not submit your challenge.")
+                    st.exception(e)
+
+
+# =====================================================
+# CREATOR SUBMISSION TRACKER
+# =====================================================
+
+def render_my_challenges(supabase, user_id, challenges):
+    st.subheader("📋 My Challenge Submissions")
+
+    if not challenges:
+        st.caption("You haven't submitted any challenges yet.")
+        return
+
+    for challenge in challenges:
+        status = challenge.get(
+            "approval_status", "pending"
+        )
+
+        with st.container(border=True):
+            st.markdown(f"**{challenge.get('title', 'Untitled')}**")
+
+            if status == "approved":
+                st.success("Approved and published")
+            elif status == "rejected":
+                st.error("Rejected")
+            elif status == "changes_requested":
+                st.warning("Changes requested")
+            else:
+                st.info("Awaiting approval")
+
+            st.caption(
+                f"Suggested reward: "
+                f"{challenge.get('points_reward', 0)} points"
+            )
+
+            if challenge.get("review_feedback"):
+                st.write("**Reviewer feedback:**")
+                st.write(challenge["review_feedback"])
+
+            if status == "changes_requested":
+                challenge_id = str(challenge["id"])
+
+                with st.expander("✏️ Edit and resubmit"):
+                    with st.form(
+                        key=f"edit_challenge_{challenge_id}"
+                    ):
+                        title = st.text_input(
+                            "Challenge title",
+                            value=challenge.get("title", ""),
+                            max_chars=120
+                        )
+
+                        description = st.text_area(
+                            "Description",
+                            value=challenge.get("description", "")
+                        )
+
+                        current_type = challenge.get(
+                            "challenge_type", "individual"
+                        )
+
+                        type_options = [
+                            "individual", "group", "both"
+                        ]
+
+                        type_index = (
+                            type_options.index(current_type)
+                            if current_type in type_options
+                            else 0
+                        )
+
+                        challenge_type = st.selectbox(
+                            "Participation type",
+                            type_options,
+                            index=type_index,
+                            key=f"edit_type_{challenge_id}"
+                        )
+
+                        target_quantity = st.number_input(
+                            "Target quantity",
+                            min_value=1,
+                            value=int(
+                                challenge.get("target_quantity") or 1
+                            ),
+                            step=1,
+                            key=f"edit_target_{challenge_id}"
+                        )
+
+                        points_reward = st.number_input(
+                            "Suggested points reward",
+                            min_value=0,
+                            max_value=10000,
+                            value=int(
+                                challenge.get("points_reward") or 0
+                            ),
+                            step=10,
+                            key=f"edit_points_{challenge_id}"
+                        )
+
+                        try:
+                            current_start = date.fromisoformat(
+                                str(challenge["start_date"])[:10]
+                            )
+                        except (ValueError, TypeError, KeyError):
+                            current_start = date.today()
+
+                        try:
+                            current_end = date.fromisoformat(
+                                str(challenge["end_date"])[:10]
+                            )
+                        except (ValueError, TypeError, KeyError):
+                            current_end = current_start + timedelta(days=30)
+
+                        start_date = st.date_input(
+                            "Start date",
+                            value=current_start,
+                            key=f"edit_start_{challenge_id}"
+                        )
+
+                        end_date = st.date_input(
+                            "End date",
+                            value=current_end,
+                            key=f"edit_end_{challenge_id}"
+                        )
+
+                        resubmit = st.form_submit_button(
+                            "Resubmit for Approval",
+                            use_container_width=True
+                        )
+
+                        if resubmit:
+                            error = validate_challenge(
+                                title,
+                                description,
+                                start_date,
+                                end_date,
+                                target_quantity,
+                                points_reward
+                            )
+
+                            if error:
+                                st.error(error)
+                            else:
+                                try:
+                                    update_community_challenge(
+                                        supabase,
+                                        challenge_id,
+                                        user_id,
+                                        title,
+                                        description,
+                                        challenge_type,
+                                        int(target_quantity),
+                                        int(points_reward),
+                                        start_date,
+                                        end_date
+                                    )
+
+                                    st.success(
+                                        "Your revised challenge "
+                                        "has been resubmitted."
+                                    )
+                                    st.rerun()
+
+                                except Exception as e:
+                                    st.error(
+                                        "Could not resubmit your challenge."
+                                    )
+                                    st.exception(e)
+
+
+# =====================================================
+# REVIEWER APPROVAL CENTRE
+# =====================================================
+
+def render_challenge_review_centre(
+    supabase,
+    reviewer_id
+):
+    st.subheader("🛡️ Challenge Approval Centre")
+
+    try:
+        pending = get_pending_challenges(supabase)
+    except Exception as e:
+        st.error("Could not load pending challenges.")
+        st.exception(e)
+        return
+
+    st.metric("Awaiting approval", len(pending))
+
+    if not pending:
+        st.success("There are no challenges awaiting approval.")
+        return
+
+    for challenge in pending:
+        challenge_id = str(challenge["id"])
+
+        with st.container(border=True):
+            st.markdown(
+                f"### {challenge.get('title', 'Untitled Challenge')}"
+            )
+
+            st.write(challenge.get("description", ""))
+
+            st.caption(
+                f"Participation: {challenge.get('challenge_type', '').title()} "
+                f"· Target: {challenge.get('target_quantity', 0)} "
+                f"· Suggested reward: {challenge.get('points_reward', 0)} points"
+            )
+
+            st.caption(
+                f"Starts: {challenge.get('start_date', 'Not specified')} "
+                f"· Ends: {challenge.get('end_date', 'Not specified')}"
+            )
+
+            st.caption(
+                f"Submitted by: {challenge.get('submitted_by', 'Unknown')}"
+            )
+
+            feedback = st.text_area(
+                "Feedback to creator",
+                key=f"review_feedback_{challenge_id}",
+                placeholder="Required when rejecting or requesting changes."
+            )
+
+            col1, col2, col3 = st.columns(3)
+
+            if col1.button(
+                "Approve",
+                key=f"approve_{challenge_id}",
+                use_container_width=True
+            ):
+                try:
+                    review_challenge(
+                        supabase,
+                        challenge_id,
+                        reviewer_id,
+                        "approved"
+                    )
+
+                    st.success("Challenge approved and published.")
+                    st.rerun()
+
+                except Exception as e:
+                    st.error("Could not approve this challenge.")
+                    st.exception(e)
+
+            if col2.button(
+                "Request Changes",
+                key=f"changes_{challenge_id}",
+                use_container_width=True
+            ):
+                if not feedback.strip():
+                    st.warning("Please explain what needs to change.")
+                else:
+                    try:
+                        review_challenge(
+                            supabase,
+                            challenge_id,
+                            reviewer_id,
+                            "changes_requested",
+                            feedback
+                        )
+
+                        st.success(
+                            "Challenge returned to its creator for changes."
+                        )
+                        st.rerun()
+
+                    except Exception as e:
+                        st.error("Could not return this challenge.")
+                        st.exception(e)
+
+            if col3.button(
+                "Reject",
+                key=f"reject_{challenge_id}",
+                use_container_width=True
+            ):
+                if not feedback.strip():
+                    st.warning("Please provide a reason for rejection.")
+                else:
+                    try:
+                        review_challenge(
+                            supabase,
+                            challenge_id,
+                            reviewer_id,
+                            "rejected",
+                            feedback
+                        )
+
+                        st.success("Challenge rejected.")
+                        st.rerun()
+
+                    except Exception as e:
+                        st.error("Could not reject this challenge.")
+                        st.exception(e)
+
+
+# =====================================================
 # MAIN CHALLENGES PAGE
 # =====================================================
 
-def render_challenges_page(supabase, user_id=None, is_admin=False):
-
+def render_challenges_page(
+    supabase,
+    user_id=None,
+    is_admin=False
+):
     st.title("🌱 Environmental Challenges")
 
     st.caption(
@@ -279,7 +863,7 @@ def render_challenges_page(supabase, user_id=None, is_admin=False):
         st.error("EcoLoop database connection is unavailable.")
         return
 
-    # LOAD DATABASE RECORDS
+    # LOAD DATA
 
     try:
         challenges = get_challenges(supabase)
@@ -289,6 +873,10 @@ def render_challenges_page(supabase, user_id=None, is_admin=False):
         )
 
         submissions = get_my_submissions(
+            supabase, user_id
+        ) if user_id else []
+
+        my_challenges = get_my_challenges(
             supabase, user_id
         ) if user_id else []
 
@@ -322,7 +910,7 @@ def render_challenges_page(supabase, user_id=None, is_admin=False):
 
     col1, col2, col3 = st.columns(3)
 
-    col1.metric("Available", len(challenges))
+    col1.metric("Published", len(challenges))
     col2.metric(
         "Joined",
         len(participations) if user_id else "—"
@@ -334,41 +922,69 @@ def render_challenges_page(supabase, user_id=None, is_admin=False):
 
     st.divider()
 
-    # ADMIN PUBLISHING
+    # MEMBER CHALLENGE SUBMISSION
 
-    if is_admin:
-        with st.expander("🌍 Publish starter challenges"):
+    if user_id:
+        with st.expander(
+            "➕ Create and Submit a Challenge",
+            expanded=False
+        ):
+            render_create_challenge_form(
+                supabase,
+                user_id
+            )
 
+        with st.expander(
+            "📋 My Challenge Submissions"
+        ):
+            render_my_challenges(
+                supabase,
+                user_id,
+                my_challenges
+            )
+    else:
+        st.info(
+            "Log in or register to create challenges, "
+            "submit ideas or join activities."
+        )
+
+    # REVIEWER AREA
+
+    if is_admin and user_id:
+        with st.expander(
+            "🛡️ Challenge Approval Centre"
+        ):
+            render_challenge_review_centre(
+                supabase,
+                user_id
+            )
+
+        with st.expander(
+            "🌍 Publish Starter Challenges"
+        ):
             st.write(
-                "Make the seven official EcoLoop starter "
-                "challenges available to members."
+                "Publish the seven official EcoLoop starter challenges."
             )
 
             if st.button(
-                "Publish starter challenges",
+                "Publish Starter Challenges",
+                key="publish_starter_challenges",
                 use_container_width=True
             ):
                 try:
                     added = publish_starter_challenges(
-                        supabase, user_id, challenges
+                        supabase,
+                        user_id
                     )
 
                     st.success(
-                        f"{added} new challenges published."
+                        f"{added} new starter challenges published."
                     )
                     st.rerun()
 
                 except Exception as e:
-                    st.error("Could not publish challenges.")
+                    st.error("Could not publish starter challenges.")
                     st.exception(e)
-
-    # GUEST INFORMATION
-
-    if not user_id:
-        st.info(
-            "You can explore challenges as a guest. "
-            "Log in or register to join them."
-        )
 
     st.divider()
 
@@ -416,9 +1032,9 @@ def render_challenges_page(supabase, user_id=None, is_admin=False):
             filtered.append(challenge)
 
     if not filtered:
-        st.info("No matching challenges found.")
+        st.info("No matching published challenges found.")
 
-    # DISPLAY CHALLENGES
+    # DISPLAY PUBLISHED CHALLENGES
 
     for challenge in filtered:
         challenge_id = str(challenge["id"])
@@ -467,7 +1083,10 @@ def render_challenges_page(supabase, user_id=None, is_admin=False):
                     )
 
                     st.progress(progress_value)
-                    st.write(f"Verified progress: {progress} / {target}")
+
+                    st.write(
+                        f"Verified progress: {progress} / {target}"
+                    )
 
                 if joined.get("completed") is True:
                     st.success("🏆 Challenge completed!")
@@ -573,7 +1192,9 @@ def render_challenges_page(supabase, user_id=None, is_admin=False):
                 ):
                     try:
                         success, message = join_challenge(
-                            supabase, challenge_id, user_id
+                            supabase,
+                            challenge_id,
+                            user_id
                         )
 
                         if success:
@@ -592,6 +1213,6 @@ def render_challenges_page(supabase, user_id=None, is_admin=False):
     st.divider()
 
     st.caption(
-        "EcoLoop Node · Turning everyday environmental "
+        "EcoLoop · Turning everyday environmental "
         "action into measurable community impact."
     )
