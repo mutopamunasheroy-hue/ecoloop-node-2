@@ -516,42 +516,47 @@ def render_create_challenge_form(supabase, user_id):
             use_container_width=True
         )
 
-        if submitted:
-    error = validate_challenge(
-        title,
-        description,
-        start_date,
-        end_date,
-        target_quantity,
-        points_reward
-    )
+    if submitted:
+        error = validate_challenge(
+            title,
+            description,
+            start_date,
+            end_date,
+            target_quantity,
+            points_reward
+        )
 
-    if error:
-        st.error(error)
-    else:
-        try:
-            create_community_challenge(
-                supabase,
-                user_id,
-                title,
-                description,
-                challenge_type,
-                int(target_quantity),
-                int(points_reward),
-                start_date,
-                end_date
-            )
+        if error:
+            st.error(error)
+        else:
+            try:
+                create_community_challenge(
+                    supabase,
+                    user_id,
+                    title,
+                    description,
+                    challenge_type,
+                    int(target_quantity),
+                    int(points_reward),
+                    start_date,
+                    end_date
+                )
 
-            st.session_state["challenge_success_message"] = (
-                "Challenge submitted successfully! "
-                "Your challenge has been sent for review "
-                "and will appear publicly once approved."
-            )
-            st.rerun()
+                st.session_state["challenge_success_message"] = (
+                    "Challenge submitted successfully! "
+                    "Your challenge has been sent for review "
+                    "and will appear publicly once approved."
+                )
+                st.rerun()
 
-        except Exception as e:
-            st.error("Could not submit your challenge.")
-            st.exception(e)
+            except Exception as e:
+                st.error("Could not submit your challenge.")
+                st.exception(e)
+
+
+
+
+        
 
 
 # =====================================================
