@@ -1,3 +1,4 @@
+
 import streamlit as st
 import uuid
 import html
@@ -5,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 
 def render_community_groups_page(*args, **kwargs):
+
     supabase = (
         kwargs.get("supabase")
         or (args[0] if args else st.session_state.get("supabase_client"))
@@ -28,7 +30,7 @@ def render_community_groups_page(*args, **kwargs):
         )
 
     if not uid:
-        st.warning("Please log in to access Community.")
+        st.warning("Please log in to access EcoLoop Connect.")
         return
 
     BUCKET = "community-media"
@@ -53,77 +55,111 @@ def render_community_groups_page(*args, **kwargs):
     if st.session_state["eco_new_nav"] not in NAV_OPTIONS:
         st.session_state["eco_new_nav"] = "EcoLoop Connect"
 
+    # --------------------------------------------------
+    # STYLING
+    # --------------------------------------------------
+
     st.markdown("""
     <style>
     .block-container {
-        max-width: 720px !important;
+        max-width: 760px !important;
         padding-top: 1rem !important;
         padding-bottom: 5rem !important;
     }
+
     .community-heading {
         background: linear-gradient(120deg, #075E54, #087F70);
         color: white;
-        padding: 23px;
-        border-radius: 18px;
+        padding: 24px;
+        border-radius: 19px;
         margin: 10px 0 18px 0;
     }
+
     .community-heading h1 {
         color: white !important;
         font-size: 29px;
         margin: 0;
-        font-weight: 750;
+        font-weight: 800;
     }
+
     .community-heading p {
         color: #D9FDD3;
-        margin: 5px 0 0 0;
+        margin: 6px 0 0 0;
         font-size: 14px;
     }
-    .section-heading {
+
+    .connect-section-title {
         font-size: 23px;
-        font-weight: 750;
+        font-weight: 800;
         margin: 4px 0 2px 0;
     }
-    .section-subtitle {
+
+    .connect-subtitle {
         color: #75818a;
         font-size: 13px;
-        margin-bottom: 15px;
+        margin-bottom: 17px;
     }
+
+    .connect-profile-card {
+        background: rgba(8, 127, 112, .07);
+        border: 1px solid rgba(8, 127, 112, .18);
+        border-radius: 15px;
+        padding: 13px;
+        margin-bottom: 12px;
+    }
+
+    .connect-search-label {
+        font-size: 15px;
+        font-weight: 750;
+        margin: 10px 0 5px 0;
+    }
+
     .message-mine {
         background: #D9FDD3;
         color: #173b2c;
-        padding: 11px 13px;
-        border-radius: 14px 14px 3px 14px;
-        margin: 8px 0 8px 38px;
+        padding: 11px 14px;
+        border-radius: 15px 15px 4px 15px;
+        margin: 9px 0 9px 35px;
         overflow-wrap: anywhere;
     }
+
     .message-other {
         background: #f0f2f3;
         color: #17212b;
-        padding: 11px 13px;
-        border-radius: 14px 14px 14px 3px;
-        margin: 8px 38px 8px 0;
+        padding: 11px 14px;
+        border-radius: 15px 15px 15px 4px;
+        margin: 9px 35px 9px 0;
         overflow-wrap: anywhere;
     }
+
     .message-time {
         color: #667781;
         font-size: 10px;
         text-align: right;
         margin-top: 5px;
     }
+
     .story-caption {
         padding: 10px 12px;
         border-radius: 10px;
         background: rgba(128,128,128,.10);
         margin: 8px 0;
     }
+
     div.stButton > button {
-        border-radius: 10px;
+        border-radius: 11px;
+        min-height: 40px;
     }
+
+    div[data-testid="stVerticalBlock"] div.stButton > button {
+        white-space: pre-wrap;
+    }
+
     </style>
     """, unsafe_allow_html=True)
 
     # --------------------------------------------------
-    # HELPERS
+    # GENERAL HELPERS
     # --------------------------------------------------
 
     def esc(value):
@@ -132,6 +168,7 @@ def render_community_groups_page(*args, **kwargs):
     def get_profile(user_id):
         if not user_id:
             return {}
+
         try:
             result = (
                 supabase.table("member_profiles")
@@ -146,27 +183,44 @@ def render_community_groups_page(*args, **kwargs):
 
     def display_name(profile):
         username = (profile.get("username") or "").strip()
+
         if username:
             return "@" + username
+
         return profile.get("display_name") or "Community member"
 
     def storage_url(path):
         if not path:
             return ""
+
         if str(path).startswith("http"):
             return str(path)
+
         try:
             result = supabase.storage.from_(BUCKET).create_signed_url(
                 str(path), 3600
             )
+
             if isinstance(result, dict):
-                return result.get("signedURL") or result.get("signedUrl") or ""
+                return (
+                    result.get("signedURL")
+                    or result.get("signedUrl")
+                    or ""
+                )
+
+            return (
+                getattr(result, "signedURL", None)
+                or getattr(result, "signedUrl", None)
+                or ""
+            )
+
         except Exception:
             try:
-                return supabase.storage.from_(BUCKET).get_public_url(str(path))
+                return supabase.storage.from_(BUCKET).get_public_url(
+                    str(path)
+                )
             except Exception:
                 return ""
-        return ""
 
     def upload_media(file, folder):
         if file is None:
@@ -174,7 +228,9 @@ def render_community_groups_page(*args, **kwargs):
 
         try:
             current_user = supabase.auth.get_user().user
-            authenticated_uid = str(current_user.id) if current_user else None
+            authenticated_uid = (
+                str(current_user.id) if current_user else None
+            )
 
             if not authenticated_uid or authenticated_uid != str(uid):
                 st.error(
@@ -193,13 +249,13 @@ def render_community_groups_page(*args, **kwargs):
                 f"{uuid.uuid4().hex}.{extension}"
             )
 
-            content_type = file.type or "application/octet-stream"
-
             supabase.storage.from_(BUCKET).upload(
                 path,
                 file.getvalue(),
                 {
-                    "content-type": content_type,
+                    "content-type": (
+                        file.type or "application/octet-stream"
+                    ),
                     "upsert": "false",
                 },
             )
@@ -210,16 +266,37 @@ def render_community_groups_page(*args, **kwargs):
             st.error(f"Upload failed: {error}")
             return None
 
-    def show_avatar(profile, width=55):
+    def show_avatar(profile, width=50):
         url = storage_url(profile.get("avatar_url"))
+
         if url:
             try:
                 st.image(url, width=width)
                 return
             except Exception:
                 pass
-        name = display_name(profile).replace("@", "")
-        st.markdown(f"**{name[:2].upper() or 'U'}**")
+
+        name = display_name(profile).replace("@", "").strip()
+
+        st.markdown(
+            f"""
+            <div style="
+                width:{width}px;
+                height:{width}px;
+                border-radius:50%;
+                background:#DDEBE5;
+                color:#075E54;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                font-weight:800;
+                font-size:16px;
+            ">
+                {esc(name[:2].upper() or "U")}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
     def format_time(value):
         try:
@@ -229,10 +306,31 @@ def render_community_groups_page(*args, **kwargs):
         except Exception:
             return ""
 
+    def format_chat_time(value):
+        try:
+            dt = datetime.fromisoformat(
+                str(value).replace("Z", "+00:00")
+            ).astimezone()
+
+            today = datetime.now().astimezone().date()
+
+            if dt.date() == today:
+                return dt.strftime("%H:%M")
+
+            if dt.date() == today - timedelta(days=1):
+                return "Yesterday"
+
+            return dt.strftime("%d %b")
+
+        except Exception:
+            return ""
+
     def search_members(query, limit=25):
         query = (query or "").strip().replace("@", "")
+
         if not query:
             return []
+
         try:
             result = (
                 supabase.table("member_profiles")
@@ -241,16 +339,22 @@ def render_community_groups_page(*args, **kwargs):
                 .limit(limit)
                 .execute()
             )
+
             profiles = result.data or []
+
             profiles.sort(
                 key=lambda p: (
-                    not (p.get("username") or "").lower().startswith(
-                        query.lower()
+                    not (
+                        (p.get("username") or "").lower().startswith(
+                            query.lower()
+                        )
                     ),
                     (p.get("username") or "").lower(),
                 )
             )
+
             return profiles
+
         except Exception:
             return []
 
@@ -279,9 +383,7 @@ def render_community_groups_page(*args, **kwargs):
         if not advertisement_id:
             return
 
-        dismissed_key = (
-            f"community_ad_dismissed_{advertisement_id}"
-        )
+        dismissed_key = f"community_ad_dismissed_{advertisement_id}"
 
         if st.session_state.get(dismissed_key):
             return
@@ -315,6 +417,7 @@ def render_community_groups_page(*args, **kwargs):
                 st.write(description)
 
             media_url = advertisement.get("media_url")
+
             creative_format = str(
                 advertisement.get("creative_format")
                 or advertisement.get("format")
@@ -336,13 +439,8 @@ def render_community_groups_page(*args, **kwargs):
             destination_url = advertisement.get("destination_url")
 
             if destination_url:
-                destination_label = (
-                    advertisement.get("action_label")
-                    or "Learn more"
-                )
-
                 st.link_button(
-                    destination_label,
+                    advertisement.get("action_label") or "Learn more",
                     destination_url,
                     use_container_width=True,
                 )
@@ -421,12 +519,13 @@ def render_community_groups_page(*args, **kwargs):
         st.divider()
 
     # --------------------------------------------------
-    # CHAT HELPERS
+    # DIRECT MESSAGE HELPERS
     # --------------------------------------------------
 
     def get_other_user(conversation):
         if str(conversation.get("user_one_id")) == str(uid):
             return conversation.get("user_two_id")
+
         return conversation.get("user_one_id")
 
     def get_conversation(other_user_id):
@@ -456,11 +555,16 @@ def render_community_groups_page(*args, **kwargs):
             })
             .execute()
         )
+
+        if not created.data:
+            raise Exception("Conversation could not be created.")
+
         return created.data[0]["id"]
 
     def open_chat(other_user_id):
         if not other_user_id or str(other_user_id) == str(uid):
             return
+
         try:
             conversation_id = get_conversation(other_user_id)
 
@@ -475,6 +579,7 @@ def render_community_groups_page(*args, **kwargs):
             st.session_state["eco_new_chat_id"] = conversation_id
             st.session_state["eco_new_chat_user"] = other_user_id
             st.session_state["eco_new_profile"] = None
+            st.session_state["eco_new_delete_chat"] = None
             st.rerun()
 
         except Exception as error:
@@ -487,6 +592,7 @@ def render_community_groups_page(*args, **kwargs):
             .eq("user_id", uid)
             .execute()
         )
+
         return {
             str(row.get("conversation_id"))
             for row in (result.data or [])
@@ -513,6 +619,7 @@ def render_community_groups_page(*args, **kwargs):
                 .execute()
                 .data or []
             )
+
             if not existing:
                 (
                     supabase.table("hidden_conversations")
@@ -522,6 +629,84 @@ def render_community_groups_page(*args, **kwargs):
                     })
                     .execute()
                 )
+
+    def load_chat_items():
+        conversations = (
+            supabase.table("direct_conversations")
+            .select("*")
+            .or_(f"user_one_id.eq.{uid},user_two_id.eq.{uid}")
+            .execute()
+            .data or []
+        )
+
+        hidden_ids = get_hidden_conversation_ids()
+        grouped = {}
+
+        for conversation in conversations:
+            conversation_id = str(conversation.get("id"))
+
+            if conversation_id in hidden_ids:
+                continue
+
+            other_id = get_other_user(conversation)
+
+            if not other_id:
+                continue
+
+            try:
+                latest = (
+                    supabase.table("direct_messages")
+                    .select(
+                        "message_text,created_at,attachment_path"
+                    )
+                    .eq("conversation_id", conversation_id)
+                    .order("created_at", desc=True)
+                    .limit(1)
+                    .execute()
+                    .data or []
+                )
+            except Exception:
+                latest = []
+
+            last_message = latest[0] if latest else {}
+
+            activity = (
+                last_message.get("created_at")
+                or conversation.get("created_at")
+                or ""
+            )
+
+            preview = (
+                last_message.get("message_text")
+                or (
+                    "📎 Attachment"
+                    if last_message.get("attachment_path")
+                    else "Start a conversation"
+                )
+            )
+
+            item = {
+                "id": conversation.get("id"),
+                "other_id": other_id,
+                "profile": get_profile(other_id),
+                "preview": str(preview).replace("\n", " "),
+                "activity": activity,
+            }
+
+            key = str(other_id)
+            previous = grouped.get(key)
+
+            if previous is None or activity > previous["activity"]:
+                grouped[key] = item
+
+        chat_items = list(grouped.values())
+
+        chat_items.sort(
+            key=lambda item: item["activity"],
+            reverse=True,
+        )
+
+        return chat_items
 
     # --------------------------------------------------
     # HEADER
@@ -541,7 +726,7 @@ def render_community_groups_page(*args, **kwargs):
 
     st.markdown("""
     <div class="community-heading">
-        <h1>Community</h1>
+        <h1>EcoLoop Connect</h1>
         <p>Connect. Communicate. Share.</p>
     </div>
     """, unsafe_allow_html=True)
@@ -568,6 +753,7 @@ def render_community_groups_page(*args, **kwargs):
         )
 
         st.divider()
+
         col1, col2 = st.columns([1, 3])
 
         with col1:
@@ -575,10 +761,13 @@ def render_community_groups_page(*args, **kwargs):
 
         with col2:
             st.subheader(display_name(profile))
-            st.caption(profile.get("display_name") or "Community member")
+            st.caption(
+                profile.get("display_name") or "Community member"
+            )
 
         st.divider()
         st.markdown("### About")
+
         st.write(
             profile.get("bio")
             or "No About information has been added yet."
@@ -586,8 +775,10 @@ def render_community_groups_page(*args, **kwargs):
 
         if profile.get("location"):
             st.write(f"📍 Location: {profile['location']}")
+
         if profile.get("country_of_origin"):
             st.write(f"🌍 Country: {profile['country_of_origin']}")
+
         if profile.get("interests"):
             st.write(f"✨ Interests: {profile['interests']}")
 
@@ -604,6 +795,7 @@ def render_community_groups_page(*args, **kwargs):
 
         if str(profile_target) != str(uid):
             st.divider()
+
             if st.button(
                 "💬 Message",
                 key="eco_new_profile_message",
@@ -646,7 +838,10 @@ def render_community_groups_page(*args, **kwargs):
                 key="eco_new_interests",
             )
 
-            if st.button("Save Profile", key="eco_new_save_profile"):
+            if st.button(
+                "Save Profile",
+                key="eco_new_save_profile",
+            ):
                 update_data = {
                     "display_name": display_name_input.strip(),
                     "bio": bio_input.strip(),
@@ -655,13 +850,17 @@ def render_community_groups_page(*args, **kwargs):
                 }
 
                 if avatar_file:
-                    avatar_path = upload_media(avatar_file, "avatars")
+                    avatar_path = upload_media(
+                        avatar_file, "avatars"
+                    )
+
                     if not avatar_path:
                         st.error(
                             "Profile was not saved because the picture "
                             "could not be uploaded."
                         )
                         return
+
                     update_data["avatar_url"] = avatar_path
 
                 try:
@@ -671,8 +870,12 @@ def render_community_groups_page(*args, **kwargs):
                         .eq("user_id", uid)
                         .execute()
                     )
-                    st.session_state["eco_new_notice"] = "Profile updated."
+
+                    st.session_state["eco_new_notice"] = (
+                        "Profile updated."
+                    )
                     st.rerun()
+
                 except Exception as error:
                     st.error(f"Could not update profile: {error}")
 
@@ -688,32 +891,40 @@ def render_community_groups_page(*args, **kwargs):
         other_id = st.session_state.get("eco_new_chat_user")
         other_profile = get_profile(other_id)
 
-        st.button(
-            "← EcoLoop Connect",
-            key="eco_new_chat_back",
-            on_click=lambda: st.session_state.update({
-                "eco_new_chat_id": None,
-                "eco_new_chat_user": None,
-                "eco_new_delete_chat": None,
-            }),
-        )
+        back_col, profile_col = st.columns([1, 5])
 
-        col1, col2 = st.columns([1, 4])
+        with back_col:
+            if st.button(
+                "← Back",
+                key="eco_new_chat_back",
+                use_container_width=True,
+            ):
+                st.session_state["eco_new_chat_id"] = None
+                st.session_state["eco_new_chat_user"] = None
+                st.session_state["eco_new_delete_chat"] = None
+                st.rerun()
 
-        with col1:
-            show_avatar(other_profile, 55)
-
-        with col2:
-            st.markdown(f"**{esc(display_name(other_profile))}**")
-            if st.button("View Profile", key="eco_new_chat_view_profile"):
+        with profile_col:
+            if st.button(
+                f"👤 {display_name(other_profile)}  ·  View profile",
+                key="eco_new_chat_view_profile",
+                use_container_width=True,
+            ):
                 st.session_state["eco_new_profile"] = other_id
                 st.rerun()
 
         st.divider()
 
-        if st.button("🗑️ Delete Chat", key="eco_new_delete_chat_button"):
-            st.session_state["eco_new_delete_chat"] = selected_chat
-            st.rerun()
+        with st.popover("More options", use_container_width=True):
+            st.caption("Conversation options")
+
+            if st.button(
+                "Hide conversation",
+                key="eco_new_delete_chat_button",
+                use_container_width=True,
+            ):
+                st.session_state["eco_new_delete_chat"] = selected_chat
+                st.rerun()
 
         if st.session_state.get("eco_new_delete_chat") == selected_chat:
             st.warning(
@@ -725,13 +936,14 @@ def render_community_groups_page(*args, **kwargs):
 
             with yes_col:
                 if st.button(
-                    "Confirm Delete",
+                    "Confirm Hide",
                     key="eco_new_confirm_delete_chat",
                     type="primary",
                     use_container_width=True,
                 ):
                     try:
                         hide_conversation(other_id)
+
                         st.session_state["eco_new_chat_id"] = None
                         st.session_state["eco_new_chat_user"] = None
                         st.session_state["eco_new_delete_chat"] = None
@@ -739,8 +951,9 @@ def render_community_groups_page(*args, **kwargs):
                             "Chat removed from your list."
                         )
                         st.rerun()
+
                     except Exception as error:
-                        st.error(f"Could not delete chat: {error}")
+                        st.error(f"Could not hide chat: {error}")
 
             with no_col:
                 if st.button(
@@ -750,6 +963,14 @@ def render_community_groups_page(*args, **kwargs):
                 ):
                     st.session_state["eco_new_delete_chat"] = None
                     st.rerun()
+
+        st.markdown(
+            '<div class="connect-section-title">Messages</div>'
+            '<div class="connect-subtitle">'
+            'Your private conversation'
+            '</div>',
+            unsafe_allow_html=True,
+        )
 
         try:
             messages = (
@@ -764,9 +985,17 @@ def render_community_groups_page(*args, **kwargs):
             messages = []
             st.error(f"Could not load messages: {error}")
 
+        if not messages:
+            st.info(
+                "This is the beginning of your conversation. "
+                "Send a message to get started."
+            )
+
         for message in messages:
             mine = str(message.get("sender_id")) == str(uid)
-            css_class = "message-mine" if mine else "message-other"
+            css_class = (
+                "message-mine" if mine else "message-other"
+            )
 
             st.markdown(
                 f'<div class="{css_class}">'
@@ -778,8 +1007,10 @@ def render_community_groups_page(*args, **kwargs):
             )
 
             attachment = message.get("attachment_path")
+
             if attachment:
                 media_url = storage_url(attachment)
+
                 if media_url:
                     try:
                         if str(
@@ -787,14 +1018,19 @@ def render_community_groups_page(*args, **kwargs):
                         ).startswith("video"):
                             st.video(media_url)
                         else:
-                            st.image(media_url, width=280)
+                            st.image(
+                                media_url,
+                                width=280,
+                            )
                     except Exception:
                         st.caption("Attachment unavailable.")
 
         st.divider()
-        st.markdown("### Send a message")
 
-        version_state_key = f"eco_new_compose_version_{selected_chat}"
+        version_state_key = (
+            f"eco_new_compose_version_{selected_chat}"
+        )
+
         if version_state_key not in st.session_state:
             st.session_state[version_state_key] = 0
 
@@ -803,6 +1039,7 @@ def render_community_groups_page(*args, **kwargs):
         message_key = (
             f"eco_new_message_{selected_chat}_{compose_version}"
         )
+
         attachment_key = (
             f"eco_new_attachment_{selected_chat}_{compose_version}"
         )
@@ -812,7 +1049,7 @@ def render_community_groups_page(*args, **kwargs):
             key=message_key,
             placeholder="Write a message...",
             label_visibility="collapsed",
-            height=90,
+            height=85,
         )
 
         attachment_file = st.file_uploader(
@@ -822,22 +1059,24 @@ def render_community_groups_page(*args, **kwargs):
         )
 
         if st.button(
-            "➤ Send",
+            "➤ Send message",
             key=f"eco_new_send_{selected_chat}_{compose_version}",
             use_container_width=True,
+            type="primary",
         ):
             text_to_send = (message_text or "").strip()
             attachment_path = None
 
             if attachment_file:
                 attachment_path = upload_media(
-                    attachment_file, "direct-messages"
+                    attachment_file,
+                    "direct-messages",
                 )
 
-            if not text_to_send and not attachment_path:
+            if not text_to_send and not attachment_file:
                 st.warning("Write a message or attach a file.")
 
-            elif attachment_file and not attachment_path and not text_to_send:
+            elif attachment_file and not attachment_path:
                 st.error("The attachment could not be uploaded.")
 
             else:
@@ -865,7 +1104,9 @@ def render_community_groups_page(*args, **kwargs):
                     st.rerun()
 
                 except Exception as error:
-                    st.error(f"Message could not be sent: {error}")
+                    st.error(
+                        f"Message could not be sent: {error}"
+                    )
 
         return
 
@@ -883,7 +1124,6 @@ def render_community_groups_page(*args, **kwargs):
 
     st.divider()
 
-    # The Community placement is shared by EcoLoop Connect and Stories.
     render_community_advertisement()
 
     # --------------------------------------------------
@@ -891,202 +1131,210 @@ def render_community_groups_page(*args, **kwargs):
     # --------------------------------------------------
 
     if selected_nav == "EcoLoop Connect":
+
         st.markdown(
-            '<div class="section-heading">EcoLoop Connect</div>'
-            '<div class="section-subtitle">'
-            'Your private space to connect with the EcoLoop community.'
+            '<div class="connect-section-title">'
+            'Your conversations'
+            '</div>'
+            '<div class="connect-subtitle">'
+            'Connect privately with people across the EcoLoop community.'
             '</div>',
             unsafe_allow_html=True,
         )
 
+        # MY PROFILE
+
         my_profile = get_profile(uid)
 
-        profile_col1, profile_col2, profile_col3 = st.columns([1, 3, 2])
+        st.markdown(
+            '<div class="connect-profile-card">'
+            '<strong>My Profile</strong><br>'
+            '<span style="font-size:13px;color:#75818a;">'
+            'View and edit your profile information'
+            '</span></div>',
+            unsafe_allow_html=True,
+        )
+
+        profile_col1, profile_col2 = st.columns([1, 5])
 
         with profile_col1:
             show_avatar(my_profile, 48)
 
         with profile_col2:
-            st.write("**My Profile**")
-            st.caption("View and edit your profile")
+            st.write(f"**{display_name(my_profile)}**")
 
-        with profile_col3:
             if st.button(
-                "View Profile",
+                "View and edit my profile",
                 key="eco_new_my_profile_top",
-                use_container_width=True,
             ):
                 st.session_state["eco_new_profile"] = uid
                 st.rerun()
 
         st.divider()
 
-        st.markdown("### Find People")
+        # FIND PEOPLE
 
-        search = st.text_input(
-            "Find people",
-            placeholder="Search by username...",
-            key="eco_new_member_search",
-        )
+        with st.expander("＋ Find people", expanded=False):
 
-        if search.strip():
-            results = search_members(search)
+            st.write(
+                "Find other EcoLoop members by their username "
+                "and start a private conversation."
+            )
 
-            if not results:
-                st.info("No matching members found.")
+            search = st.text_input(
+                "Search by username",
+                placeholder="Enter a username...",
+                key="eco_new_member_search",
+            )
 
-            for profile in results:
-                member_id = profile.get("user_id")
+            if search.strip():
+                results = search_members(search)
 
-                if str(member_id) == str(uid):
-                    continue
+                results = [
+                    profile for profile in results
+                    if str(profile.get("user_id")) != str(uid)
+                ]
 
-                col1, col2, col3 = st.columns([1, 3, 2])
+                if not results:
+                    st.info("No matching members found.")
 
-                with col1:
-                    show_avatar(profile, 45)
+                for profile in results:
+                    member_id = profile.get("user_id")
 
-                with col2:
-                    st.write(f"**{display_name(profile)}**")
-                    st.caption(
-                        profile.get("display_name") or "Community member"
-                    )
+                    st.divider()
 
-                with col3:
-                    if st.button(
-                        "Profile",
-                        key=f"eco_new_search_profile_{member_id}",
-                    ):
-                        st.session_state["eco_new_profile"] = member_id
-                        st.rerun()
+                    col1, col2, col3 = st.columns([1, 3, 2])
 
-                    if st.button(
-                        "Message",
-                        key=f"eco_new_search_message_{member_id}",
-                    ):
-                        open_chat(member_id)
+                    with col1:
+                        show_avatar(profile, 44)
 
-                st.divider()
+                    with col2:
+                        st.write(f"**{display_name(profile)}**")
+                        st.caption(
+                            profile.get("display_name")
+                            or "Community member"
+                        )
 
-        st.markdown("### Recent Conversations")
+                    with col3:
+                        if st.button(
+                            "Profile",
+                            key=f"eco_new_search_profile_{member_id}",
+                            use_container_width=True,
+                        ):
+                            st.session_state["eco_new_profile"] = (
+                                member_id
+                            )
+                            st.rerun()
+
+                        if st.button(
+                            "Message",
+                            key=f"eco_new_search_message_{member_id}",
+                            use_container_width=True,
+                        ):
+                            open_chat(member_id)
+
+        # CONVERSATION LIST
+
+        st.divider()
+
+        title_col1, title_col2 = st.columns([3, 1])
+
+        with title_col1:
+            st.markdown("### Recent conversations")
+
+        with title_col2:
+            st.caption("Private chats")
 
         try:
-            conversations = (
-                supabase.table("direct_conversations")
-                .select("*")
-                .or_(f"user_one_id.eq.{uid},user_two_id.eq.{uid}")
-                .execute()
-                .data or []
-            )
-            hidden_ids = get_hidden_conversation_ids()
+            chat_items = load_chat_items()
 
         except Exception as error:
-            conversations = []
-            hidden_ids = set()
+            chat_items = []
             st.error(f"Could not load conversations: {error}")
-
-        grouped = {}
-
-        for conversation in conversations:
-            conversation_id = str(conversation.get("id"))
-
-            if conversation_id in hidden_ids:
-                continue
-
-            other_id = get_other_user(conversation)
-
-            if not other_id:
-                continue
-
-            try:
-                latest = (
-                    supabase.table("direct_messages")
-                    .select("message_text,created_at,attachment_path")
-                    .eq("conversation_id", conversation.get("id"))
-                    .order("created_at", desc=True)
-                    .limit(1)
-                    .execute()
-                    .data or []
-                )
-            except Exception:
-                latest = []
-
-            last_message = latest[0] if latest else {}
-
-            activity = (
-                last_message.get("created_at")
-                or conversation.get("created_at")
-                or ""
-            )
-
-            item = {
-                "id": conversation.get("id"),
-                "other_id": other_id,
-                "profile": get_profile(other_id),
-                "preview": (
-                    last_message.get("message_text")
-                    or (
-                        "📎 Attachment"
-                        if last_message.get("attachment_path")
-                        else "Start a conversation"
-                    )
-                ),
-                "activity": activity,
-            }
-
-            key = str(other_id)
-            previous = grouped.get(key)
-
-            if previous is None or activity > previous["activity"]:
-                grouped[key] = item
-
-        chat_items = list(grouped.values())
-        chat_items.sort(
-            key=lambda item: item["activity"],
-            reverse=True,
-        )
 
         if not chat_items:
             st.info(
                 "Your conversations will appear here. "
-                "Search for a username above to start connecting."
+                "Use Find people above to start connecting."
             )
 
         for item in chat_items:
-            col1, col2, col3 = st.columns([1, 3, 2])
 
-            with col1:
-                show_avatar(item["profile"], 50)
+            profile = item["profile"]
+            conversation_id = item["id"]
+            other_id = item["other_id"]
 
-            with col2:
-                st.write(f"**{display_name(item['profile'])}**")
-                st.caption(str(item["preview"])[:65])
+            name = display_name(profile)
+            preview = item["preview"][:75]
+            activity = format_chat_time(item["activity"])
 
-            with col3:
+            st.markdown(
+                """
+                <div style="
+                    border:1px solid rgba(128,128,128,.20);
+                    border-radius:14px;
+                    padding:10px 12px;
+                    margin:9px 0 3px 0;
+                ">
+                """,
+                unsafe_allow_html=True,
+            )
+
+            avatar_col, chat_col, menu_col = st.columns(
+                [1, 5, 1]
+            )
+
+            with avatar_col:
+                show_avatar(profile, 48)
+
+            with chat_col:
                 if st.button(
-                    "Open",
-                    key=f"eco_new_open_{item['id']}",
+                    f"{name}\n{preview}\n{activity}",
+                    key=f"eco_new_open_{conversation_id}",
                     use_container_width=True,
                 ):
-                    st.session_state["eco_new_chat_id"] = item["id"]
-                    st.session_state["eco_new_chat_user"] = item["other_id"]
-                    st.rerun()
-
-                if st.button(
-                    "Delete",
-                    key=f"eco_new_hide_{item['id']}",
-                    use_container_width=True,
-                ):
-                    st.session_state["eco_new_delete_chat"] = item["id"]
-                    st.session_state["eco_new_delete_chat_user"] = (
-                        item["other_id"]
+                    st.session_state["eco_new_chat_id"] = (
+                        conversation_id
                     )
+                    st.session_state["eco_new_chat_user"] = other_id
+                    st.session_state["eco_new_profile"] = None
                     st.rerun()
 
-            if st.session_state.get("eco_new_delete_chat") == item["id"]:
+            with menu_col:
+                with st.popover(
+                    "⋮",
+                    use_container_width=True,
+                ):
+                    if st.button(
+                        "View profile",
+                        key=f"eco_new_list_profile_{conversation_id}",
+                        use_container_width=True,
+                    ):
+                        st.session_state["eco_new_profile"] = other_id
+                        st.rerun()
+
+                    if st.button(
+                        "Hide chat",
+                        key=f"eco_new_hide_{conversation_id}",
+                        use_container_width=True,
+                    ):
+                        st.session_state["eco_new_delete_chat"] = (
+                            conversation_id
+                        )
+                        st.session_state[
+                            "eco_new_delete_chat_user"
+                        ] = other_id
+                        st.rerun()
+
+            st.markdown("</div>", unsafe_allow_html=True)
+
+            if (
+                st.session_state.get("eco_new_delete_chat")
+                == conversation_id
+            ):
                 st.warning(
-                    f"Hide your conversation with "
-                    f"{display_name(item['profile'])}?"
+                    f"Hide your conversation with {name}? "
+                    "This only removes it from your account."
                 )
 
                 yes_col, no_col = st.columns(2)
@@ -1094,40 +1342,51 @@ def render_community_groups_page(*args, **kwargs):
                 with yes_col:
                     if st.button(
                         "Confirm",
-                        key=f"eco_new_confirm_list_delete_{item['id']}",
+                        key=f"eco_new_confirm_list_delete_{conversation_id}",
                         type="primary",
                         use_container_width=True,
                     ):
                         try:
-                            hide_conversation(item["other_id"])
+                            hide_conversation(other_id)
+
                             st.session_state["eco_new_delete_chat"] = None
+                            st.session_state[
+                                "eco_new_delete_chat_user"
+                            ] = None
+
                             st.session_state["eco_new_notice"] = (
                                 "Chat removed from your list."
                             )
                             st.rerun()
+
                         except Exception as error:
-                            st.error(f"Could not hide chat: {error}")
+                            st.error(
+                                f"Could not hide chat: {error}"
+                            )
 
                 with no_col:
                     if st.button(
                         "Cancel",
-                        key=f"eco_new_cancel_list_delete_{item['id']}",
+                        key=f"eco_new_cancel_list_delete_{conversation_id}",
                         use_container_width=True,
                     ):
                         st.session_state["eco_new_delete_chat"] = None
+                        st.session_state[
+                            "eco_new_delete_chat_user"
+                        ] = None
                         st.rerun()
-
-            st.divider()
 
     # --------------------------------------------------
     # STORIES
     # --------------------------------------------------
 
     elif selected_nav == "Stories":
+
         st.markdown(
-            '<div class="section-heading">Stories</div>'
-            '<div class="section-subtitle">'
-            'Share moments with the community. Stories disappear after 24 hours.'
+            '<div class="connect-section-title">Stories</div>'
+            '<div class="connect-subtitle">'
+            'Share moments and updates with the EcoLoop community. '
+            'Stories disappear after 24 hours.'
             '</div>',
             unsafe_allow_html=True,
         )
@@ -1137,6 +1396,7 @@ def render_community_groups_page(*args, **kwargs):
         )
 
         with st.expander("＋ Share a Story", expanded=False):
+
             story_file = st.file_uploader(
                 "Choose a photo or video",
                 type=["jpg", "jpeg", "png", "webp", "mp4", "mov"],
@@ -1153,10 +1413,15 @@ def render_community_groups_page(*args, **kwargs):
                 key=f"eco_new_post_story_{story_version}",
                 use_container_width=True,
             ):
+
                 if not story_file:
                     st.warning("Choose a photo or video first.")
+
                 else:
-                    media_path = upload_media(story_file, "stories")
+                    media_path = upload_media(
+                        story_file,
+                        "stories",
+                    )
 
                     if media_path:
                         try:
@@ -1185,7 +1450,11 @@ def render_community_groups_page(*args, **kwargs):
                             st.rerun()
 
                         except Exception as error:
-                            st.error(f"Could not post Story: {error}")
+                            st.error(
+                                f"Could not post Story: {error}"
+                            )
+
+        # LOAD STORIES
 
         try:
             stories = (
@@ -1196,6 +1465,7 @@ def render_community_groups_page(*args, **kwargs):
                 .execute()
                 .data or []
             )
+
         except Exception as error:
             stories = []
             st.error(f"Could not load Stories: {error}")
@@ -1206,10 +1476,14 @@ def render_community_groups_page(*args, **kwargs):
         for story in stories:
             try:
                 expiry = datetime.fromisoformat(
-                    str(story.get("expires_at")).replace("Z", "+00:00")
+                    str(story.get("expires_at")).replace(
+                        "Z", "+00:00"
+                    )
                 )
+
                 if expiry >= now:
                     active_stories.append(story)
+
             except Exception:
                 continue
 
@@ -1217,14 +1491,21 @@ def render_community_groups_page(*args, **kwargs):
 
         for story in active_stories:
             owner = str(story.get("user_id"))
+
             if owner not in story_users:
                 story_users.append(owner)
 
         if not story_users:
-            st.info("No active Stories yet. Share the first one!")
+            st.info(
+                "No active Stories yet. Be the first to share one!"
+            )
+
+        # STORY USER LIST
 
         for story_owner in story_users:
+
             profile = get_profile(story_owner)
+
             owner_stories = [
                 story for story in active_stories
                 if str(story.get("user_id")) == story_owner
@@ -1247,14 +1528,19 @@ def render_community_groups_page(*args, **kwargs):
                     key=f"eco_new_view_stories_{story_owner}",
                     use_container_width=True,
                 ):
-                    st.session_state["eco_new_story_user"] = story_owner
+                    st.session_state["eco_new_story_user"] = (
+                        story_owner
+                    )
                     st.rerun()
 
             st.divider()
 
+        # STORY VIEWER
+
         story_user = st.session_state.get("eco_new_story_user")
 
         if story_user:
+
             st.markdown("### Story viewer")
 
             if st.button(
@@ -1265,6 +1551,7 @@ def render_community_groups_page(*args, **kwargs):
                 st.rerun()
 
             story_profile = get_profile(story_user)
+
             st.write(f"**{display_name(story_profile)}**")
 
             selected_stories = [
@@ -1274,10 +1561,12 @@ def render_community_groups_page(*args, **kwargs):
 
             if not selected_stories:
                 st.info(
-                    "This user's active Stories have expired or been deleted."
+                    "This user's active Stories have expired "
+                    "or been deleted."
                 )
 
             for story in selected_stories:
+
                 story_id = story.get("id")
                 is_owner = str(story_user) == str(uid)
 
@@ -1295,13 +1584,21 @@ def render_community_groups_page(*args, **kwargs):
                         if story.get("media_type") == "video":
                             st.video(media_url)
                         else:
-                            st.image(media_url, use_container_width=True)
+                            st.image(
+                                media_url,
+                                use_container_width=True,
+                            )
+
                     except Exception:
-                        st.caption("Story media could not be displayed.")
+                        st.caption(
+                            "Story media could not be displayed."
+                        )
 
                 st.caption(
                     f"Posted {format_time(story.get('created_at'))}"
                 )
+
+                # RECORD STORY VIEW
 
                 if not is_owner:
                     try:
@@ -1319,8 +1616,11 @@ def render_community_groups_page(*args, **kwargs):
                                 "story_id": story_id,
                                 "viewer_id": uid,
                             }).execute()
+
                     except Exception:
                         pass
+
+                # OWNER VIEWER LIST AND DELETE
 
                 if is_owner:
                     try:
@@ -1341,21 +1641,28 @@ def render_community_groups_page(*args, **kwargs):
                         with st.expander(
                             f"👁️ Viewed by {len(viewer_ids)} people"
                         ):
+
                             if not viewer_ids:
                                 st.caption("No views yet.")
 
                             for viewer_id in viewer_ids:
                                 viewer_profile = get_profile(viewer_id)
-                                st.write(display_name(viewer_profile))
+                                st.write(
+                                    display_name(viewer_profile)
+                                )
 
                     except Exception as error:
-                        st.caption(f"Could not load viewers: {error}")
+                        st.caption(
+                            f"Could not load viewers: {error}"
+                        )
 
                     if st.button(
                         "🗑️ Delete this Story",
                         key=f"eco_new_delete_story_{story_id}",
                     ):
-                        st.session_state["eco_new_delete_story"] = story_id
+                        st.session_state[
+                            "eco_new_delete_story"
+                        ] = story_id
                         st.rerun()
 
                     if (
@@ -1387,9 +1694,11 @@ def render_community_groups_page(*args, **kwargs):
                                     st.session_state[
                                         "eco_new_delete_story"
                                     ] = None
-                                    st.session_state["eco_new_notice"] = (
-                                        "Your Story has been deleted."
-                                    )
+
+                                    st.session_state[
+                                        "eco_new_notice"
+                                    ] = "Your Story has been deleted."
+
                                     st.rerun()
 
                                 except Exception as error:
@@ -1408,40 +1717,58 @@ def render_community_groups_page(*args, **kwargs):
                                 ] = None
                                 st.rerun()
 
+                # PRIVATE STORY REPLIES
+
                 else:
                     st.markdown("#### Reply privately")
 
                     reply_version_key = (
                         f"eco_new_story_reply_version_{story_id}"
                     )
+
                     if reply_version_key not in st.session_state:
                         st.session_state[reply_version_key] = 0
 
-                    reply_version = st.session_state[reply_version_key]
+                    reply_version = st.session_state[
+                        reply_version_key
+                    ]
 
                     reply_text = st.text_input(
                         "Your reply",
                         placeholder="Send a private reply...",
-                        key=f"eco_new_story_reply_{story_id}_{reply_version}",
+                        key=(
+                            f"eco_new_story_reply_{story_id}_"
+                            f"{reply_version}"
+                        ),
                         label_visibility="collapsed",
                     )
 
                     if st.button(
                         "Send Reply",
-                        key=f"eco_new_send_story_reply_{story_id}_{reply_version}",
+                        key=(
+                            f"eco_new_send_story_reply_{story_id}_"
+                            f"{reply_version}"
+                        ),
                         use_container_width=True,
                     ):
+
                         if not reply_text.strip():
                             st.warning("Write a reply first.")
+
                         else:
                             try:
-                                conversation_id = get_conversation(story_user)
+                                conversation_id = get_conversation(
+                                    story_user
+                                )
 
                                 (
                                     supabase.table("hidden_conversations")
                                     .delete()
                                     .eq("user_id", uid)
-                                    .eq("conversation_id", conversation_id)
+                                    .eq(
+                                        "conversation_id",
+                                        conversation_id,
+                                    )
                                     .execute()
                                 )
 
@@ -1451,11 +1778,13 @@ def render_community_groups_page(*args, **kwargs):
                                 )
 
                                 private_message = (
-                                    f"↩️ Story reply: {story_reference}\n\n"
-                                    f"{reply_text.strip()}"
+                                    f"↩️ Story reply: {story_reference}"
+                                    f"\n\n{reply_text.strip()}"
                                 )
 
-                                supabase.table("direct_messages").insert({
+                                supabase.table(
+                                    "direct_messages"
+                                ).insert({
                                     "conversation_id": conversation_id,
                                     "sender_id": uid,
                                     "message_text": private_message,
@@ -1464,19 +1793,28 @@ def render_community_groups_page(*args, **kwargs):
                                     "attachment_name": None,
                                 }).execute()
 
-                                st.session_state[reply_version_key] = (
-                                    reply_version + 1
-                                )
-                                st.session_state["eco_new_chat_id"] = (
-                                    conversation_id
-                                )
-                                st.session_state["eco_new_chat_user"] = (
-                                    story_user
-                                )
-                                st.session_state["eco_new_story_user"] = None
-                                st.session_state["eco_new_notice"] = (
+                                st.session_state[
+                                    reply_version_key
+                                ] = reply_version + 1
+
+                                st.session_state[
+                                    "eco_new_chat_id"
+                                ] = conversation_id
+
+                                st.session_state[
+                                    "eco_new_chat_user"
+                                ] = story_user
+
+                                st.session_state[
+                                    "eco_new_story_user"
+                                ] = None
+
+                                st.session_state[
+                                    "eco_new_notice"
+                                ] = (
                                     "Your private Story reply has been sent."
                                 )
+
                                 st.rerun()
 
                             except Exception as error:
