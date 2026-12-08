@@ -2567,6 +2567,8 @@ def record_waste_page():
         "the waste you are contributing."
     )
 
+
+   
     # -----------------------------------------------
     # CONTRIBUTION FORM
     # -----------------------------------------------
@@ -2580,7 +2582,6 @@ def record_waste_page():
         default_index = 0
 
         if default_station in station_options.values():
-
             default_index = list(
                 station_options.values()
             ).index(default_station)
@@ -2610,72 +2611,141 @@ def record_waste_page():
             use_container_width=True
         )
 
-        if submitted:
+    if submitted:
 
-            selected_station_code = station_options[
-                selected_station_label
-            ]
+        selected_station_code = station_options[
+            selected_station_label
+        ]
 
-            if weight <= 0:
+        if weight <= 0:
 
-                st.warning(
-                    "Please enter a valid contribution weight."
-                )
+            st.warning(
+                "Please enter a valid contribution weight."
+            )
 
-            else:
+        else:
 
-                
-                try:
+            try:
 
-                    user_id = st.session_state.get("user_id")
+                user_id = st.session_state.get("user_id")
 
-                    if not user_id:
-                        st.error("Your login session could not be identified.")
+                if not user_id:
+
+                    st.error(
+                        "Your login session could not be identified."
+                    )
+
+                else:
+
+                    contribution_data = {
+                        "user_id": user_id,
+                        "station_code": selected_station_code,
+                        "material_type": material_type,
+                        "weight": float(weight)
+                    }
+
+                    response = (
+                        supabase
+                        .table("waste_contributions")
+                        .insert(contribution_data)
+                        .execute()
+                    )
+
+                    if response.data:
+
+                        saved_contribution = response.data[0]
+
+                        st.session_state[
+                            "ecoloop_last_contribution"
+                        ] = {
+                            "id": saved_contribution.get("id"),
+                            "station_code": selected_station_code,
+                            "material_type": material_type,
+                            "weight": float(weight),
+                            "status": "Pending verification"
+                        }
+
+                        st.session_state[
+                            "ecoloop_show_contribution_success"
+                        ] = True
+
+                        st.rerun()
 
                     else:
 
-                        contribution_data = {
-                            "user_id": user_id,
-                            "station_code": selected_station_code,
-                            "material_type": material_type,
-                            "weight": float(weight)
-                        }
-
-                        response = (
-                            supabase
-                            .table("waste_contributions")
-                            .insert(contribution_data)
-                            .execute()
+                        st.error(
+                            "Your contribution could not be confirmed. "
+                            "Please try again."
                         )
 
-                        if response.data:
+            except Exception as e:
 
-                            st.success(
-                                "Your waste contribution has been submitted!"
-                            )
+                st.error(
+                    "Contribution submission failed."
+                )
 
-                            st.info(
-                                "Status: Pending verification. "
-                                "Your contribution will count towards "
-                                "verified impact after approval."
-                            )
+                st.error(f"Database error: {str(e)}")
 
-                            st.rerun()
+    # -----------------------------------------------
+    # CONTRIBUTION SUCCESS CONFIRMATION
+    # -----------------------------------------------
 
-                        else:
+    if st.session_state.get(
+        "ecoloop_show_contribution_success",
+        False
+    ):
 
-                            st.error(
-                                "The contribution could not be confirmed. "
-                                "Please try again."
-                            )
+        contribution = st.session_state.get(
+            "ecoloop_last_contribution",
+            {}
+        )
 
-                except Exception as e:
+        st.success("♻️ Waste contributed successfully!")
 
-                    st.error("Contribution submission failed.")
+        st.markdown("### Contribution Summary")
 
-                    st.error(f"Database error: {str(e)}")
+        summary_col1, summary_col2 = st.columns(2)
 
-                    st.exception(e)
+        with summary_col1:
+            st.write("**Collection Station**")
+            st.write(contribution.get("station_code", "N/A"))
+
+            st.write("**Material**")
+            st.write(contribution.get("material_type", "N/A"))
+
+        with summary_col2:
+            st.write("**Weight**")
+            st.write(
+                f"{contribution.get('weight', 0):.2f} kg"
+            )
+
+            st.write("**Status**")
+            st.write(contribution.get("status", "Pending verification"))
+
+        st.info(
+            "Your contribution will count towards verified "
+            "environmental impact after approval."
+        )
+
+        if st.button(
+            "Record Another Contribution",
+            key="ecoloop_record_another_contribution",
+            use_container_width=True
+        ):
+
+            st.session_state[
+                "ecoloop_show_contribution_success"
+            ] = False
+
+            st.session_state.pop(
+                "ecoloop_last_contribution",
+                None
+            )
+
+            st.rerun()
+ 
+
+
 
     # -----------------------------------------------
     # VERIFICATION EXPLANATION
