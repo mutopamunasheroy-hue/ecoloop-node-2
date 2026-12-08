@@ -12,6 +12,11 @@ import re
 
 EVIDENCE_BUCKET = "challenge-evidence"
 
+def show_challenge_success():
+    if st.session_state.get("challenge_success_message"):
+        st.success(st.session_state["challenge_success_message"])
+        del st.session_state["challenge_success_message"]
+
 STARTER_CHALLENGES = [
     {
         "title": "7-Day Recycling Challenge",
@@ -512,40 +517,41 @@ def render_create_challenge_form(supabase, user_id):
         )
 
         if submitted:
-            error = validate_challenge(
+    error = validate_challenge(
+        title,
+        description,
+        start_date,
+        end_date,
+        target_quantity,
+        points_reward
+    )
+
+    if error:
+        st.error(error)
+    else:
+        try:
+            create_community_challenge(
+                supabase,
+                user_id,
                 title,
                 description,
+                challenge_type,
+                int(target_quantity),
+                int(points_reward),
                 start_date,
-                end_date,
-                target_quantity,
-                points_reward
+                end_date
             )
 
-            if error:
-                st.error(error)
-            else:
-                try:
-                    create_community_challenge(
-                        supabase,
-                        user_id,
-                        title,
-                        description,
-                        challenge_type,
-                        int(target_quantity),
-                        int(points_reward),
-                        start_date,
-                        end_date
-                    )
+            st.session_state["challenge_success_message"] = (
+                "Challenge submitted successfully! "
+                "Your challenge has been sent for review "
+                "and will appear publicly once approved."
+            )
+            st.rerun()
 
-                    st.success(
-                        "Your challenge has been submitted "
-                        "and is awaiting approval."
-                    )
-                    st.rerun()
-
-                except Exception as e:
-                    st.error("Could not submit your challenge.")
-                    st.exception(e)
+        except Exception as e:
+            st.error("Could not submit your challenge.")
+            st.exception(e)
 
 
 # =====================================================
@@ -853,6 +859,8 @@ def render_challenges_page(
     is_admin=False
 ):
     st.title("🌱 Environmental Challenges")
+
+    show_challenge_success()
 
     st.caption(
         "Take action. Join a movement. "
