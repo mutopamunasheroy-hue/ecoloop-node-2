@@ -19,7 +19,8 @@ I can help you understand EcoLoop's features, find your way around
 the application and learn how to use the different services.
 
 You can ask me about EcoLoop Market, EcoLoop Connect, Challenges,
-Action Gallery, Learn & Grow, EcoLoop points, your profile and more.
+Action Gallery, Learn & Grow, EcoLoop points, advertising,
+your profile and more.
 
 **What would you like help with today?**
 """
@@ -30,6 +31,42 @@ Action Gallery, Learn & Grow, EcoLoop points, your profile and more.
 # ============================================================
 
 HELP_TOPICS = {
+
+    "advertising": {
+        "keywords": [
+            "advertise", "advertising", "advertisement", "advertisements",
+            "place an ad", "post an ad", "run an ad", "create an ad",
+            "promote my business", "promote my organisation",
+            "promote my organization", "promote my product",
+            "promote my service", "promote my brand",
+            "business promotion", "paid promotion", "sponsor",
+            "sponsorship", "advertise with ecoloop",
+            "how can i advertise", "how do i advertise",
+            "i want to advertise", "i want an ad",
+            "i want to promote", "marketing on ecoloop"
+        ],
+        "title": "Advertise with EcoLoop",
+        "answer": """
+**Advertise with EcoLoop!** 📢
+
+Would you like to promote your business, organisation, product,
+service or initiative on EcoLoop?
+
+We welcome advertising enquiries from businesses, organisations
+and individuals interested in reaching the EcoLoop community.
+
+**Get in touch with us:**
+
+📱 **WhatsApp:** 0776537793
+
+📧 **Email:** nextgenimpacthubngih@gmail.com
+
+Contact the Next Gen Impact Hub (NGIH) team to discuss advertising
+opportunities and available placements.
+
+We look forward to hearing from you!
+"""
+    },
 
     "getting_started": {
         "keywords": [
@@ -69,7 +106,7 @@ You can explore these sections from the application navigation.
 **EcoLoop Market** is where members can explore available listings
 and manage their marketplace activities.
 
-Depending on the available options, you can:
+You can:
 
 - Browse existing listings.
 - Create a listing.
@@ -94,14 +131,15 @@ Only create listings that follow EcoLoop's marketplace rules.
 **EcoLoop Connect** helps members interact with the wider EcoLoop
 community.
 
-It includes community interaction features such as:
+It includes:
 
 - Chats and conversations.
 - Stories.
-- Member profiles.
-- Viewing information shared by other members.
 
-Open **EcoLoop Connect** to access the available community features.
+You can also use **View and edit my profile** at the top of
+EcoLoop Connect to access your profile.
+
+Open **EcoLoop Connect** to access these features.
 
 Remember to communicate respectfully and avoid sharing sensitive
 personal information with people you do not know.
@@ -120,8 +158,10 @@ in environmental activities.
 
 Open **Challenges** from the Community section of the application.
 
+Members can submit challenges, but submissions must be reviewed
+and approved before they are published.
+
 Read the information provided for each challenge before participating.
-Available activities and participation requirements may differ.
 """
     },
 
@@ -222,7 +262,7 @@ activities and environmental participation.
 
 Some of these include:
 
-- **EcoLoop Nodes:** Access information about collection stations.
+- **Node Stations:** Access information about collection stations.
 - **Record Waste:** Access the waste-recording feature.
 - **Collection Management:** Explore collection-management tools.
 - **Environmental Impact:** View environmental impact information.
@@ -306,39 +346,161 @@ appropriate EcoLoop administrator.
 
 
 # ============================================================
-# RESPONSE MATCHING
+# CASUAL CONVERSATION
+# ============================================================
+
+CASUAL_RESPONSES = {
+
+    "greetings": {
+        "hi": "Hey! 👋 Welcome to EcoLoop. What can I help you with today?",
+        "hello": "Hello! 🌱 Welcome to EcoLoop. How can I help?",
+        "hey": "Hey there! 👋 What would you like to know about EcoLoop?",
+        "wassup": "Wassup! 😄 Welcome to EcoLoop. What can I help you find?",
+        "sup": "Hey! 👋 What can I help you with?",
+        "how are you": "I'm doing great and ready to help you explore EcoLoop! 🌱 What can I help you with?",
+        "good morning": "Good morning! ☀️ Welcome to EcoLoop. How can I help?",
+        "morning": "Good morning! ☀️ Welcome to EcoLoop. What can I help you with?",
+        "good afternoon": "Good afternoon! 🌱 Welcome to EcoLoop. How can I help?",
+        "afternoon": "Good afternoon! 🌱 What can I help you with?",
+        "good evening": "Good evening! 👋 Welcome to EcoLoop. How can I assist you?",
+        "evening": "Good evening! 👋 What can I help you with?",
+        "good night": "Goodnight! 🌙 Have a peaceful night. Thanks for visiting EcoLoop!",
+        "goodnight": "Goodnight! 🌙 Have a peaceful night. Thanks for visiting EcoLoop!"
+    },
+
+    "thanks": {
+        "thanks": "You're welcome! 🌱 Happy to help.",
+        "thank you": "You're very welcome! Let me know if you need help exploring EcoLoop.",
+        "thank you very much": "You're very welcome! 🌱 Glad I could help.",
+        "thankyou": "You're welcome! 😊",
+        "thank u": "You're welcome! 😊",
+        "thanks a lot": "You're very welcome! Happy to help.",
+        "many thanks": "You're welcome! 🌱",
+        "thx": "No problem! 😄",
+        "thanx": "You're welcome! 😊",
+        "appreciate it": "Glad I could help! 🌱"
+    },
+
+    "goodbye": {
+        "bye": "See you around EcoLoop! 👋",
+        "goodbye": "Goodbye! Keep making a positive impact. 🌍",
+        "see you": "See you! Keep exploring EcoLoop. 🌱",
+        "see you later": "See you later! 👋 Keep making a positive impact."
+    }
+}
+
+
+# ============================================================
+# TEXT NORMALISATION
 # ============================================================
 
 def normalise_text(text):
     text = text.lower().strip()
     text = re.sub(r"[^a-z0-9\s&]", " ", text)
-    return re.sub(r"\s+", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
 
+    replacements = {
+        "hie": "hi",
+        "hir": "hi",
+        "hii": "hi",
+        "hiii": "hi",
+        "heyy": "hey",
+        "heyyy": "hey",
+        "helloo": "hello",
+        "hellooo": "hello",
+        "sujp": "sup",
+        "whatsup": "wassup",
+        "what up": "wassup",
+        "thanx": "thanks",
+        "thnx": "thanks",
+        "thanky you": "thank you",
+        "thankyou": "thank you",
+        "thank u": "thank you",
+        "goodnight": "good night"
+    }
+
+    # Apply phrase replacements before individual word replacements.
+    for original, replacement in replacements.items():
+        if " " in original:
+            text = re.sub(
+                r"\b" + re.escape(original) + r"\b",
+                replacement,
+                text
+            )
+
+    words = text.split()
+
+    word_replacements = {
+        "hie": "hi",
+        "hir": "hi",
+        "hii": "hi",
+        "hiii": "hi",
+        "heyy": "hey",
+        "heyyy": "hey",
+        "helloo": "hello",
+        "hellooo": "hello",
+        "sujp": "sup",
+        "whatsup": "wassup",
+        "thanx": "thanks",
+        "thnx": "thanks"
+    }
+
+    words = [
+        word_replacements.get(word, word)
+        for word in words
+    ]
+
+    return " ".join(words)
+
+
+# ============================================================
+# CASUAL RESPONSE MATCHING
+# ============================================================
+
+def get_casual_response(message):
+
+    for category in CASUAL_RESPONSES.values():
+        if message in category:
+            return category[message]
+
+    return None
+
+
+# ============================================================
+# MAIN RESPONSE ENGINE
+# ============================================================
 
 def get_assistant_response(user_message):
-    """
-    Matches member questions to the built-in EcoLoop knowledge base.
-    This version does not call an external AI service.
-    """
 
     message = normalise_text(user_message)
 
     if not message:
         return "Please enter a question so I can help you."
 
+    # Handle greetings, thanks and goodbyes first.
+    casual_response = get_casual_response(message)
+
+    if casual_response:
+        return casual_response
+
+    # Match the most relevant knowledge-base topic.
     best_topic = None
     best_score = 0
 
     for topic, details in HELP_TOPICS.items():
+
         score = 0
 
         for keyword in details["keywords"]:
+
             normalised_keyword = normalise_text(keyword)
 
             if normalised_keyword == message:
                 score += 5
+
             elif normalised_keyword in message:
                 score += 3
+
             elif all(
                 word in message.split()
                 for word in normalised_keyword.split()
@@ -350,8 +512,7 @@ def get_assistant_response(user_message):
             best_topic = topic
 
     if best_topic and best_score > 0:
-        details = HELP_TOPICS[best_topic]
-        return details["answer"]
+        return HELP_TOPICS[best_topic]["answer"]
 
     return """
 I'm not completely sure which EcoLoop feature you're asking about.
@@ -365,6 +526,7 @@ I can currently help you with:
 - Learn & Grow and Eco Quizzes.
 - Points and Leaderboard.
 - EcoLoop Nodes and waste recording.
+- Advertising with EcoLoop.
 - Account and profile management.
 - Notifications and general navigation.
 
@@ -379,7 +541,9 @@ I'll help you find the right section.
 # ============================================================
 
 def initialise_assistant():
+
     if "ecoloop_assistant_messages" not in st.session_state:
+
         st.session_state.ecoloop_assistant_messages = [
             {
                 "role": "assistant",
@@ -389,6 +553,7 @@ def initialise_assistant():
 
 
 def process_message(message):
+
     if not message or not message.strip():
         return
 
@@ -406,6 +571,7 @@ def process_message(message):
 
 
 def ask_suggested_question(question):
+
     st.session_state.ecoloop_assistant_pending = question
 
 
@@ -437,16 +603,20 @@ def render_ai_assistant():
         "How do I upload my profile picture?",
         "How does EcoLoop Connect work?",
         "Where can I find reading materials?",
-        "How do points and the leaderboard work?"
+        "How do points and the leaderboard work?",
+        "How can I advertise with EcoLoop?"
     ]
 
     for index in range(0, len(suggestions), 2):
+
         columns = st.columns(2)
 
         for offset in range(2):
+
             item_index = index + offset
 
             if item_index < len(suggestions):
+
                 question = suggestions[item_index]
 
                 if columns[offset].button(
@@ -465,13 +635,19 @@ def render_ai_assistant():
         st.markdown("### Conversation")
 
     with clear_col:
-        if st.button("New chat", key="ecoloop_assistant_new_chat"):
+
+        if st.button(
+            "New chat",
+            key="ecoloop_assistant_new_chat"
+        ):
+
             st.session_state.ecoloop_assistant_messages = [
                 {
                     "role": "assistant",
                     "content": WELCOME_MESSAGE
                 }
             ]
+
             st.rerun()
 
     # Display conversation
