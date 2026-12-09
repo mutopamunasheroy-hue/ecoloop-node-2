@@ -261,6 +261,7 @@ def clear_account_session(supabase=None):
 # ACCOUNT REGISTRATION
 # ============================================================
 
+
 def register_account(
     supabase,
     account_type,
@@ -272,9 +273,10 @@ def register_account(
     location,
     timezone_name
 ):
+    if not supabase:
+        return False, "Supabase connection is unavailable."
 
     if account_type not in ACCOUNT_TYPES:
-
         return False, "Please select a valid account type."
 
     display_name = (display_name or "").strip()
@@ -292,28 +294,22 @@ def register_account(
         location,
         timezone_name
     ]):
-
         return False, "Please complete all required fields."
 
     if len(username) < 3:
-
         return False, "Username must contain at least 3 characters."
 
     if " " in username:
-
         return False, "Usernames cannot contain spaces."
 
     if len(password) < 8:
-
         return False, "Password must contain at least 8 characters."
 
     if "@" not in email:
-
         return False, "Please enter a valid email address."
 
     try:
         ZoneInfo(timezone_name)
-
     except Exception:
         return False, "Please select a valid time zone."
 
@@ -329,45 +325,65 @@ def register_account(
     }
 
     try:
-
         response = supabase.auth.sign_up({
-
             "email": email,
-
             "password": password,
-
             "options": {
                 "data": metadata
             }
-
         })
 
         user = getattr(response, "user", None)
-
-        if not user:
-
-            return False, "Registration could not be completed."
-
         session = getattr(response, "session", None)
 
-        if session:
+        if isinstance(response, dict):
+            user = response.get("user", user)
+            session = response.get("session", session)
 
-            establish_session(
+        if not user:
+            return False, (
+                "Supabase did not return a new account. "
+                "Please check whether this email is already registered."
+            )
+
+        # Email confirmation may be enabled.
+        # A missing session does NOT mean registration failed.
+
+        if session:
+            session_established = establish_session(
                 response,
                 supabase
             )
 
+            if not session_established:
+                # The account may still have been created successfully.
+                # Do not report registration failure merely because
+                # automatic login could not be established.
+                st.session_state["account_message"] = (
+                    "Account created. Please sign in."
+                )
+
         return True, (
-            "Your EcoLoop Node account has been created. "
+            "Your EcoLoop account has been created successfully. "
             "Please check your email if verification is required."
         )
 
-    except Exception:
+    except Exception as error:
+        error_message = str(error).strip()
+
+        if not error_message:
+            error_message = "No additional error details were provided."
+
+        # Preserve the real error for troubleshooting.
+        st.session_state["account_error"] = (
+            f"{type(error).__name__}: {error_message}"
+        )
 
         return False, (
-            "Registration failed. Please check your details "
-            "or try again."
+            f"Registration failed: {type(error).__name__}: "
+            f"{error_message}"
         )
+
 
 
 # ============================================================
