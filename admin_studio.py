@@ -1,3 +1,4 @@
+
 import streamlit as st
 from datetime import datetime, timezone
 import uuid
@@ -19,9 +20,20 @@ ROLE_LABELS = {
     ROLE_MEMBER: "Ordinary Member",
 }
 
-PRIMARY_SUPER_ADMIN_ID = str(
-    st.secrets.get("PRIMARY_SUPER_ADMIN_ID", "")
-).strip()
+
+def _get_primary_super_admin_id():
+    """Read the protected Primary Super Admin ID from current secrets."""
+    try:
+        return str(
+            st.secrets.get("PRIMARY_SUPER_ADMIN_ID", "")
+        ).strip().lower()
+    except Exception:
+        return ""
+
+
+# Kept for compatibility with existing code.
+PRIMARY_SUPER_ADMIN_ID = _get_primary_super_admin_id()
+
 
 NGIH_PILLARS = [
     "Governance & Civic Education",
@@ -121,11 +133,18 @@ def _get_name(profile):
     )
 
 
+def _normalise_user_id(user_id):
+    return str(user_id or "").strip().lower()
+
+
 def _is_primary_super_admin(user_id):
+    configured_id = _get_primary_super_admin_id()
+    authenticated_id = _normalise_user_id(user_id)
+
     return bool(
-        user_id
-        and PRIMARY_SUPER_ADMIN_ID
-        and str(user_id) == PRIMARY_SUPER_ADMIN_ID
+        authenticated_id
+        and configured_id
+        and authenticated_id == configured_id
     )
 
 
@@ -134,10 +153,20 @@ def is_primary_super_admin(user_id, profile):
     Confirms that the account has the super_admin role
     and matches the configured Primary Super Admin ID.
     """
+    if not isinstance(profile, dict):
+        return False
+
+    if profile.get("role") != ROLE_SUPER_ADMIN:
+        return False
+
+    profile_id = _normalise_user_id(profile.get("id"))
+    authenticated_id = _normalise_user_id(user_id)
+
     return bool(
-        isinstance(profile, dict)
-        and profile.get("role") == ROLE_SUPER_ADMIN
-        and _is_primary_super_admin(user_id)
+        authenticated_id
+        and profile_id
+        and authenticated_id == profile_id
+        and _is_primary_super_admin(authenticated_id)
     )
 
 
@@ -158,7 +187,6 @@ def _can_manage_content(role):
 
 def _can_manage_stations(role):
     return role in (ROLE_SUPER_ADMIN, ROLE_SUPER_USER, ROLE_ADMIN)
-
 
 
 # ============================================================
@@ -327,7 +355,9 @@ def _render_role_management(supabase, actor_id, actor_role):
         else:
             _change_member_role(
                 supabase, actor_id, actor_role, selected, new_role
-    )
+            )
+
+
 # ============================================================
 # LEARNING MATERIAL MANAGEMENT
 # Actual table: learning_resources
@@ -655,6 +685,8 @@ def _render_quiz_management(supabase, actor_id, actor_role):
                                 )
                                 st.success("Quiz submission rejected.")
                                 st.rerun()
+
+
 # ============================================================
 # GLOBAL STATION MANAGEMENT
 # Matches collection_stations schema supplied by user.
@@ -894,6 +926,7 @@ def _render_station_management(supabase, actor_id, actor_role):
                                 st.success("Station activated.")
                                 st.rerun()
 
+
 # ============================================================
 # ADMINISTRATIVE ACTIVITY
 # ============================================================
@@ -958,10 +991,34 @@ def admin_studio_page(supabase, current_user_id, profile):
         st.error("Access denied. Administrative permissions are required.")
         return
 
-    if actor_role == ROLE_SUPER_ADMIN and not _is_primary_super_admin(current_user_id):
+    # Confirm the authenticated account and loaded profile belong together.
+    profile_id = _normalise_user_id(profile.get("id"))
+    authenticated_id = _normalise_user_id(current_user_id)
+
+    if not profile_id or profile_id != authenticated_id:
+        st.error(
+            "Your account session and profile do not match. "
+            "Please sign out and sign in again."
+        )
+        return
+
+    # Protect the Primary Super Admin authority.
+    if actor_role == ROLE_SUPER_ADMIN and not _is_primary_super_admin(
+        authenticated_id
+    ):
+        configured_id = _get_primary_super_admin_id()
+
         st.error(
             "This Super Admin account is not registered as the protected "
             "Primary Super Admin."
+        )
+
+        st.caption(
+            "Admin verification diagnostics: "
+            f"Profile matches signed-in account: {profile_id == authenticated_id} | "
+            f"Primary Admin ID loaded: {bool(configured_id)} | "
+            f"Signed-in account matches configured Primary Admin: "
+            f"{bool(configured_id and authenticated_id == configured_id)}"
         )
         return
 
