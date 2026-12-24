@@ -1888,9 +1888,15 @@ def render_section_landing_page(category):
                     for character in page
                 )
 
-                # Compact notification indicators.
+                                # Compact notification indicators.
 
-                button_label = f"{icon}  {page}"
+                display_name = (
+                    "EcoLoop Connect"
+                    if page == "Community Groups"
+                    else page
+                )
+
+                button_label = f"{icon}  {display_name}"
 
                 if page == "Notifications Centre":
 
@@ -1907,7 +1913,6 @@ def render_section_landing_page(category):
                             else str(pending_count)
                         )
                         button_label += f"  🟠{pending_display}"
-
                 if st.button(
                     button_label,
                     key=f"ecopulse_subsection_{page_slug}",
