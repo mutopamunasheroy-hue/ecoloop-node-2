@@ -893,35 +893,30 @@ def render_account_system(
     initialise_account_session()
 
     if not supabase:
-
         st.error("Supabase connection is unavailable.")
         return
 
     if user_id is None:
-
         user_id = st.session_state.get("user_id")
 
     if user_id:
-
         render_account_settings(
             supabase,
             user_id
         )
-
         return
 
-    login_tab, register_tab = st.tabs([
-        "Sign in",
-        "Create account"
-    ])
+    account_page = st.radio(
+        "Account",
+        ["Sign in", "Create account"],
+        horizontal=True,
+        key="account_page_selection"
+    )
 
-    with login_tab:
-
+    if account_page == "Sign in":
         render_login(
             supabase,
             on_login
         )
-
-    with register_tab:
-
+    else:
         render_registration(supabase)
