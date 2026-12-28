@@ -731,7 +731,7 @@ def render_registration(supabase):
 
 def render_login(supabase, on_login=None):
 
-    st.subheader("Sign in to EcoLoop Node")
+    st.subheader("Sign in to EcoLoop")
 
     email = st.text_input(
         "Email address",
