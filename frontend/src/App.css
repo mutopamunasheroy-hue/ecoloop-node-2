@@ -1,0 +1,224 @@
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 38px 16px;
+  background: #f3f7f1;
+  color: #183b2c;
+}
+
+.auth-panel {
+  width: 100%;
+  max-width: 510px;
+  padding: 30px;
+  background: #fff;
+  border: 1px solid #e1e9df;
+  border-radius: 18px;
+  box-shadow: 0 12px 38px rgba(25, 65, 43, .09);
+}
+
+.brand-header {
+  text-align: center;
+  padding-bottom: 22px;
+}
+
+.ecoloop-logo {
+  display: block;
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  margin: 0 auto 10px;
+}
+
+.brand-header h1,
+.welcome-panel h1 {
+  margin: 0;
+  color: #176b45;
+  font-size: 29px;
+  font-weight: 750;
+}
+
+.brand-header p {
+  margin: 8px auto 0;
+  max-width: 390px;
+  color: #60766a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding: 5px;
+  margin: 0 0 25px;
+  background: #edf3ed;
+  border-radius: 10px;
+}
+
+.auth-tabs button {
+  border: 0;
+  border-radius: 7px;
+  padding: 12px 8px;
+  background: transparent;
+  color: #557061;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.auth-tabs button.active {
+  background: #fff;
+  color: #176b45;
+  box-shadow: 0 2px 7px rgba(20, 60, 35, .1);
+}
+
+.auth-form h2 {
+  margin: 0 0 20px;
+  font-size: 20px;
+  color: #214a35;
+}
+
+.auth-form h3 {
+  margin: 0 0 14px;
+  font-size: 16px;
+  color: #214a35;
+}
+
+.auth-form label {
+  display: block;
+  margin: 14px 0 7px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #345542;
+}
+
+.auth-form input,
+.auth-form select {
+  display: block;
+  width: 100%;
+  min-height: 45px;
+  padding: 10px 12px;
+  border: 1px solid #d4dfd5;
+  border-radius: 8px;
+  background: #fff;
+  color: #243d30;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.auth-form input:focus,
+.auth-form select:focus {
+  border-color: #26945e;
+  box-shadow: 0 0 0 3px rgba(38, 148, 94, .12);
+}
+
+.auth-form small {
+  display: block;
+  margin-top: 6px;
+  color: #718277;
+  font-size: 11px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field-grid label {
+  margin-top: 14px;
+}
+
+.form-divider {
+  height: 1px;
+  background: #e5ece5;
+  margin: 24px 0 20px;
+}
+
+.primary-button {
+  width: 100%;
+  min-height: 47px;
+  margin-top: 23px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 9px;
+  background: #176b45;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button:hover {
+  background: #125638;
+}
+
+.primary-button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.form-error,
+.form-message {
+  margin: 16px 0 0;
+  padding: 11px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.form-error {
+  background: #fff0ef;
+  color: #a52e27;
+}
+
+.form-message {
+  background: #edf7ee;
+  color: #176b45;
+}
+
+.auth-footer {
+  margin-top: 25px;
+  padding-top: 17px;
+  border-top: 1px solid #e8eee8;
+  text-align: center;
+  color: #78887d;
+  font-size: 11px;
+}
+
+.welcome-panel {
+  margin-top: 60px;
+  text-align: center;
+}
+
+.welcome-panel p {
+  color: #60766a;
+  font-size: 14px;
+}
+
+.loading-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  color: #176b45;
+  font-family: sans-serif;
+}
+
+@media (max-width: 520px) {
+  .auth-page {
+    padding: 16px 10px;
+  }
+
+  .auth-panel {
+    padding: 22px 17px;
+    border-radius: 13px;
+  }
+
+  .field-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

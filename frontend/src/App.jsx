@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuthContext } from './context/AuthContext'
+import EcoLoopNavigation from './components/EcoLoopNavigation'
 import './App.css'
 
 const ACCOUNT_TYPES = ['Individual', 'Business', 'Organisation']
@@ -69,16 +70,7 @@ export default function App() {
   }
 
   if (user) {
-    return (
-      <main className="auth-page">
-        <section className="auth-panel welcome-panel">
-          <img className="ecoloop-logo" src="/ecoloop-icon-512.png" alt="EcoLoop icon" />
-          <h1>Welcome to EcoLoop</h1>
-          <p>{user.email}</p>
-          <button className="primary-button" onClick={signOut}>Sign out</button>
-        </section>
-      </main>
-    )
+    return <EcoLoopNavigation user={user} onSignOut={signOut} />
   }
 
   return (
