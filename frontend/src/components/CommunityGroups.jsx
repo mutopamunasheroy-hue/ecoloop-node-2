@@ -1,0 +1,279 @@
+import { useEffect, useState } from 'react'
+import { supabase } from '../lib/supabase'
+import './CommunityGroups.css'
+
+const BUCKET = 'community-media'
+
+export default function CommunityGroups({ user }) {
+  const uid = user?.id
+  const [tab, setTab] = useState('EcoLoop Connect')
+  const [profile, setProfile] = useState(null)
+  const [search, setSearch] = useState('')
+  const [members, setMembers] = useState([])
+  const [chats, setChats] = useState([])
+  const [chat, setChat] = useState(null)
+  const [messages, setMessages] = useState([])
+  const [message, setMessage] = useState('')
+  const [attachment, setAttachment] = useState(null)
+  const [stories, setStories] = useState([])
+  const [storyFile, setStoryFile] = useState(null)
+  const [storyCaption, setStoryCaption] = useState('')
+  const [storyUser, setStoryUser] = useState(null)
+  const [notice, setNotice] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const name = p => p?.username ? `@${p.username}` : p?.display_name || 'Community member'
+
+  async function getProfile(id) {
+    const { data } = await supabase.from('member_profiles').select('*').eq('user_id', id).maybeSingle()
+    return data
+  }
+
+  async function mediaUrl(path) {
+    if (!path) return ''
+    if (path.startsWith('http')) return path
+    const { data } = await supabase.storage.from(BUCKET).createSignedUrl(path, 3600)
+    return data?.signedUrl || ''
+  }
+
+  async function loadChats() {
+    const { data: conversations, error } = await supabase.from('direct_conversations')
+      .select('*').or(`user_one_id.eq.${uid},user_two_id.eq.${uid}`)
+    if (error) throw error
+    const { data: hidden } = await supabase.from('hidden_conversations')
+      .select('conversation_id').eq('user_id', uid)
+    const hiddenIds = new Set((hidden || []).map(x => x.conversation_id))
+    const rows = await Promise.all((conversations || []).filter(c => !hiddenIds.has(c.id)).map(async c => {
+      const other = c.user_one_id === uid ? c.user_two_id : c.user_one_id
+      const [p, latest] = await Promise.all([
+        getProfile(other),
+        supabase.from('direct_messages').select('message_text,created_at,attachment_path')
+          .eq('conversation_id', c.id).order('created_at', { ascending: false }).limit(1)
+      ])
+      return { ...c, other, profile: p, latest: latest.data?.[0] }
+    }))
+    rows.sort((a, b) => (b.latest?.created_at || b.created_at || '').localeCompare(a.latest?.created_at || a.created_at || ''))
+    setChats(rows)
+  }
+
+  async function loadStories() {
+    const { data, error } = await supabase.from('stories').select('*').order('created_at', { ascending: false }).limit(100)
+    if (error) throw error
+    const now = Date.now()
+    const active = (data || []).filter(s => new Date(s.expires_at).getTime() > now)
+    const owners = [...new Set(active.map(s => s.user_id))]
+    const profiles = await Promise.all(owners.map(async id => [id, await getProfile(id)]))
+    const map = Object.fromEntries(profiles)
+    setStories(active.map(s => ({ ...s, profile: map[s.user_id] })))
+  }
+
+  async function loadMessages(conversation) {
+    const { data, error } = await supabase.from('direct_messages').select('*')
+      .eq('conversation_id', conversation.id).order('created_at')
+    if (error) throw error
+    const rows = await Promise.all((data || []).map(async m => ({ ...m, url: m.attachment_path ? await mediaUrl(m.attachment_path) : '' })))
+    setMessages(rows)
+  }
+
+  useEffect(() => {
+    if (!uid) return
+    let active = true
+    Promise.all([getProfile(uid), loadChats(), loadStories()])
+      .then(([p]) => { if (active) setProfile(p) })
+      .catch(e => { if (active) setNotice(e.message) })
+    return () => { active = false }
+  }, [uid])
+
+  useEffect(() => {
+    if (chat) loadMessages(chat).catch(e => setNotice(e.message))
+  }, [chat?.id])
+
+  async function findMembers(value) {
+    setSearch(value)
+    if (value.trim().length < 2) { setMembers([]); return }
+    const { data, error } = await supabase.from('member_profiles').select('*')
+      .ilike('username', `%${value.trim().replace('@', '')}%`).limit(25)
+    if (error) { setNotice(error.message); return }
+    setMembers((data || []).filter(p => p.user_id !== uid))
+  }
+
+  async function openChat(otherId) {
+    setBusy(true)
+    try {
+      const { data: existing, error } = await supabase.from('direct_conversations').select('*')
+        .or(`and(user_one_id.eq.${uid},user_two_id.eq.${otherId}),and(user_one_id.eq.${otherId},user_two_id.eq.${uid})`)
+      if (error) throw error
+      let conversation = (existing || []).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))[0]
+      if (!conversation) {
+        const result = await supabase.from('direct_conversations')
+          .insert({ user_one_id: uid, user_two_id: otherId }).select().single()
+        if (result.error) throw result.error
+        conversation = result.data
+      }
+      await supabase.from('hidden_conversations').delete().eq('user_id', uid).eq('conversation_id', conversation.id)
+      const p = await getProfile(otherId)
+      setChat({ ...conversation, other: otherId, profile: p })
+      await loadChats()
+      setTab('EcoLoop Connect')
+    } catch (e) { setNotice(e.message) } finally { setBusy(false) }
+  }
+
+  async function sendMessage() {
+    if (!chat || (!message.trim() && !attachment)) return
+    setBusy(true)
+    try {
+      let path = null
+      if (attachment) {
+        path = `${uid}/direct-messages/${crypto.randomUUID()}.${attachment.name.split('.').pop()}`
+        const { error } = await supabase.storage.from(BUCKET).upload(path, attachment, { contentType: attachment.type, upsert: false })
+        if (error) throw error
+      }
+      const { error } = await supabase.from('direct_messages').insert({
+        conversation_id: chat.id, sender_id: uid, message_text: message.trim(),
+        attachment_path: path, attachment_type: path ? attachment.type : null,
+        attachment_name: path ? attachment.name : null
+      })
+      if (error) throw error
+      setMessage(''); setAttachment(null)
+      await loadMessages(chat); await loadChats()
+    } catch (e) { setNotice(e.message) } finally { setBusy(false) }
+  }
+
+  async function hideChat(item) {
+    const { error } = await supabase.from('hidden_conversations').insert({ user_id: uid, conversation_id: item.id })
+    if (error) setNotice(error.message)
+    else { setChat(null); await loadChats() }
+  }
+
+  async function postStory() {
+    if (!storyFile) return
+    setBusy(true)
+    try {
+      const path = `${uid}/stories/${crypto.randomUUID()}.${storyFile.name.split('.').pop()}`
+      const upload = await supabase.storage.from(BUCKET).upload(path, storyFile, { contentType: storyFile.type, upsert: false })
+      if (upload.error) throw upload.error
+      const { error } = await supabase.from('stories').insert({
+        user_id: uid, media_url: path, media_type: storyFile.type.startsWith('video') ? 'video' : 'image',
+        caption: storyCaption.trim(), expires_at: new Date(Date.now() + 86400000).toISOString()
+      })
+      if (error) throw error
+      setStoryFile(null); setStoryCaption(''); setNotice('Your Story has been posted.')
+      await loadStories()
+    } catch (e) { setNotice(e.message) } finally { setBusy(false) }
+  }
+
+  async function viewStory(story) {
+    setStoryUser(story.user_id)
+    if (story.user_id !== uid) {
+      const { data } = await supabase.from('story_views').select('id').eq('story_id', story.id).eq('viewer_id', uid)
+      if (!data?.length) await supabase.from('story_views').insert({ story_id: story.id, viewer_id: uid })
+    }
+  }
+
+  async function replyStory(story, text) {
+    if (!text.trim()) return
+    try {
+      const other = story.user_id
+      const { data: existing } = await supabase.from('direct_conversations').select('*')
+        .or(`and(user_one_id.eq.${uid},user_two_id.eq.${other}),and(user_one_id.eq.${other},user_two_id.eq.${uid})`)
+      let c = existing?.[0]
+      if (!c) {
+        const result = await supabase.from('direct_conversations').insert({ user_one_id: uid, user_two_id: other }).select().single()
+        if (result.error) throw result.error
+        c = result.data
+      }
+      const { error } = await supabase.from('direct_messages').insert({
+        conversation_id: c.id, sender_id: uid,
+        message_text: `↩️ Story reply: ${story.caption || 'A photo or video Story'}\n\n${text}`,
+        attachment_path: null, attachment_type: null, attachment_name: null
+      })
+      if (error) throw error
+      setStoryUser(null)
+      await openChat(other)
+    } catch (e) { setNotice(e.message) }
+  }
+
+  async function deleteStory(story) {
+    const { error } = await supabase.from('stories').delete().eq('id', story.id).eq('user_id', uid)
+    if (error) setNotice(error.message)
+    else { setStoryUser(null); await loadStories() }
+  }
+
+  if (!uid) return <p>Please log in to access EcoLoop Connect.</p>
+
+  return (
+    <div className="connect-page">
+      <div className="connect-hero"><h2>EcoLoop Connect</h2><p>Connect privately and share moments with the EcoLoop community.</p></div>
+      {notice && <div className="connect-notice">{notice}<button onClick={() => setNotice('')}>×</button></div>}
+      <div className="connect-tabs">
+        {['EcoLoop Connect', 'Stories'].map(t => <button key={t} className={tab === t ? 'active' : ''} onClick={() => { setTab(t); setChat(null); setStoryUser(null) }}>{t}</button>)}
+      </div>
+
+      {tab === 'EcoLoop Connect' && !chat && <>
+        <div className="connect-profile-card"><strong>My Profile</strong><p>{name(profile)}</p><small>{profile?.bio || 'View and edit your community profile information.'}</small></div>
+        <details className="connect-find"><summary>＋ Find people</summary><p>Find EcoLoop members by username and start a private conversation.</p>
+          <input value={search} onChange={e => findMembers(e.target.value)} placeholder="Search by username..." />
+          {members.map(p => <div className="connect-member" key={p.user_id}><div><strong>{name(p)}</strong><small>{p.bio || p.location || 'EcoLoop member'}</small></div><button disabled={busy} onClick={() => openChat(p.user_id)}>Message</button></div>)}
+        </details>
+        <h3>Recent conversations</h3>
+        {!chats.length && <p className="connect-empty">Your conversations will appear here. Use Find people above to start connecting.</p>}
+        {chats.map(c => <div className="connect-chat-row" key={c.id}><button className="connect-chat-open" onClick={() => setChat(c)}><strong>{name(c.profile)}</strong><span>{c.latest?.message_text || (c.latest?.attachment_path ? '📎 Attachment' : 'Start a conversation')}</span></button><button className="connect-hide" onClick={() => hideChat(c)} aria-label="Hide conversation">⋮</button></div>)}
+      </>}
+
+      {tab === 'EcoLoop Connect' && chat && <>
+        <button className="connect-back" onClick={() => { setChat(null); loadChats() }}>← Back to conversations</button>
+        <h3>{name(chat.profile)}</h3><p className="connect-subtitle">Your private conversation</p>
+        <div className="connect-messages">
+          {messages.map(m => <div key={m.id} className={`connect-message ${m.sender_id === uid ? 'mine' : 'other'}`}>
+            {m.message_text && <p>{m.message_text}</p>}
+            {m.url && (m.attachment_type?.startsWith('video') ? <video controls src={m.url}/> : <img src={m.url} alt="Message attachment"/>)}
+            <small>{m.created_at ? new Date(m.created_at).toLocaleString() : ''}</small>
+          </div>)}
+        </div>
+        <textarea value={message} onChange={e => setMessage(e.target.value)} placeholder="Write a message..." />
+        <label className="connect-upload">Attach a picture or video<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime" onChange={e => setAttachment(e.target.files?.[0] || null)}/></label>
+        {attachment && <small>{attachment.name}</small>}
+        <button className="connect-primary" disabled={busy || (!message.trim() && !attachment)} onClick={sendMessage}>➤ Send message</button>
+      </>}
+
+      {tab === 'Stories' && <>
+        <h3>Stories</h3><p className="connect-subtitle">Share moments and updates with the EcoLoop community. Stories disappear after 24 hours.</p>
+        <details className="connect-find"><summary>＋ Share a Story</summary>
+          <label className="connect-upload">Choose a photo or video<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime" onChange={e => setStoryFile(e.target.files?.[0] || null)}/></label>
+          <input value={storyCaption} onChange={e => setStoryCaption(e.target.value)} placeholder="Add a caption"/>
+          <button className="connect-primary" disabled={busy || !storyFile} onClick={postStory}>Post Story</button>
+        </details>
+        {!stories.length && <p className="connect-empty">No active Stories yet. Be the first to share one!</p>}
+        {[...new Set(stories.map(s => s.user_id))].map(owner => {
+          const first = stories.find(s => s.user_id === owner)
+          return <div className="connect-story-owner" key={owner}><div><strong>{name(first.profile)}</strong><small>{stories.filter(s => s.user_id === owner).length} active Story/Stories</small></div><button onClick={() => viewStory(first)}>View</button></div>
+        })}
+        {storyUser && <div className="connect-story-viewer"><button className="connect-back" onClick={() => setStoryUser(null)}>← Back to Stories</button>
+          <h3>{name(stories.find(s => s.user_id === storyUser)?.profile)}</h3>
+          {stories.filter(s => s.user_id === storyUser).map(s => <StoryItem key={s.id} story={s} own={storyUser === uid} onDelete={() => deleteStory(s)} onReply={replyStory} onView={viewStory}/>)}
+        </div>}
+      </>}
+    </div>
+  )
+}
+
+function StoryItem({ story, own, onDelete, onReply }) {
+  const [url, setUrl] = useState('')
+  const [reply, setReply] = useState('')
+  const [views, setViews] = useState(0)
+  useEffect(() => {
+    let active = true
+    supabase.storage.from(BUCKET).createSignedUrl(story.media_url, 3600)
+      .then(({ data }) => { if (active) setUrl(data?.signedUrl || '') })
+    if (own) supabase.from('story_views').select('viewer_id').eq('story_id', story.id)
+      .then(({ data }) => { if (active) setViews(new Set((data || []).map(x => x.viewer_id)).size) })
+    return () => { active = false }
+  }, [story.id, own])
+  return <article className="connect-story-card">
+    {story.caption && <p className="connect-story-caption">{story.caption}</p>}
+    {url && (story.media_type === 'video' ? <video controls src={url}/> : <img src={url} alt="Community story"/>)}
+    <small>Posted {new Date(story.created_at).toLocaleString()}</small>
+    {own ? <><p>👁️ Viewed by {views} people</p><button className="connect-danger" onClick={onDelete}>🗑️ Delete this Story</button></> :
+      <div className="connect-reply"><input value={reply} onChange={e => setReply(e.target.value)} placeholder="Send a private reply..."/><button onClick={() => onReply(story, reply)}>Send Reply</button></div>}
+  </article>
+}
