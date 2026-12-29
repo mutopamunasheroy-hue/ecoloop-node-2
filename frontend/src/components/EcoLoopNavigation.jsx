@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { MAIN_NAVIGATION, SECTION_DETAILS, PAGE_DETAILS } from '../data/navigation'
 import AdSlot from './AdSlot'
-import QuizSubmissions from './QuizSubmissions'
 import EcoQuizzes from './EcoQuizzes'
 import HomeDashboard from './HomeDashboard'
 import LearnLibrary from './LearnLibrary'
+import ActionGallery from './ActionGallery'
+import CommunityGroups from './CommunityGroups'
+import Challenges from './Challenges'
+import Leaderboard from './Leaderboard'
 import './EcoLoopNavigation.css'
 
 export default function EcoLoopNavigation({ user, onSignOut }) {
@@ -216,13 +219,14 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
             <AdSlot placement="ecoloop_market" user={user} onNavigate={navigateTo} />
           )}
 
-          {page === 'Explore & Learn' ? (
+          {page === 'Leaderboard' ? (
+            <Leaderboard onBack={backToSection} />
+          ) : page === 'Action Gallery' ? (
+            <ActionGallery user={{ ...user, role }} role={role} />
+          ) : page === 'Explore & Learn' ? (
           <LearnLibrary user={user} role={role} />
         ) : page === 'Eco Quizzes' ? (
-            <>
-              <EcoQuizzes user={{ ...user, role }} />
-              <QuizSubmissions user={{ ...user, role }} />
-            </>
+            <EcoQuizzes user={{ ...user, role }} />
           ) : (
             <div className="eco-module-connection-notice">
               <strong>{page}</strong>
