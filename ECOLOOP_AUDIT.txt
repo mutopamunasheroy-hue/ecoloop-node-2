@@ -1,0 +1,562 @@
+ECOLOOP COMPLETE FEATURE AUDIT
+==================================================
+
+## REACT COMPONENTS
+
+### frontend/src/components/AboutNGIH.jsx (93 lines)
+  No matching operations found.
+
+### frontend/src/components/ActionGallery.jsx (356 lines)
+  L45: const {data,error}=await supabase.from('action_posts').select('*').eq('status','published').order('created_at',{ascending:false})
+  L51: const p=await supabase.from('profiles').select('id,full_name').in('id',ids)
+  L57: const {data}=await supabase.storage.from(BUCKET).createSignedUrl(path,3600)
+  L63: const q=await supabase.from('action_gallery_reports').select('*').eq('status','pending').order('created_at',{ascending:false})
+  L72: supabase.from('action_post_reactions').select('post_id,user_id,reaction').in('post_id',ids),
+  L73: supabase.from('action_post_comments').select('*').in('post_id',ids).order('created_at'),
+  L74: supabase.from('action_post_views').select('post_id,viewer_id').in('post_id',ids),
+  L75: supabase.from('action_post_shares').select('post_id,user_id').in('post_id',ids),
+  L76: supabase.from('action_hidden_comments').select('comment_id').eq('user_id',uid)
+  L112: const {data:profile}=await supabase.from('member_profiles').select('location,country').eq('user_id',uid).maybeSingle()
+  L117: const result=await supabase.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false})
+  L123: const result=await supabase.from('action_posts').insert(record).select('id')
+  L129: if(uploaded.length)await supabase.storage.from(BUCKET).remove(uploaded.map(x=>x.path))
+  L139: const {error}=await supabase.from('action_post_reactions').delete().eq('post_id',post.id).eq('user_id',uid)
+  L142: const {error}=await supabase.from('action_post_reactions').update({reaction:emoji}).eq('post_id',post.id).eq('user_id',uid)
+  L145: const {error}=await supabase.from('action_post_reactions').insert({post_id:post.id,user_id:uid,reaction:emoji})
+  L159: const {error}=await supabase.from('action_post_comments').insert({
+  L173: const {error}=await supabase.from('action_gallery_reports').insert({
+  L189: ?await supabase.from('action_post_comments').delete().eq('id',comment.id).eq('user_id',uid)
+  L190: :await supabase.from('action_post_comments').update({moderation_status:'removed'}).eq('id',comment.id)
+  L196: const {error}=await supabase.from('action_hidden_comments').insert({comment_id:comment.id,user_id:uid})
+  L204: const {error}=await supabase.from('action_posts').update({caption:value.trim(),updated_at:new Date().toISOString()}).eq('id',post.id).eq('user_id',uid)
+  L212: const {data,error}=await supabase.from('action_posts').delete().eq('id',post.id).select('id')
+  L214: if(data?.length&&paths.length)await supabase.storage.from(BUCKET).remove(paths)
+  L225: const {error}=await supabase.from('action_posts').insert({
+  L235: const {error}=await supabase.from('action_post_shares').insert({post_id:post.id,user_id:uid})
+  L243: const r=await supabase.from('action_posts').update({status:'removed'}).eq('id',item.post_id)
+  L247: const r=await supabase.from('action_post_comments').update({moderation_status:'removed'}).eq('id',item.comment_id)
+  L251: const {error}=await supabase.from('action_gallery_reports').update({...review,status}).eq('id',item.id)
+  L273: <label>Add Photos or Video<input type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.webm" multiple onChange={e=>setFiles(Array.from(e.target.files||[]))}/></label>
+  L305: {own&&<button onClick={async()=>{const value=window.confirm('Allow public preview for this post?');const r=await supabase.from('action_posts').update({public_preview:value}).eq('id
+  L308: {moderator&&!own&&<button onClick={async()=>{const r=await supabase.from('action_posts').update({status:'removed',updated_at:new Date().toISOString()}).eq('id',post.id);setNotice(r
+  L327: {hidden.has(comment.id)?<small>You have hidden this comment. <button onClick={async()=>{await supabase.from('action_hidden_comments').delete().eq('comment_id',comment.id).eq('user_
+
+### frontend/src/components/AdCenter.jsx (163 lines)
+  L37: let q=supabase.from('advertisements').select('*').order('created_at',{ascending:false})
+  L45: supabase.from('advertisement_reports').select('*').order('created_at',{ascending:false}),
+  L46: supabase.from('advertising_rates').select('*').order('created_at',{ascending:false}),
+  L47: supabase.from('advertiser_enquiries').select('*').order('created_at',{ascending:false}),
+  L48: supabase.from('advertising_subscriptions').select('*').order('created_at',{ascending:false})
+  L57: const {error}=await supabase.from('advertisements').update({...values,updated_at:new Date().toISOString()}).eq('id',id)
+  L75: const {error:uploadError}=await supabase.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false})
+  L77: const {data:urlData}=supabase.storage.from(bucket).getPublicUrl(path)
+  L89: const {error}=await supabase.from('advertisements').insert(payload)
+  L98: supabase.from('advertisement_impressions').select('id').eq('advertisement_id',id),
+  L99: supabase.from('advertisement_clicks').select('id').eq('advertisement_id',id),
+  L100: supabase.from('advertisement_reports').select('id').eq('advertisement_id',id)
+  L107: const {error}=await supabase.from('advertiser_enquiries').insert({...enquiry,status:'new',created_at:new Date().toISOString()})
+  L158: {tab==='Enquiries'&&primary&&<section><h3>Advertiser enquiries</h3>{enquiries.map(x=><article className="ad-item" key={x.id}><b>{x.name} · {x.status}</b><p>{x.email} · {x.contact}<
+  L160: {tab==='Subscriptions'&&primary&&<section><h3>Advertising subscriptions</h3>{subscriptions.map(s=><article className="ad-item" key={s.id}><b>{s.advertiser_name}</b><p>{s.advertiser
+
+### frontend/src/components/AdSlot.jsx (227 lines)
+  L28: .from('advertisements')
+  L61: supabase.from('advertisement_impressions').insert({
+  L87: .from('advertisement_clicks')
+  L109: .from('advertisement_reports')
+  L122: .from('advertisement_reports')
+  L135: .from('advertisement_reports')
+  L141: .from('advertisements')
+
+### frontend/src/components/AdminStudio.jsx (177 lines)
+  L39: const {count,error}=await supabase.from(table).select('*',{count:'exact',head:true})
+  L45: const {data,error}=await supabase.from('profiles').select('*').order('created_at',{ascending:false}).limit(500)
+  L49: const {data,error}=await supabase.from('learning_resources').select('*').eq('status','pending').order('created_at',{ascending:false}).limit(100)
+  L53: const {data,error}=await supabase.from('quiz_submissions').select('*').eq('status','pending').order('created_at',{ascending:false}).limit(100)
+  L57: const {data,error}=await supabase.from('collection_stations').select('*').order('created_at',{ascending:false})
+  L70: await supabase.from('admin_audit_logs').insert({actor_id:uid,action,target_type:type,target_id:id?String(id):null,details,created_at:new Date().toISOString()})
+  L81: const {error}=await supabase.rpc('manage_member_role',{target_id:String(member.id),new_role:newRole})
+  L88: const {error}=await supabase.from('learning_resources').update({status}).eq('id',item.id)
+  L102: const {error}=await supabase.storage.from('learning-resources').upload(file_path,resourceFile,{contentType:resourceFile.type||'application/octet-stream'})
+  L105: const {error}=await supabase.from('learning_resources').insert({title:form.title.trim(),description:form.description.trim(),category:form.category,licence:form.licence.trim(),resou
+  L116: const {error}=await supabase.rpc('publish_quiz_submission',{p_submission_id:item.id})
+  L123: const {error}=await supabase.from('quiz_submissions').update({status:'rejected',admin_feedback:note,reviewed_by:uid,reviewed_at:now,updated_at:now}).eq('id',item.id)
+  L140: const {data:existing,error:readError}=await supabase.from('collection_stations').select('station_code').like('station_code',`${prefix}-%`)
+  L147: const {error}=await supabase.from('collection_stations').insert(payload)
+  L157: const {error}=await supabase.from('collection_stations').update({is_active:!station.is_active}).eq('station_code',station.station_code)
+
+### frontend/src/components/Challenges.jsx (250 lines)
+  L35: supabase.from('community_challenges').select('*').eq('is_active',true).eq('approval_status','approved').order('created_at',{ascending:false}),
+  L36: uid ? supabase.from('challenge_participants').select('*').eq('user_id',uid) : Promise.resolve({data:[]}),
+  L37: uid ? supabase.from('challenge_submissions').select('*').eq('user_id',uid).order('created_at',{ascending:false}) : Promise.resolve({data:[]}),
+  L38: uid ? supabase.from('community_challenges').select('*').eq('submitted_by',uid).order('created_at',{ascending:false}) : Promise.resolve({data:[]}),
+  L39: admin && uid ? supabase.from('community_challenges').select('*').eq('approval_status','pending').order('created_at',{ascending:false}) : Promise.resolve({data:[]})
+  L68: ? await supabase.from('community_challenges').update(record).eq('id',edit.id).eq('submitted_by',uid).eq('approval_status','changes_requested')
+  L69: : await supabase.from('community_challenges').insert({...record,submitted_by:uid})
+  L80: const {data,error}=await supabase.from('challenge_participants').select('id').eq('challenge_id',challenge.id).eq('user_id',uid)
+  L83: const result=await supabase.from('challenge_participants').insert({challenge_id:challenge.id,user_id:uid,group_id:null,progress:0,completed:false})
+  L100: const upload=await supabase.storage.from('challenge-evidence').upload(path,file,{contentType:file.type,upsert:false})
+  L103: const result=await supabase.from('challenge_submissions').insert({participant_id:participantId,user_id:uid,progress_amount:Number(f.amount||1),description:f.description.trim(),evid
+  L115: const result=await supabase.from('community_challenges').update({
+  L128: const {data,error}=await supabase.from('community_challenges').select('title')
+  L138: if(records.length){const result=await supabase.from('community_challenges').insert(records);if(result.error)throw result.error}
+
+### frontend/src/components/CollectionStations.jsx (131 lines)
+  L39: const {data,error}=await supabase.from('collection_stations').select('*').order('created_at',{ascending:false})
+  L61: const {data:existing,error:lookupError}=await supabase.from('collection_stations').select('station_code').like('station_code',`${prefix}-%`)
+  L72: const {error}=await supabase.from('collection_stations').insert(record)
+  L84: const {error}=await supabase.from('collection_stations').update({is_active:next}).eq('station_code',station.station_code)
+
+### frontend/src/components/CommunityGroups.jsx (348 lines)
+  L32: const { data } = await supabase.from('member_profiles').select('*').eq('user_id', id).maybeSingle()
+  L39: const { data } = await supabase.storage.from(BUCKET).createSignedUrl(path, 3600)
+  L44: const { data: conversations, error } = await supabase.from('direct_conversations')
+  L47: const { data: hidden } = await supabase.from('hidden_conversations')
+  L54: supabase.from('direct_messages').select('message_text,created_at,attachment_path')
+  L64: const { data, error } = await supabase.from('stories').select('*').order('created_at', { ascending: false }).limit(100)
+  L75: const { data, error } = await supabase.from('direct_messages').select('*')
+  L102: const upload = await supabase.storage.from(BUCKET).upload(path, avatarFile, {contentType:avatarFile.type,upsert:false})
+  L106: const {error} = await supabase.from('member_profiles').update(updates).eq('user_id',uid)
+  L119: const { data, error } = await supabase.from('member_profiles').select('*')
+  L128: const { data: existing, error } = await supabase.from('direct_conversations').select('*')
+  L133: const result = await supabase.from('direct_conversations')
+  L138: await supabase.from('hidden_conversations').delete().eq('user_id', uid).eq('conversation_id', conversation.id)
+  L153: const { error } = await supabase.storage.from(BUCKET).upload(path, attachment, { contentType: attachment.type, upsert: false })
+  L156: const { error } = await supabase.from('direct_messages').insert({
+  L168: const { error } = await supabase.from('hidden_conversations').insert({ user_id: uid, conversation_id: item.id })
+  L178: const upload = await supabase.storage.from(BUCKET).upload(path, storyFile, { contentType: storyFile.type, upsert: false })
+  L180: const { error } = await supabase.from('stories').insert({
+  L193: const { data } = await supabase.from('story_views').select('id').eq('story_id', story.id).eq('viewer_id', uid)
+  L194: if (!data?.length) await supabase.from('story_views').insert({ story_id: story.id, viewer_id: uid })
+  L202: const { data: existing } = await supabase.from('direct_conversations').select('*')
+  L206: const result = await supabase.from('direct_conversations').insert({ user_one_id: uid, user_two_id: other }).select().single()
+  L210: const { error } = await supabase.from('direct_messages').insert({
+  L222: const { error } = await supabase.from('stories').delete().eq('id', story.id).eq('user_id', uid)
+  L318: supabase.storage.from(BUCKET).createSignedUrl(story.media_url, 3600)
+  L320: if (own) supabase.from('story_views').select('viewer_id').eq('story_id', story.id)
+  L340: supabase.storage.from(BUCKET).createSignedUrl(path, 3600)
+
+### frontend/src/components/EcoLoopAssistant.jsx (76 lines)
+  No matching operations found.
+
+### frontend/src/components/EcoLoopMarket.jsx (230 lines)
+  L35: supabase.from('market_listings').select('*').order('created_at',{ascending:false}),
+  L36: supabase.from('market_saved_listings').select('listing_id').eq('user_id',uid),
+  L37: supabase.from('member_profiles').select('*').eq('user_id',uid).limit(1)
+  L75: const {data,error}=await supabase.storage.from('community-media').createSignedUrl(path,3600)
+  L83: ?await supabase.from('market_saved_listings').delete().eq('user_id',uid).eq('listing_id',id)
+  L84: :await supabase.from('market_saved_listings').insert({user_id:uid,listing_id:id})
+  L106: const {error}=await supabase.storage.from('community-media').upload(path,file,{contentType:file.type||'image/jpeg',upsert:false})
+  L122: ?await supabase.from('market_listings').update(payload).eq('id',editing.id).eq('seller_id',uid)
+  L123: :await supabase.from('market_listings').insert({...payload,seller_id:uid})
+  L133: const {error}=await supabase.from('market_listings').delete().eq('id',editing.id).eq('seller_id',uid)
+  L135: await supabase.from('market_saved_listings').delete().eq('user_id',uid).eq('listing_id',editing.id)
+  L142: const {data:existing,error}=await supabase.from('direct_conversations').select('*').or(`and(user_one_id.eq.${uid},user_two_id.eq.${seller}),and(user_one_id.eq.${seller},user_two_id
+  L146: const created=await supabase.from('direct_conversations').insert({user_one_id:uid,user_two_id:seller}).select().single()
+  L150: await supabase.from('hidden_conversations').delete().eq('user_id',uid).eq('conversation_id',conversation.id)
+  L158: const {error}=await supabase.from('market_listing_reports').insert({listing_id:item.id,reporter_id:uid,reason,details})
+  L211: <label>Add photos<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e=>setPhotos(Array.from(e.target.files||[]).slice(0,5))}/></label>
+  L228: useEffect(()=>{let alive=true;supabase.storage.from('community-media').createSignedUrl(path,3600).then(({data})=>{if(alive)setUrl(data?.signedUrl||'')});return()=>{alive=false}},[p
+
+### frontend/src/components/EcoLoopNavigation.jsx (282 lines)
+  L39: .from('profiles')
+
+### frontend/src/components/EcoQuizzes.jsx (247 lines)
+  L28: const { data, error: err } = await supabase.from('quizzes')
+  L40: const { data, error: err } = await supabase.from('quiz_questions')
+
+### frontend/src/components/EnvironmentalImpact.jsx (68 lines)
+  L11: const {data,error}=await supabase.from('waste_contributions').select('material_type,weight,points,submitted_at').eq('verification_status','verified')
+
+### frontend/src/components/HomeDashboard.jsx (386 lines)
+  L42: .from('advertisements')
+  L74: supabase.from('advertisement_impressions').insert({
+  L100: .from('advertisement_reports')
+  L115: const { error } = await supabase.from('advertisement_reports').insert({
+  L130: .from('advertisement_reports')
+  L135: await supabase.from('advertisements').update({
+  L149: const { error } = await supabase.from('advertisement_clicks').insert({
+  L221: .from('individual_leaderboard')
+  L270: supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle(),
+  L271: supabase.from('waste_contributions')
+  L275: supabase.from('point_transactions').select('points').eq('user_id', user.id),
+
+### frontend/src/components/Leaderboard.jsx (99 lines)
+  L16: supabase.from('individual_leaderboard').select('*').order('universal_rank'),
+  L17: supabase.from('group_leaderboard').select('*').order('universal_rank')
+
+### frontend/src/components/LearnLibrary.jsx (443 lines)
+  L71: const { data } = await supabase.from('learning_completions')
+  L79: const { data: memberships } = await supabase.from('group_memberships')
+  L83: const { data } = await supabase.from('community_groups')
+  L89: const { data, error } = await supabase.from('learning_resources')
+  L96: const { data, error } = await supabase.from('learning_resources')
+  L102: const { data } = await supabase.from('learning_comments').select('*')
+  L126: let query = supabase.from('learning_completions').select('id')
+  L134: const result = await supabase.from('learning_completions').insert({
+  L157: let result = await supabase.from('learning_comments').insert(payload).select().single()
+  L160: result = await supabase.from('learning_comments').insert(payload).select().single()
+  L193: const { error } = await supabase.storage.from('learning-resources')
+  L198: const { error } = await supabase.from('learning_resources').insert({
+  L226: const { error } = await supabase.from('learning_resources')
+  L242: const { data, error } = await supabase.storage.from('learning-resources')
+
+### frontend/src/components/MyProfile.jsx (182 lines)
+  L24: const {data,error}=await supabase.from('member_profiles').select('*').eq('user_id',uid).maybeSingle()
+  L42: const {data:signed}=await supabase.storage.from(BUCKET).createSignedUrl(p.avatar_url,3600)
+  L58: const {data:matches,error:checkError}=await supabase.from('member_profiles').select('user_id').eq('username',username)
+  L66: const {error:uploadError}=await supabase.storage.from(BUCKET).upload(path,photo,{contentType:photo.type,upsert:false})
+  L79: const {error}=await supabase.from('member_profiles').upsert(payload,{onConflict:'user_id'})
+  L141: .from('community-media')
+  L146: .from('member_profiles')
+  L155: .from('community-media')
+
+### frontend/src/components/NotificationsCentre.jsx (148 lines)
+  L26: supabase.from('notifications').select('*').eq('user_id',uid).eq('is_announcement',false).order('created_at',{ascending:false}).limit(100),
+  L27: supabase.from('notifications').select('*').is('user_id',null).eq('is_announcement',true).order('created_at',{ascending:false}).limit(100),
+  L28: supabase.from('notification_reads').select('notification_id').eq('user_id',uid),
+  L29: supabase.from('waste_contributions').select('*').eq('user_id',uid).order('submitted_at',{ascending:false}).limit(20),
+  L30: supabase.from('group_memberships').select('*').eq('user_id',uid).order('created_at',{ascending:false}).limit(20)
+  L56: const {error}=await supabase.from('notification_reads').upsert({notification_id:id,user_id:uid},{onConflict:'notification_id,user_id'})
+  L65: const {error}=await supabase.from('notification_reads').upsert({notification_id:item.id,user_id:uid},{onConflict:'notification_id,user_id'})
+  L75: const query=supabase.from('notifications').delete().eq('id',item.id)
+  L85: const {error}=await supabase.from('notifications').insert({user_id:null,title:title.trim(),message:message.trim(),category,is_announcement:true,created_by:uid})
+
+### frontend/src/components/OriginalQuizBank.jsx (198 lines)
+  L56: .from('quizzes')
+  L68: .from('quizzes')
+  L94: .from('quiz_questions')
+  L107: .from('quiz_answer_keys')
+
+### frontend/src/components/QuizSubmissions.jsx (208 lines)
+  L36: let query = supabase.from('quiz_submissions').select('*').order('created_at', { ascending: false });
+  L79: ? await supabase.from('quiz_submissions').update({
+  L82: : await supabase.from('quiz_submissions').insert({ ...payload, user_id: userId });
+  L119: result = await supabase.from('quiz_submissions').update({
+
+### frontend/src/components/SystemDiagnostics.jsx (23 lines)
+  L11: const {error}=await supabase.from('profiles').select('id').limit(1)
+
+### frontend/src/components/VerifyContributions.jsx (34 lines)
+  L12: const {data,error}=await supabase.from('waste_contributions').select('*').eq('verification_status','pending').order('submitted_at',{ascending:true})
+  L20: const {data,error}=await supabase.from('waste_contributions').update({verification_status:'verified'}).eq('id',item.id).eq('verification_status','pending').select('id')
+
+### frontend/src/components/WasteContribution.jsx (100 lines)
+  L20: supabase.auth.getUser(),
+  L21: supabase.from('collection_stations').select('*').order('station_code')
+  L42: const {data:auth}=await supabase.auth.getUser()
+  L54: const {data,error}=await supabase.from('waste_contributions').insert(contribution).select('*').single()
+
+## REACT LIBRARIES
+
+### frontend/src/lib/adminPermissions.js (85 lines)
+  L20: const { data: { user }, error: authError } = await supabase.auth.getUser()
+  L24: .from('profiles')
+
+### frontend/src/lib/auth.js (56 lines)
+  L4: const { data, error } = await supabase.auth.signInWithPassword({
+  L26: const { data, error } = await supabase.auth.signUp({
+  L48: const { data, error } = await supabase.auth.getSession()
+  L54: const { error } = await supabase.auth.signOut()
+
+### frontend/src/lib/session.js (11 lines)
+  L4: const { data } = supabase.auth.onAuthStateChange(
+
+### frontend/src/lib/supabase.js (10 lines)
+  L1: import { createClient } from '@supabase/supabase-js'
+  L10: export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+
+## STREAMLIT MODULES
+
+### account_profiles.py (814 lines)
+  L156: supabase.storage.from_(MEDIA_BUCKET).upload(
+  L317: with st.form("ecoloop_account_profile_form"):
+  L319: uploaded_photo = st.file_uploader(
+  L390: submitted = st.form_submit_button(
+  L455: if st.button(
+  L464: if st.button(
+  L551: if st.button(
+  L675: if st.button("← Back to people"):
+  L721: if st.button(
+  L772: if st.button(
+
+### account_system.py (927 lines)
+  L159: supabase.auth.set_session(
+  L196: response = supabase.auth.set_session(
+  L238: supabase.auth.sign_out()
+  L328: response = supabase.auth.sign_up({
+  L403: response = supabase.auth.sign_in_with_password({
+  L693: if st.button(
+  L747: if st.button(
+  L815: if st.button(
+
+### action_gallery.py (2451 lines)
+  L450: supabase.storage.from_(BUCKET).remove(paths)
+  L470: supabase.storage.from_(BUCKET).upload(
+  L623: files = st.file_uploader(
+  L662: if st.button(
+  L811: if st.button(
+  L916: if st.button(
+  L1079: if st.button(
+  L1265: if st.button(
+  L1276: if st.button(
+  L1300: if st.button(
+  L1327: if st.button(
+  L1426: if st.button(
+  L1511: with st.form(
+  L1520: submitted = st.form_submit_button(
+  L1621: supabase.storage.from_(BUCKET).remove(safe_to_remove)
+  L1661: if st.button(
+  L1703: if st.button(
+  L1743: if st.button(
+  L1772: if st.button(
+  L1806: if st.button(
+  L1890: if st.button(
+  L1912: if st.button(
+  L1934: if st.button(
+  L1964: if st.button(
+  L2137: st.button(
+  L2145: st.button(
+  L2152: elif st.button(
+
+### ad_center.py (2106 lines)
+  L505: client.storage.from_(STORAGE_BUCKET).upload(
+  L1015: client.storage.from_(STORAGE_BUCKET).remove([
+  L2092: client.storage.from_(STORAGE_BUCKET).remove([
+
+### ad_center_ui.py (1404 lines)
+  L188: if st.button(
+  L209: if st.button(
+  L235: if st.button(
+  L269: if st.button(
+  L441: with st.form("create_advertisement_form"):
+  L452: uploaded_file = st.file_uploader(
+  L551: submitted = st.form_submit_button(
+  L920: if st.button(
+  L1006: with st.form("create_advertising_rate_form"):
+  L1041: create = st.form_submit_button(
+  L1158: if st.button(
+  L1191: with st.form("public_advertiser_enquiry_form"):
+  L1205: submitted = st.form_submit_button(
+
+### admin_studio.py (1064 lines)
+  L352: if st.button("Save Role Changes", type="primary", use_container_width=True):
+  L397: if st.button("Approve", key=f"approve_learning_{material_id}_{index}"):
+  L412: if st.button("Reject", key=f"reject_learning_{material_id}_{index}"):
+  L429: with st.form("admin_add_reading_material"):
+  L438: uploaded_file = st.file_uploader(
+  L442: submitted = st.form_submit_button(
+  L461: supabase.storage.from_("learning-resources").upload(
+  L523: with st.form("admin_create_quiz_question"):
+  L538: submitted = st.form_submit_button(
+  L641: if st.button(
+  L661: if st.button(
+  L776: with st.form("admin_add_global_station"):
+  L806: submitted = st.form_submit_button(
+  L895: if st.button(
+  L912: if st.button(
+
+### ai_assistant.py (684 lines)
+  L639: if st.button(
+
+### challenges.py (1238 lines)
+  L400: supabase.storage.from_(
+  L474: with st.form("create_community_challenge_form"):
+  L521: submitted = st.form_submit_button(
+  L610: with st.form(
+  L692: resubmit = st.form_submit_button(
+  L989: if st.button(
+  L1125: with st.form(
+  L1143: uploaded_file = st.file_uploader(
+  L1149: submit_button = st.form_submit_button(
+  L1208: if st.button(
+
+### cleanup_action_gallery.py (18 lines)
+  L16: result = supabase.storage.from_("action-gallery").remove(files)
+
+### collection_stations.py (628 lines)
+  L331: st.download_button(
+  L341: if st.button(
+  L372: if st.button(
+  L421: with st.form("global_collection_station_form"):
+  L485: submitted = st.form_submit_button(
+
+### community_groups.py (1825 lines)
+  L20: auth_user = supabase.auth.get_user().user
+  L200: result = supabase.storage.from_(BUCKET).create_signed_url(
+  L219: return supabase.storage.from_(BUCKET).get_public_url(
+  L230: current_user = supabase.auth.get_user().user
+  L252: supabase.storage.from_(BUCKET).upload(
+  L451: if st.button(
+  L476: if st.button(
+  L715: st.button(
+  L747: st.button(
+  L799: if st.button(
+  L811: avatar_file = st.file_uploader(
+  L841: if st.button(
+  L897: if st.button(
+  L908: if st.button(
+  L921: if st.button(
+  L938: if st.button(
+  L959: if st.button(
+  L1055: attachment_file = st.file_uploader(
+  L1061: if st.button(
+  L1166: if st.button(
+  L1219: if st.button(
+  L1229: if st.button(
+  L1291: if st.button(
+  L1308: if st.button(
+  L1316: if st.button(
+  L1343: if st.button(
+  L1368: if st.button(
+  L1400: story_file = st.file_uploader(
+  L1411: if st.button(
+  L1526: if st.button(
+  L1546: if st.button(
+  L1659: if st.button(
+  L1679: if st.button(
+  L1710: if st.button(
+  L1746: if st.button(
+
+### eco_quizzes.py (1314 lines)
+  L274: if st.button(
+  L407: if st.button(
+  L424: with st.form("eco_quiz_answer_form"):
+  L452: submitted = st.form_submit_button(
+  L529: with st.form("eco_create_quiz_form"):
+  L599: submitted = st.form_submit_button(
+  L720: if st.button(
+  L775: with st.form(f"edit_quiz_form_{edit_id}"):
+  L892: save_changes = st.form_submit_button(
+  L947: if st.button(
+  L1057: if st.button(
+  L1085: if st.button(
+  L1251: if st.button(
+  L1276: if st.button("← Back to Eco Quizzes"):
+
+### ecoloop_market.py (1733 lines)
+  L42: auth_user = supabase.auth.get_user().user
+  L248: result = supabase.storage.from_(BUCKET).create_signed_url(
+  L261: return supabase.storage.from_(BUCKET).get_public_url(
+  L274: current_user = supabase.auth.get_user().user
+  L293: supabase.storage.from_(BUCKET).upload(
+  L404: if st.button(
+  L426: if st.button(
+  L789: st.button(
+  L962: if st.button(
+  L974: if st.button(
+  L982: if st.button(
+  L1003: st.button(
+  L1079: if st.button(
+  L1090: if st.button(
+  L1101: if st.button(
+  L1126: if st.button(
+  L1174: with st.form("market_listing_form", clear_on_submit=False):
+  L1310: photos = st.file_uploader(
+  L1330: submitted = st.form_submit_button(
+  L1457: st.button(
+  L1490: if st.button(
+  L1499: if st.button(
+  L1508: if st.button(
+  L1638: if st.button(
+
+### explore_learn.py (1984 lines)
+  L749: if st.button(
+  L916: st.button(
+  L941: if st.button(
+  L1115: if st.button(
+  L1137: if st.button(
+  L1155: if st.button(
+  L1246: if st.button(
+  L1336: if st.button(
+  L1459: st.download_button(
+  L1509: with st.form(
+  L1534: uploaded_file = st.file_uploader(
+  L1539: submitted = st.form_submit_button(
+  L1591: supabase.storage.from_(
+  L1697: st.download_button(
+  L1713: if st.button(
+  L1737: if st.button(
+  L1847: if st.button(
+  L1869: if st.button(
+
+### home_dashboard.py (1443 lines)
+  L629: if st.button(
+  L812: if st.button(
+  L860: if st.button(
+  L916: if st.button(
+  L927: if st.button(
+  L1043: if st.button(
+  L1166: if st.button(
+  L1174: if st.button(
+  L1377: if st.button(
+  L1388: if st.button(
+  L1399: if st.button(
+  L1425: if st.button(
+
+### notifications.py (949 lines)
+  L467: with st.form(
+  L497: publish = st.form_submit_button(
+  L649: if st.button(
+  L750: if st.button(
+  L798: if st.button(
+  L822: if st.button(
+  L857: if st.button(
+  L874: if st.button(
+
+### points_system.py (100 lines)
+  No matching operations found.
+
+### profile.py (512 lines)
+  L49: return supabase.storage.from_(BUCKET).get_public_url(str(avatar))
+  L100: current_user = supabase.auth.get_user().user
+  L117: supabase.storage.from_(BUCKET).upload(
+  L220: return st.button(
+  L384: with st.form("ecoloop_profile_form", clear_on_submit=False):
+  L450: uploaded_photo = st.file_uploader(
+  L456: save_button = st.form_submit_button(
+
+### streamlit_app.py (5121 lines)
+  L200: response = supabase.auth.set_session(
+  L227: supabase.auth.sign_out()
+  L1531: if st.button(
+  L1539: if st.button(
+  L1547: if st.button(
+  L1555: if st.button(
+  L1567: if st.button(
+  L1575: if st.button(
+  L1591: if st.button(
+  L1602: if st.button(
+  L1814: if st.button(
+  L1916: if st.button(
+  L1943: if st.button(
+  L1955: if st.button(
+  L2010: with st.form("ecoloop_login_form"):
+  L2023: submitted = st.form_submit_button(
+  L2036: response = supabase.auth.sign_in_with_password({
+  L2077: if st.button(
+  L2088: supabase.auth.reset_password_for_email(
+  L2105: if st.button(
+  L2131: with st.form("ecoloop_registration_form"):
+  L2155: submitted = st.form_submit_button(
+  L2177: response = supabase.auth.sign_up({
+  L2223: if st.button("Go to Login", use_container_width=True):
+  L2242: current_user = supabase.auth.get_user().user
+  L2460: st.download_button(
+  L2584: with st.form("record_waste_form"):
+  L2617: submitted = st.form_submit_button(
+  L2738: if st.button(
+  L3117: if st.button(
+  L3558: if st.button(
+  L3671: if st.button(
+  L3752: if st.button(
+  L3767: with st.form(
+  L3779: submitted = st.form_submit_button(
+  L4003: if st.button(
+  L4372: if st.button(
+  L5000: if st.button(
+  L5106: current_user = supabase.auth.get_user().user
+
+### user_feedback.py (78 lines)
+  No matching operations found.
+
+## SUPABASE FILES
