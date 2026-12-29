@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { MAIN_NAVIGATION, SECTION_DETAILS, PAGE_DETAILS } from '../data/navigation'
 import AdSlot from './AdSlot'
+import QuizSubmissions from './QuizSubmissions'
+import EcoQuizzes from './EcoQuizzes'
+import HomeDashboard from './HomeDashboard'
+import LearnLibrary from './LearnLibrary'
 import './EcoLoopNavigation.css'
 
 export default function EcoLoopNavigation({ user, onSignOut }) {
@@ -99,16 +103,12 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
     <main className="eco-app">
       <header className="eco-app-header">
         <div className="eco-brand">
-          <img src="/ecoloop-icon-512.png" alt="EcoLoop icon" />
+          <img src="/IMG-20261028-WA0000.jpg" alt="EcoLoop icon" />
           <div>
             <strong>EcoLoop</strong>
             <span>Powered by Next Gen Impact Hub (NGIH)</span>
             <span>Turning everyday environmental action into measurable community impact.</span>
           </div>
-        </div>
-        <div className="eco-user-controls">
-          <span>{displayName}</span>
-          <button type="button" onClick={onSignOut}>Sign out</button>
         </div>
       </header>
 
@@ -120,8 +120,6 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
             <h1>♻️ Welcome to EcoLoop</h1>
             <p>Turning everyday environmental action into measurable community impact.</p>
           </section>
-
-          <AdSlot placement="home" user={user} onNavigate={navigateTo} />
 
           <section className="eco-navigation">
             <h2>Explore EcoLoop</h2>
@@ -139,6 +137,8 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
               ))}
             </div>
           </section>
+
+          <HomeDashboard user={user} navigateTo={navigateTo} />
         </>
       )}
 
@@ -216,19 +216,27 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
             <AdSlot placement="ecoloop_market" user={user} onNavigate={navigateTo} />
           )}
 
-          <div className="eco-module-connection-notice">
-            <strong>{page}</strong>
-            <p>
-              The navigation now opens this page separately. Its original
-              feature operations still need to be connected to this React
-              frontend; the existing Streamlit application and its data
-              remain unchanged.
-            </p>
-          </div>
+          {page === 'Explore & Learn' ? (
+          <LearnLibrary user={user} role={role} />
+        ) : page === 'Eco Quizzes' ? (
+            <>
+              <EcoQuizzes user={{ ...user, role }} />
+              <QuizSubmissions user={{ ...user, role }} />
+            </>
+          ) : (
+            <div className="eco-module-connection-notice">
+              <strong>{page}</strong>
+              <p>This section is awaiting its original feature connection.</p>
+            </div>
+          )}
         </section>
       )}
 
       <footer className="eco-app-footer">
+        <div className="eco-footer-logos">
+          <img src="/IMG-20261028-WA0000.jpg" alt="Next Gen Impact Hub logo" />
+          <img src="/ecoloop-icon-512.png" alt="EcoLoop icon" />
+        </div>
         <strong>♻️ EcoLoop</strong>
         <span>Powered by Next Gen Impact Hub (NGIH)</span>
         <span>Designed by Munashe Roy Mutopa — Founder &amp; General Coordinator</span>
