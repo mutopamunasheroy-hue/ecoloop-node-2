@@ -5,6 +5,18 @@ import AdSlot from './AdSlot'
 import EcoQuizzes from './EcoQuizzes'
 import HomeDashboard from './HomeDashboard'
 import LearnLibrary from './LearnLibrary'
+import AdCenter from './AdCenter'
+import AboutNGIH from './AboutNGIH'
+import SystemDiagnostics from './SystemDiagnostics'
+import AdminStudio from './AdminStudio'
+import EnvironmentalImpact from './EnvironmentalImpact'
+import CollectionStations from './CollectionStations'
+import NotificationsCentre from './NotificationsCentre'
+import EcoLoopMarket from './EcoLoopMarket'
+import VerifyContributions from './VerifyContributions'
+import MyProfile from './MyProfile'
+import WasteContribution from './WasteContribution'
+import EcoLoopAssistant from './EcoLoopAssistant'
 import ActionGallery from './ActionGallery'
 import CommunityGroups from './CommunityGroups'
 import Challenges from './Challenges'
@@ -32,8 +44,9 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
         if (error) throw error
 
         if (active && data) {
+          const { data: isPrimary } = await supabase.rpc('is_primary_super_admin')
           setRole(data.role || 'user')
-          setProfile(data)
+          setProfile({ ...data, is_primary_super_admin: isPrimary === true })
         }
       } catch (error) {
         console.error('Could not load EcoLoop profile:', error)
@@ -81,6 +94,17 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
   }
 
   function openPage(name) {
+    const currentRole = String(role || 'user').toLowerCase()
+    const isAdminRole = ['admin', 'super_admin', 'super_user'].includes(currentRole)
+    const canManageAds = ['super_admin', 'super_user'].includes(currentRole)
+
+    if (
+      ['Verify Contributions', 'System Diagnostics', 'Admin Studio'].includes(name)
+      && !isAdminRole
+    ) return
+
+    if (name === 'Ad Center' && !canManageAds) return
+
     setPage(name)
   }
 
@@ -158,20 +182,13 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
             ← Back to Home
           </button>
 
-          {section === 'Community' && (
-            <AdSlot placement="community" user={user} onNavigate={navigateTo} />
-          )}
-          {section === 'Learn & Grow' && (
-            <AdSlot placement="learn_grow" user={user} onNavigate={navigateTo} />
-          )}
-          {section === 'EcoLoop Market' && (
-            <AdSlot placement="ecoloop_market" user={user} onNavigate={navigateTo} />
-          )}
 
           <h2 className="eco-subsection-heading">Explore this section</h2>
 
           <div className="eco-subsection-grid">
-            {(activeItem?.pages || []).map(name => {
+            {(activeItem?.pages || [])
+              .filter(name => name !== 'Ad Center' || ['super_admin', 'super_user'].includes(String(role).toLowerCase()))
+              .map(name => {
               const details = PAGE_DETAILS[name] || {}
               const displayName = name === 'Community Groups' ? 'EcoLoop Connect' : name
 
@@ -219,20 +236,25 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
             <AdSlot placement="ecoloop_market" user={user} onNavigate={navigateTo} />
           )}
 
-          {page === 'Leaderboard' ? (
-            <Leaderboard onBack={backToSection} />
-          ) : page === 'Action Gallery' ? (
-            <ActionGallery user={{ ...user, role }} role={role} />
-          ) : page === 'Explore & Learn' ? (
-          <LearnLibrary user={user} role={role} />
-        ) : page === 'Eco Quizzes' ? (
-            <EcoQuizzes user={{ ...user, role }} />
-          ) : (
-            <div className="eco-module-connection-notice">
-              <strong>{page}</strong>
-              <p>This section is awaiting its original feature connection.</p>
-            </div>
-          )}
+          {page === 'Leaderboard' ? <Leaderboard onBack={backToSection} /> :
+          page === 'Action Gallery' ? <ActionGallery user={{...user,role}} role={role} /> :
+          page === 'Explore & Learn' ? <LearnLibrary user={user} role={role} /> :
+          page === 'Eco Quizzes' ? <><EcoQuizzes user={{...user,role}} /></> :
+          ['EcoLoop Nodes','Collection Management'].includes(page) ? <CollectionStations user={user} role={role} /> :
+          page === 'Record Waste' ? <WasteContribution user={user} role={role} /> :
+          page === 'Environmental Impact' ? <EnvironmentalImpact user={user} role={role} /> :
+          page === 'Community Groups' ? <CommunityGroups user={user} role={role} /> :
+          page === 'Challenges' ? <Challenges user={user} role={role} /> :
+          page === 'Notifications Centre' ? <NotificationsCentre user={user} role={role} /> :
+          ['Browse Market','Create Listing','My Listings','Saved Listings','Wanted Materials'].includes(page) ? <EcoLoopMarket user={user} role={role} page={page} /> :
+          page === 'EcoLoop Assistant' ? <EcoLoopAssistant user={user} role={role} /> :
+          page === 'My Profile' ? <MyProfile user={user} role={role} /> :
+          page === 'About NGIH' ? <AboutNGIH /> :
+          page === 'Verify Contributions' ? <VerifyContributions user={user} role={role} /> :
+          page === 'System Diagnostics' ? <SystemDiagnostics user={user} role={role} /> :
+          page === 'Admin Studio' ? <AdminStudio user={user} role={role} profile={profile} /> :
+          page === 'Ad Center' ? <AdCenter user={user} role={role} profile={profile} /> :
+          <div className="eco-module-connection-notice"><strong>{page}</strong><p>This feature has no matching React component yet.</p></div>}
         </section>
       )}
 
