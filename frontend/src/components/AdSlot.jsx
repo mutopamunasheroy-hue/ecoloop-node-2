@@ -36,7 +36,7 @@ export default function AdSlot({
 }) {
   const userKey = String(user?.id || 'public')
   const dismissedKey = `ecoloop_ads_dismissed_${userKey}_${placement}`
-  const fallbackKey = `ecoloop_ad_fallback_dismissed_${userKey}`
+  const fallbackKey = `ecoloop_ad_fallback_dismissed_${userKey}_${placement}`
 
   const [dismissed, setDismissed] = useState(() => readSession(dismissedKey))
   const [seen, setSeen] = useState([])
@@ -48,11 +48,14 @@ export default function AdSlot({
   const [message, setMessage] = useState('')
   const [skipAvailable, setSkipAvailable] = useState(false)
   const [refresh, setRefresh] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
 
   useEffect(() => {
     let active = true
 
     async function loadAdvertisement() {
+      if (active) { setLoading(true); setLoadFailed(false) }
       try {
         const now = new Date().toISOString()
 
@@ -93,7 +96,9 @@ export default function AdSlot({
         if (active) setAdvertisement(selected)
       } catch (error) {
         console.error(`EcoLoop ${placement} advertisement failed to load:`, error)
-        if (active) setAdvertisement(null)
+        if (active) { setAdvertisement(null); setLoadFailed(true) }
+      } finally {
+        if (active) setLoading(false)
       }
     }
 
@@ -121,20 +126,6 @@ export default function AdSlot({
       })
   }, [advertisement, placement, user?.id])
 
-  useEffect(() => {
-    if (!advertisement) return
-    const format = String(advertisement.format || advertisement.creative_format || 'image').toLowerCase()
-
-    if (format !== 'image') return
-
-    const timer = setTimeout(() => {
-      setSeen(current => [...current, String(advertisement.id)])
-      setAdvertisement(null)
-      setRefresh(value => value + 1)
-    }, 5000)
-
-    return () => clearTimeout(timer)
-  }, [advertisement])
 
   function dismissAdvertisement() {
     if (!advertisement) return
@@ -231,8 +222,10 @@ export default function AdSlot({
     setMessage('Thank you. Your report has been submitted.')
   }
 
+  if (loading) return null
+
   if (!advertisement) {
-    if (placement !== 'home' || !showFallback || fallbackDismissed) {
+    if (loadFailed || fallbackDismissed) {
       return null
     }
 
