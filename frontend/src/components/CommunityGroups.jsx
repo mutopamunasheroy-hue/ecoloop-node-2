@@ -253,8 +253,7 @@ export default function CommunityGroups({ user }) {
           { type }
         )
         setAttachment(audioFile)
-        setMessage('')
-        setNotice('Voice recording ready. Preview it below and send when ready.')
+        setNotice('Voice recording ready. Preview it, add a written message if you want, then send.')
         stream.getTracks().forEach(track => track.stop())
         streamRef.current = null
         recorderRef.current = null
@@ -499,7 +498,9 @@ export default function CommunityGroups({ user }) {
         </button>
         {attachment && <small>{attachment.name}</small>}
         {attachment?.type?.startsWith('audio/') && <audio controls src={URL.createObjectURL(attachment)} />}
-        <button className="connect-primary" disabled={busy || (!message.trim() && !attachment)} onClick={sendMessage}>➤ Send message</button>
+        <button className="connect-primary" disabled={busy || (!message.trim() && !attachment)} onClick={sendMessage}>
+          {busy ? 'Sending...' : attachment?.type?.startsWith('audio/') ? '➤ Send voice message' : '➤ Send message'}
+        </button>
       </>}
 
 
