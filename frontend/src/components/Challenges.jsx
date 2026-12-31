@@ -14,7 +14,8 @@ const starters = [
 
 export default function Challenges({ user, role = user?.role || 'user' }) {
   const uid = user?.id
-  const admin = ['admin','super_admin','super_user'].includes(String(role).toLowerCase())
+  const roleKey = String(role || '').trim().toLowerCase().replace(/[ -]+/g, '_')
+  const admin = ['admin','administrator','super_admin','super_user','supervisor','coordinator'].includes(roleKey)
   const [challenges,setChallenges] = useState([])
   const [participations,setParticipations] = useState([])
   const [submissions,setSubmissions] = useState([])
@@ -24,6 +25,7 @@ export default function Challenges({ user, role = user?.role || 'user' }) {
   const [notice,setNotice] = useState('')
   const [busy,setBusy] = useState(false)
   const [pending,setPending] = useState([])
+  const [pendingReviews,setPendingReviews] = useState([])
   const [form,setForm] = useState({title:'',description:'',type:'both',target:1,reward:100,start:'',end:''})
   const [edit,setEdit] = useState(null)
   const [progress,setProgress] = useState({})
@@ -31,16 +33,57 @@ export default function Challenges({ user, role = user?.role || 'user' }) {
   const [feedback,setFeedback] = useState({})
 
   async function load() {
-    const [a,b,c,d,e] = await Promise.all([
+    const [a,b,c,d,e,f] = await Promise.all([
       supabase.from('community_challenges').select('*').eq('is_active',true).eq('approval_status','approved').order('created_at',{ascending:false}),
       uid ? supabase.from('challenge_participants').select('*').eq('user_id',uid) : Promise.resolve({data:[]}),
       uid ? supabase.from('challenge_submissions').select('*').eq('user_id',uid).order('created_at',{ascending:false}) : Promise.resolve({data:[]}),
       uid ? supabase.from('community_challenges').select('*').eq('submitted_by',uid).order('created_at',{ascending:false}) : Promise.resolve({data:[]}),
-      admin && uid ? supabase.from('community_challenges').select('*').eq('approval_status','pending').order('created_at',{ascending:false}) : Promise.resolve({data:[]})
+      admin && uid ? supabase.from('community_challenges').select('*').eq('approval_status','pending').order('created_at',{ascending:false}) : Promise.resolve({data:[]}),
+      admin && uid ? supabase.from('challenge_submissions').select('*').eq('status','pending').order('created_at',{ascending:true}) : Promise.resolve({data:[]})
     ])
-    for (const x of [a,b,c,d,e]) if (x.error) throw x.error
+    for (const x of [a,b,c,d,e,f]) if (x.error) throw x.error
+
+    const reviewRows = f.data || []
+    let reviewParticipants = []
+    let reviewChallenges = []
+
+    if (reviewRows.length) {
+      const participantIds = [...new Set(reviewRows.map(x => x.participant_id).filter(Boolean))]
+      if (participantIds.length) {
+        const result = await supabase.from('challenge_participants').select('*').in('id', participantIds)
+        if (result.error) throw result.error
+        reviewParticipants = result.data || []
+      }
+
+      const challengeIds = [...new Set(reviewParticipants.map(x => x.challenge_id).filter(Boolean))]
+      if (challengeIds.length) {
+        const result = await supabase.from('community_challenges').select('id,title,points_reward,target_quantity').in('id', challengeIds)
+        if (result.error) throw result.error
+        reviewChallenges = result.data || []
+      }
+    }
+
+    const participantMap = new Map(reviewParticipants.map(x => [String(x.id), x]))
+    const challengeMap = new Map(reviewChallenges.map(x => [String(x.id), x]))
+
+    const enrichedReviews = await Promise.all(reviewRows.map(async submission => {
+      let evidenceUrl = null
+      if (submission.evidence_url) {
+        const signed = await supabase.storage.from('challenge-evidence').createSignedUrl(submission.evidence_url, 3600)
+        if (!signed.error) evidenceUrl = signed.data?.signedUrl || null
+      }
+      const participant = participantMap.get(String(submission.participant_id))
+      return {
+        ...submission,
+        participant,
+        challenge: participant ? challengeMap.get(String(participant.challenge_id)) : null,
+        evidenceUrl
+      }
+    }))
+
     setChallenges(a.data||[]); setParticipations(b.data||[])
     setSubmissions(c.data||[]); setMine(d.data||[]); setPending(e.data||[])
+    setPendingReviews(enrichedReviews)
   }
 
   useEffect(() => { load().catch(e=>setNotice(e.message)) },[uid,admin])
@@ -122,6 +165,64 @@ export default function Challenges({ user, role = user?.role || 'user' }) {
     }catch(e){setNotice(e.message)}finally{setBusy(false)}
   }
 
+  async function reviewSubmission(submission, decision) {
+    const note = feedback[`progress-${submission.id}`] || ''
+    if (decision === 'rejected' && !note.trim()) {
+      setNotice('Please provide a reason when rejecting challenge progress.')
+      return
+    }
+    if (!submission.participant || !submission.challenge) {
+      setNotice('The participant or challenge record could not be found. This submission was not changed.')
+      return
+    }
+
+    setBusy(true)
+    try {
+      const reviewed = await supabase
+        .from('challenge_submissions')
+        .update({
+          status: decision,
+          review_feedback: note.trim() || null
+        })
+        .eq('id', submission.id)
+        .eq('status', 'pending')
+        .select('id')
+        .maybeSingle()
+
+      if (reviewed.error) throw reviewed.error
+      if (!reviewed.data) {
+        setNotice('This submission has already been reviewed. Refreshing the review list.')
+        await load()
+        return
+      }
+
+      if (decision === 'approved') {
+        const participant = submission.participant
+        const challenge = submission.challenge
+        const newProgress = Number(participant.progress || 0) + Number(submission.progress_amount || 0)
+        const target = Number(challenge.target_quantity || 0)
+        const updated = await supabase
+          .from('challenge_participants')
+          .update({
+            progress: newProgress,
+            completed: target > 0 ? newProgress >= target : false
+          })
+          .eq('id', participant.id)
+
+        if (updated.error) throw updated.error
+      }
+
+      setNotice(decision === 'approved'
+        ? 'Challenge progress approved and verified progress updated.'
+        : 'Challenge progress rejected. The participant can see your feedback.')
+      await load()
+    } catch (e) {
+      setNotice(`Could not review this submission: ${e.message}`)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function publishStarters() {
     setBusy(true)
     try{
@@ -198,6 +299,30 @@ export default function Challenges({ user, role = user?.role || 'user' }) {
         <small>Submitted by: {c.submitted_by}</small>
         <textarea placeholder="Feedback to creator (required for changes or rejection)" value={feedback[c.id]||''} onChange={e=>setFeedback(old=>({...old,[c.id]:e.target.value}))}/>
         <div className="challenge-actions"><button disabled={busy} onClick={()=>review(c,'approved')}>Approve</button><button disabled={busy} onClick={()=>review(c,'changes_requested')}>Request Changes</button><button disabled={busy} onClick={()=>review(c,'rejected')}>Reject</button></div>
+      </article>)}
+    </details>}
+
+    {admin&&<details className="challenge-panel" open>
+      <summary>🧾 Challenge Progress Reviews ({pendingReviews.length})</summary>
+      <p>Review participants' submitted challenge activities and evidence here. This is separate from approving newly created challenges.</p>
+      {!pendingReviews.length && <p>There are no participant progress submissions awaiting review.</p>}
+      {pendingReviews.map(submission => <article className="challenge-card" key={submission.id}>
+        <h3>{submission.challenge?.title || 'Challenge progress submission'}</h3>
+        <Status status="pending" text="Awaiting progress verification"/>
+        <p><strong>Participant:</strong> {submission.user_id}</p>
+        <p><strong>Progress submitted:</strong> {submission.progress_amount}</p>
+        <p>{submission.description}</p>
+        {submission.evidenceUrl && <a href={submission.evidenceUrl} target="_blank" rel="noreferrer">View uploaded evidence</a>}
+        {submission.evidence_url && !submission.evidenceUrl && <p>Evidence file is attached, but its preview link could not be generated.</p>}
+        <textarea
+          placeholder="Feedback (required when rejecting)"
+          value={feedback[`progress-${submission.id}`] || ''}
+          onChange={e => setFeedback(old => ({...old,[`progress-${submission.id}`]:e.target.value}))}
+        />
+        <div className="challenge-actions">
+          <button disabled={busy} onClick={() => reviewSubmission(submission,'approved')}>Approve Progress</button>
+          <button disabled={busy} onClick={() => reviewSubmission(submission,'rejected')}>Reject Progress</button>
+        </div>
       </article>)}
     </details>}
 
