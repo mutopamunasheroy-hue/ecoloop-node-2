@@ -165,7 +165,7 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
             </div>
           </section>
 
-          <HomeDashboard user={user} navigateTo={navigateTo} />
+          <HomeDashboard user={user} navigateTo={navigateTo} onSignOut={onSignOut} />
         </>
       )}
 

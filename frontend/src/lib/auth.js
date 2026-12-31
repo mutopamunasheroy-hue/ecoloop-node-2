@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { clearLastActivity } from './sessionTimeout'
 
 export async function signIn(email, password) {
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -51,6 +52,7 @@ export async function restoreSession() {
 }
 
 export async function signOut() {
+  clearLastActivity()
   const { error } = await supabase.auth.signOut()
   if (error) throw error
 }

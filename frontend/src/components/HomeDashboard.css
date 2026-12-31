@@ -70,3 +70,14 @@
   .eco-home-metrics article { padding:10px; }
   .eco-home-actions { grid-template-columns:1fr; }
 }
+
+.eco-home-welcome .eco-home-signout {
+  margin-top: 18px;
+  background: #fff;
+  color: #176B45;
+  border: 1px solid rgba(255,255,255,.7);
+  cursor: pointer;
+}
+.eco-home-welcome .eco-home-signout:hover {
+  background: #E7F0E2;
+}
