@@ -8,6 +8,10 @@ export default function CommunityGroups({ user }) {
   const uid = user?.id
   const [tab, setTab] = useState('EcoLoop Connect')
   const [profile, setProfile] = useState(null)
+  const [profileView, setProfileView] = useState(null)
+  const [avatarFile, setAvatarFile] = useState(null)
+  const [profileForm, setProfileForm] = useState({display_name:'',bio:'',location:'',interests:''})
+  const [hideTarget, setHideTarget] = useState(null)
   const [search, setSearch] = useState('')
   const [members, setMembers] = useState([])
   const [chats, setChats] = useState([])
@@ -88,6 +92,27 @@ export default function CommunityGroups({ user }) {
     if (chat) loadMessages(chat).catch(e => setNotice(e.message))
   }, [chat?.id])
 
+  async function saveCommunityProfile() {
+    setBusy(true)
+    try {
+      const updates = {...profileForm}
+      if (avatarFile) {
+        const ext = avatarFile.name.split('.').pop().toLowerCase()
+        const path = `${uid}/avatars/${crypto.randomUUID()}.${ext}`
+        const upload = await supabase.storage.from(BUCKET).upload(path, avatarFile, {contentType:avatarFile.type,upsert:false})
+        if (upload.error) throw upload.error
+        updates.avatar_url = path
+      }
+      const {error} = await supabase.from('member_profiles').update(updates).eq('user_id',uid)
+      if (error) throw error
+      const updated = await getProfile(uid)
+      setProfile(updated)
+      setAvatarFile(null)
+      setNotice('Community profile updated.')
+    } catch(e) { setNotice(e.message) }
+    finally { setBusy(false) }
+  }
+
   async function findMembers(value) {
     setSearch(value)
     if (value.trim().length < 2) { setMembers([]); return }
@@ -142,7 +167,7 @@ export default function CommunityGroups({ user }) {
   async function hideChat(item) {
     const { error } = await supabase.from('hidden_conversations').insert({ user_id: uid, conversation_id: item.id })
     if (error) setNotice(error.message)
-    else { setChat(null); await loadChats() }
+    else { setHideTarget(null); setChat(null); await loadChats(); setNotice('Chat removed from your list.') }
   }
 
   async function postStory() {
@@ -210,19 +235,32 @@ export default function CommunityGroups({ user }) {
       </div>
 
       {tab === 'EcoLoop Connect' && !chat && <>
-        <div className="connect-profile-card"><strong>My Profile</strong><p>{name(profile)}</p><small>{profile?.bio || 'View and edit your community profile information.'}</small></div>
+        <div className="connect-profile-card">
+          <MemberAvatar path={profile?.avatar_url}/>
+          <strong>{name(profile)}</strong>
+          <p>{profile?.bio || 'Your EcoLoop community profile.'}</p>
+          <details>
+            <summary>Edit my profile</summary>
+            <label>Display name<input value={profileForm.display_name || profile?.display_name || ''} onChange={e => setProfileForm(v => ({...v,display_name:e.target.value}))}/></label>
+            <label>About<textarea value={profileForm.bio || profile?.bio || ''} onChange={e => setProfileForm(v => ({...v,bio:e.target.value}))}/></label>
+            <label>Location<input value={profileForm.location || profile?.location || ''} onChange={e => setProfileForm(v => ({...v,location:e.target.value}))}/></label>
+            <label>Interests<input value={profileForm.interests || profile?.interests || ''} onChange={e => setProfileForm(v => ({...v,interests:e.target.value}))}/></label>
+            <label>Upload profile picture<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setAvatarFile(e.target.files?.[0] || null)}/></label>
+            <button className="connect-primary" disabled={busy} onClick={saveCommunityProfile}>Save Profile</button>
+          </details>
+        </div>
         <details className="connect-find"><summary>＋ Find people</summary><p>Find EcoLoop members by username and start a private conversation.</p>
           <input value={search} onChange={e => findMembers(e.target.value)} placeholder="Search by username..." />
-          {members.map(p => <div className="connect-member" key={p.user_id}><div><strong>{name(p)}</strong><small>{p.bio || p.location || 'EcoLoop member'}</small></div><button disabled={busy} onClick={() => openChat(p.user_id)}>Message</button></div>)}
+          {members.map(p => <div className="connect-member" key={p.user_id}><MemberAvatar path={p.avatar_url}/><div><strong>{name(p)}</strong><small>{p.bio || p.location || 'EcoLoop member'}</small></div><button onClick={() => setProfileView(p)}>View profile</button><button disabled={busy} onClick={() => openChat(p.user_id)}>Message</button></div>)}
         </details>
         <h3>Recent conversations</h3>
         {!chats.length && <p className="connect-empty">Your conversations will appear here. Use Find people above to start connecting.</p>}
-        {chats.map(c => <div className="connect-chat-row" key={c.id}><button className="connect-chat-open" onClick={() => setChat(c)}><strong>{name(c.profile)}</strong><span>{c.latest?.message_text || (c.latest?.attachment_path ? '📎 Attachment' : 'Start a conversation')}</span></button><button className="connect-hide" onClick={() => hideChat(c)} aria-label="Hide conversation">⋮</button></div>)}
+        {chats.map(c => <div className="connect-chat-row" key={c.id}><MemberAvatar path={c.profile?.avatar_url}/><button className="connect-chat-open" onClick={() => setChat(c)}><strong>{name(c.profile)}</strong><span>{c.latest?.message_text || (c.latest?.attachment_path ? '📎 Attachment' : 'Start a conversation')}</span></button><button className="connect-hide" onClick={() => setHideTarget(c)} aria-label="Hide conversation">⋮</button>{hideTarget?.id === c.id && <div className="connect-confirm"><p>Hide your conversation with {name(c.profile)}? This only removes it from your account.</p><button onClick={() => hideChat(c)}>Confirm</button><button onClick={() => setHideTarget(null)}>Cancel</button></div>}</div>)}
       </>}
 
       {tab === 'EcoLoop Connect' && chat && <>
         <button className="connect-back" onClick={() => { setChat(null); loadChats() }}>← Back to conversations</button>
-        <h3>{name(chat.profile)}</h3><p className="connect-subtitle">Your private conversation</p>
+        <div className="connect-profile-card"><MemberAvatar path={chat.profile?.avatar_url}/><strong>{name(chat.profile)}</strong><button onClick={() => setProfileView(chat.profile)}>View profile</button></div><p className="connect-subtitle">Your private conversation</p>
         <div className="connect-messages">
           {messages.map(m => <div key={m.id} className={`connect-message ${m.sender_id === uid ? 'mine' : 'other'}`}>
             {m.message_text && <p>{m.message_text}</p>}
@@ -236,6 +274,20 @@ export default function CommunityGroups({ user }) {
         <button className="connect-primary" disabled={busy || (!message.trim() && !attachment)} onClick={sendMessage}>➤ Send message</button>
       </>}
 
+      {profileView && <section className="connect-profile-card">
+        <button onClick={() => setProfileView(null)}>← Back</button>
+        <MemberAvatar path={profileView.avatar_url}/>
+        <h3>{name(profileView)}</h3>
+        <p>{profileView.display_name || 'Community member'}</p>
+        <h4>About</h4>
+        <p>{profileView.bio || 'No About information has been added yet.'}</p>
+        {profileView.location && <p>📍 Location: {profileView.location}</p>}
+        {profileView.country_of_origin && <p>🌍 Country: {profileView.country_of_origin}</p>}
+        {profileView.interests && <p>✨ Interests: {profileView.interests}</p>}
+        {['instagram_handle','facebook_handle','tiktok_handle','linkedin_handle'].map((field) => profileView[field] && <p key={field}><strong>{field.replace('_handle','').replace('_',' ')}:</strong> {profileView[field]}</p>)}
+        {profileView.user_id !== uid && <button className="connect-primary" onClick={() => { const id = profileView.user_id; setProfileView(null); openChat(id) }}>💬 Message</button>}
+      </section>}
+
       {tab === 'Stories' && <>
         <h3>Stories</h3><p className="connect-subtitle">Share moments and updates with the EcoLoop community. Stories disappear after 24 hours.</p>
         <details className="connect-find"><summary>＋ Share a Story</summary>
@@ -246,7 +298,7 @@ export default function CommunityGroups({ user }) {
         {!stories.length && <p className="connect-empty">No active Stories yet. Be the first to share one!</p>}
         {[...new Set(stories.map(s => s.user_id))].map(owner => {
           const first = stories.find(s => s.user_id === owner)
-          return <div className="connect-story-owner" key={owner}><div><strong>{name(first.profile)}</strong><small>{stories.filter(s => s.user_id === owner).length} active Story/Stories</small></div><button onClick={() => viewStory(first)}>View</button></div>
+          return <div className="connect-story-owner" key={owner}><MemberAvatar path={first.profile?.avatar_url}/><div><strong>{name(first.profile)}</strong><small>{stories.filter(s => s.user_id === owner).length} active Story/Stories</small></div><button onClick={() => setProfileView(first.profile)}>View profile</button><button onClick={() => viewStory(first)}>View Stories</button></div>
         })}
         {storyUser && <div className="connect-story-viewer"><button className="connect-back" onClick={() => setStoryUser(null)}>← Back to Stories</button>
           <h3>{name(stories.find(s => s.user_id === storyUser)?.profile)}</h3>
@@ -276,4 +328,21 @@ function StoryItem({ story, own, onDelete, onReply }) {
     {own ? <><p>👁️ Viewed by {views} people</p><button className="connect-danger" onClick={onDelete}>🗑️ Delete this Story</button></> :
       <div className="connect-reply"><input value={reply} onChange={e => setReply(e.target.value)} placeholder="Send a private reply..."/><button onClick={() => onReply(story, reply)}>Send Reply</button></div>}
   </article>
+}
+
+
+function MemberAvatar({ path }) {
+  const [url, setUrl] = useState('')
+  useEffect(() => {
+    let active = true
+    if (!path) { setUrl(''); return () => { active = false } }
+    if (path.startsWith('http')) { setUrl(path); return () => { active = false } }
+    supabase.storage.from(BUCKET).createSignedUrl(path, 3600)
+      .then(({ data }) => { if (active) setUrl(data?.signedUrl || '') })
+      .catch(() => { if (active) setUrl('') })
+    return () => { active = false }
+  }, [path])
+  return url
+    ? <img src={url} alt="Member avatar" style={{width:44,height:44,borderRadius:'50%',objectFit:'cover'}}/>
+    : <span style={{width:44,height:44,borderRadius:'50%',background:'#DDEBE5',color:'#075E54',display:'inline-flex',alignItems:'center',justifyContent:'center',fontWeight:800}}>EC</span>
 }
