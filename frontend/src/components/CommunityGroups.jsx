@@ -20,6 +20,9 @@ export default function CommunityGroups({ user }) {
   const [messageAction, setMessageAction] = useState(null)
   const [message, setMessage] = useState('')
   const [attachment, setAttachment] = useState(null)
+  const [recording, setRecording] = useState(false)
+  const recorderRef = useRef(null)
+  const streamRef = useRef(null)
   const [stories, setStories] = useState([])
   const [storyFile, setStoryFile] = useState(null)
   const [storyCaption, setStoryCaption] = useState('')
@@ -180,6 +183,74 @@ export default function CommunityGroups({ user }) {
       setNotice(e.message || 'Could not open this conversation.')
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function toggleRecording() {
+    try {
+      if (recording) {
+        recorderRef.current?.stop()
+        return
+      }
+
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+        setNotice('Audio recording is not supported by this browser.')
+        return
+      }
+
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      streamRef.current = stream
+
+      const mimeType = [
+        'audio/webm;codecs=opus',
+        'audio/mp4',
+        'audio/webm'
+      ].find(type => MediaRecorder.isTypeSupported(type))
+
+      const recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream)
+
+      const chunks = []
+      recorder.ondataavailable = event => {
+        if (event.data?.size) chunks.push(event.data)
+      }
+
+      recorder.onstop = () => {
+        const type = recorder.mimeType || 'audio/webm'
+        const extension = type.includes('mp4') ? 'm4a' : 'webm'
+        const audioFile = new File(
+          chunks,
+          `voice-message-${Date.now()}.${extension}`,
+          { type }
+        )
+        setAttachment(audioFile)
+        setMessage('')
+        setNotice('Voice recording ready. Preview it below and send when ready.')
+        stream.getTracks().forEach(track => track.stop())
+        streamRef.current = null
+        recorderRef.current = null
+        setRecording(false)
+      }
+
+      recorder.onerror = () => {
+        stream.getTracks().forEach(track => track.stop())
+        streamRef.current = null
+        recorderRef.current = null
+        setRecording(false)
+        setNotice('Audio recording failed. Please try again.')
+      }
+
+      recorderRef.current = recorder
+      recorder.start()
+      setAttachment(null)
+      setRecording(true)
+      setNotice('Recording audio...')
+    } catch (error) {
+      streamRef.current?.getTracks().forEach(track => track.stop())
+      streamRef.current = null
+      setRecording(false)
+      setNotice(error.message || 'Could not access your microphone.')
     }
   }
 
@@ -388,7 +459,11 @@ export default function CommunityGroups({ user }) {
         </div>
         <textarea value={message} onChange={e => setMessage(e.target.value)} placeholder="Write a message..." />
         <label className="connect-upload">Attach a picture or video<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime" onChange={e => setAttachment(e.target.files?.[0] || null)}/></label>
+        <button type="button" className="connect-primary" disabled={busy} onClick={toggleRecording}>
+          {recording ? '■ Stop recording' : '🎙 Record audio'}
+        </button>
         {attachment && <small>{attachment.name}</small>}
+        {attachment?.type?.startsWith('audio/') && <audio controls src={URL.createObjectURL(attachment)} />}
         <button className="connect-primary" disabled={busy || (!message.trim() && !attachment)} onClick={sendMessage}>➤ Send message</button>
       </>}
 
