@@ -143,6 +143,30 @@ export default function CommunityGroups({ user }) {
     } catch (e) { setNotice(e.message) } finally { setBusy(false) }
   }
 
+  async function openExistingChat(conversation) {
+    setBusy(true)
+    setNotice('')
+    try {
+      const otherId = conversation.other ||
+        (conversation.user_one_id === uid ? conversation.user_two_id : conversation.user_one_id)
+
+      const person = conversation.profile || await getProfile(otherId)
+      const selectedConversation = {
+        ...conversation,
+        other: otherId,
+        profile: person
+      }
+
+      setTab('EcoLoop Connect')
+      setChat(selectedConversation)
+      await loadMessages(selectedConversation)
+    } catch (e) {
+      setNotice(e.message || 'Could not open this conversation.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function sendMessage() {
     if (!chat || (!message.trim() && !attachment)) return
     setBusy(true)
@@ -255,7 +279,18 @@ export default function CommunityGroups({ user }) {
         </details>
         <h3>Recent conversations</h3>
         {!chats.length && <p className="connect-empty">Your conversations will appear here. Use Find people above to start connecting.</p>}
-        {chats.map(c => <div className="connect-chat-row" key={c.id}><MemberAvatar path={c.profile?.avatar_url}/><button className="connect-chat-open" onClick={() => setChat(c)}><strong>{name(c.profile)}</strong><span>{c.latest?.message_text || (c.latest?.attachment_path ? '📎 Attachment' : 'Start a conversation')}</span></button><button className="connect-hide" onClick={() => setHideTarget(c)} aria-label="Hide conversation">⋮</button>{hideTarget?.id === c.id && <div className="connect-confirm"><p>Hide your conversation with {name(c.profile)}? This only removes it from your account.</p><button onClick={() => hideChat(c)}>Confirm</button><button onClick={() => setHideTarget(null)}>Cancel</button></div>}</div>)}
+        {chats.map(c => <div className="connect-chat-row" key={c.id}>
+          <button type="button" className="connect-chat-open" onClick={() => openExistingChat(c)}>
+            <MemberAvatar path={c.profile?.avatar_url}/>
+            <span><strong>{name(c.profile)}</strong><span>{c.latest?.message_text || (c.latest?.attachment_path ? '📎 Attachment' : 'Start a conversation')}</span></span>
+          </button>
+          <button type="button" className="connect-hide" onClick={() => setHideTarget(c)} aria-label="Hide conversation">⋮</button>
+          {hideTarget?.id === c.id && <div className="connect-confirm">
+            <p>Hide your conversation with {name(c.profile)}? This only removes it from your account.</p>
+            <button type="button" onClick={() => hideChat(c)}>Confirm</button>
+            <button type="button" onClick={() => setHideTarget(null)}>Cancel</button>
+          </div>}
+        </div>)}
       </>}
 
       {tab === 'EcoLoop Connect' && chat && <>
