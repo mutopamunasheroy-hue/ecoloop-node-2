@@ -17,6 +17,24 @@ const fields = {
 }
 const blank = Object.fromEntries(Object.keys(fields).map(k => [k, '']))
 
+function socialUrl(field, value) {
+  const raw = String(value || '').trim()
+  if (!raw) return ''
+  if (/^https?:\/\//i.test(raw)) return raw
+  if (/^(www\.|instagram\.com\/|tiktok\.com\/|facebook\.com\/|linkedin\.com\/)/i.test(raw)) {
+    return `https://${raw.replace(/^\/+/, '')}`
+  }
+
+  const handle = raw.replace(/^@/, '').replace(/^\/+|\/+$/g, '')
+  if (field === 'instagram_handle') return `https://www.instagram.com/${handle}/`
+  if (field === 'tiktok_handle') return `https://www.tiktok.com/@${handle}`
+  if (field === 'facebook_handle') return `https://www.facebook.com/${handle}`
+  if (field === 'linkedin_handle') {
+    return `https://www.linkedin.com/${handle.startsWith('in/') ? handle : `in/${handle}`}`
+  }
+  return ''
+}
+
 export default function MyProfile({ user }) {
   const uid = user?.id
   const [tab, setTab] = useState('My Profile')
@@ -225,7 +243,15 @@ export default function MyProfile({ user }) {
             <h3>Social links</h3>
             {socials.some(([, key]) => profile[key])
               ? socials.filter(([, key]) => profile[key]).map(([label, key]) =>
-                  <p key={key}><b>{label}:</b> {profile[key]}</p>)
+                  <p key={key}>
+                    <b>{label}:</b>{' '}
+                    <a className="mp-social-link"
+                      href={socialUrl(key, profile[key])}
+                      target="_blank"
+                      rel="noopener noreferrer">
+                      {profile[key]}
+                    </a>
+                  </p>)
               : <p>No social links added.</p>}
           </div>
           <button className="mp-save" onClick={() => setTab('Edit Profile')}>
