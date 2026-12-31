@@ -217,7 +217,10 @@ export default function Challenges({ user, role = user?.role || 'user' }) {
         : 'Challenge progress rejected. The participant can see your feedback.')
       await load()
     } catch (e) {
-      setNotice(`Could not review this submission: ${e.message}`)
+      const message = e?.message || e?.details || String(e)
+      setNotice(`CHALLENGE REVIEW FAILED: ${message}`)
+      window.alert(`CHALLENGE REVIEW FAILED\n\n${message}\n\nPlease share this exact error so the database permission or update can be fixed.`)
+      console.error('Challenge progress review failed:', e)
     } finally {
       setBusy(false)
     }
