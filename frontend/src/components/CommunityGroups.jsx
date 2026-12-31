@@ -56,20 +56,8 @@ export default function CommunityGroups({ user }) {
     if (!path) return ''
     if (/^https?:\/\//i.test(path)) return path
 
-    try {
-      const { data, error } = await supabase.storage
-        .from(BUCKET)
-        .createSignedUrl(path, 3600)
-
-      if (error || !data?.signedUrl) {
-        console.warn('Message attachment unavailable:', path, error?.message || '')
-        return ''
-      }
-      return data.signedUrl
-    } catch (error) {
-      console.warn('Message attachment unavailable:', path, error)
-      return ''
-    }
+    const { data } = supabase.storage.from(BUCKET).getPublicUrl(path)
+    return data?.publicUrl || ''
   }
 
   async function loadChats() {
