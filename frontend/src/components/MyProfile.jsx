@@ -44,8 +44,13 @@ export default function MyProfile({ user }) {
     } else {
       const { data: url, error: ue } = await supabase.storage
         .from(BUCKET).createSignedUrl(p.avatar_url, 3600)
-      if (ue) throw ue
-      setAvatar(url?.signedUrl || '')
+
+      if (ue || !url?.signedUrl) {
+        console.warn('Profile avatar unavailable:', ue?.message)
+        setAvatar('')
+      } else {
+        setAvatar(url.signedUrl)
+      }
     }
   }
 
@@ -124,9 +129,14 @@ export default function MyProfile({ user }) {
       if (saveError) throw saveError
 
       setPhoto(null)
-      await load()
       setTab('My Profile')
-      setNotice('Your profile has been updated!')
+      setNotice('Your profile has been saved successfully!')
+
+      try {
+        await load()
+      } catch (refreshError) {
+        console.warn('Profile saved but refresh failed:', refreshError)
+      }
     } catch (e) {
       setError(e.message || 'Could not save your profile.')
     } finally {
