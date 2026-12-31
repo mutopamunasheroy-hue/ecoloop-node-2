@@ -75,7 +75,14 @@ export default function CommunityGroups({ user }) {
     const { data, error } = await supabase.from('direct_messages').select('*')
       .eq('conversation_id', conversation.id).order('created_at')
     if (error) throw error
-    const rows = await Promise.all((data || []).map(async m => ({ ...m, url: m.attachment_path ? await mediaUrl(m.attachment_path) : '' })))
+    const senderIds = [...new Set((data || []).map(m => m.sender_id).filter(Boolean))]
+    const profiles = await Promise.all(senderIds.map(async id => [id, await getProfile(id)]))
+    const profileMap = Object.fromEntries(profiles)
+    const rows = await Promise.all((data || []).map(async m => ({
+      ...m,
+      profile: profileMap[m.sender_id] || null,
+      url: m.attachment_path ? await mediaUrl(m.attachment_path) : ''
+    })))
     setMessages(rows)
   }
 
@@ -258,9 +265,23 @@ export default function CommunityGroups({ user }) {
         {['EcoLoop Connect', 'Stories'].map(t => <button key={t} className={tab === t ? 'active' : ''} onClick={() => { setTab(t); setChat(null); setStoryUser(null) }}>{t}</button>)}
       </div>
 
-      {tab === 'EcoLoop Connect' && !chat && <>
+      {profileView && <section className="connect-profile-card">
+        <button onClick={() => setProfileView(null)}>← Back</button>
+        <MemberAvatar path={profileView.avatar_url} name={name(profileView)} size={64}/>
+        <h3>{name(profileView)}</h3>
+        <p>{profileView.display_name || 'Community member'}</p>
+        <h4>About</h4>
+        <p>{profileView.bio || 'No About information has been added yet.'}</p>
+        {profileView.location && <p>📍 Location: {profileView.location}</p>}
+        {profileView.country_of_origin && <p>🌍 Country: {profileView.country_of_origin}</p>}
+        {profileView.interests && <p>✨ Interests: {profileView.interests}</p>}
+        {['instagram_handle','facebook_handle','tiktok_handle','linkedin_handle'].map((field) => profileView[field] && <p key={field}><strong>{field.replace('_handle','').replace('_',' ')}:</strong> {profileView[field]}</p>)}
+        {profileView.user_id !== uid && <button className="connect-primary" onClick={() => { const id = profileView.user_id; setProfileView(null); openChat(id) }}>💬 Message</button>}
+      </section>}
+
+      {!profileView && tab === 'EcoLoop Connect' && !chat && <>
         <div className="connect-profile-card">
-          <MemberAvatar path={profile?.avatar_url}/>
+          <MemberAvatar path={profile?.avatar_url} name={name(profile)}/>
           <strong>{name(profile)}</strong>
           <p>{profile?.bio || 'Your EcoLoop community profile.'}</p>
           <details>
@@ -275,13 +296,13 @@ export default function CommunityGroups({ user }) {
         </div>
         <details className="connect-find"><summary>＋ Find people</summary><p>Find EcoLoop members by username and start a private conversation.</p>
           <input value={search} onChange={e => findMembers(e.target.value)} placeholder="Search by username..." />
-          {members.map(p => <div className="connect-member" key={p.user_id}><MemberAvatar path={p.avatar_url}/><div><strong>{name(p)}</strong><small>{p.bio || p.location || 'EcoLoop member'}</small></div><button onClick={() => setProfileView(p)}>View profile</button><button disabled={busy} onClick={() => openChat(p.user_id)}>Message</button></div>)}
+          {members.map(p => <div className="connect-member" key={p.user_id}><MemberAvatar path={p.avatar_url} name={name(p)}/><div><strong>{name(p)}</strong><small>{p.bio || p.location || 'EcoLoop member'}</small></div><button onClick={() => setProfileView(p)}>View profile</button><button disabled={busy} onClick={() => openChat(p.user_id)}>Message</button></div>)}
         </details>
         <h3>Recent conversations</h3>
         {!chats.length && <p className="connect-empty">Your conversations will appear here. Use Find people above to start connecting.</p>}
         {chats.map(c => <div className="connect-chat-row" key={c.id}>
           <button type="button" className="connect-chat-open" onClick={() => openExistingChat(c)}>
-            <MemberAvatar path={c.profile?.avatar_url}/>
+            <MemberAvatar path={c.profile?.avatar_url} name={name(c.profile)}/>
             <span><strong>{name(c.profile)}</strong><span>{c.latest?.message_text || (c.latest?.attachment_path ? '📎 Attachment' : 'Start a conversation')}</span></span>
           </button>
           <button type="button" className="connect-hide" onClick={() => setHideTarget(c)} aria-label="Hide conversation">⋮</button>
@@ -293,11 +314,15 @@ export default function CommunityGroups({ user }) {
         </div>)}
       </>}
 
-      {tab === 'EcoLoop Connect' && chat && <>
+      {!profileView && tab === 'EcoLoop Connect' && chat && <>
         <button className="connect-back" onClick={() => { setChat(null); loadChats() }}>← Back to conversations</button>
-        <div className="connect-profile-card"><MemberAvatar path={chat.profile?.avatar_url}/><strong>{name(chat.profile)}</strong><button onClick={() => setProfileView(chat.profile)}>View profile</button></div><p className="connect-subtitle">Your private conversation</p>
+        <div className="connect-profile-card"><MemberAvatar path={chat.profile?.avatar_url} name={name(chat.profile)}/><strong>{name(chat.profile)}</strong><button onClick={() => setProfileView(chat.profile)}>View profile</button></div><p className="connect-subtitle">Your private conversation</p>
         <div className="connect-messages">
           {messages.map(m => <div key={m.id} className={`connect-message ${m.sender_id === uid ? 'mine' : 'other'}`}>
+            <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:6}}>
+              <MemberAvatar path={m.profile?.avatar_url} name={name(m.profile)} size={34}/>
+              <strong>{m.sender_id === uid ? 'You' : name(m.profile)}</strong>
+            </div>
             {m.message_text && <p>{m.message_text}</p>}
             {m.url && (m.attachment_type?.startsWith('video') ? <video controls src={m.url}/> : <img src={m.url} alt="Message attachment"/>)}
             <small>{m.created_at ? new Date(m.created_at).toLocaleString() : ''}</small>
@@ -309,21 +334,9 @@ export default function CommunityGroups({ user }) {
         <button className="connect-primary" disabled={busy || (!message.trim() && !attachment)} onClick={sendMessage}>➤ Send message</button>
       </>}
 
-      {profileView && <section className="connect-profile-card">
-        <button onClick={() => setProfileView(null)}>← Back</button>
-        <MemberAvatar path={profileView.avatar_url}/>
-        <h3>{name(profileView)}</h3>
-        <p>{profileView.display_name || 'Community member'}</p>
-        <h4>About</h4>
-        <p>{profileView.bio || 'No About information has been added yet.'}</p>
-        {profileView.location && <p>📍 Location: {profileView.location}</p>}
-        {profileView.country_of_origin && <p>🌍 Country: {profileView.country_of_origin}</p>}
-        {profileView.interests && <p>✨ Interests: {profileView.interests}</p>}
-        {['instagram_handle','facebook_handle','tiktok_handle','linkedin_handle'].map((field) => profileView[field] && <p key={field}><strong>{field.replace('_handle','').replace('_',' ')}:</strong> {profileView[field]}</p>)}
-        {profileView.user_id !== uid && <button className="connect-primary" onClick={() => { const id = profileView.user_id; setProfileView(null); openChat(id) }}>💬 Message</button>}
-      </section>}
 
-      {tab === 'Stories' && <>
+
+      {!profileView && tab === 'Stories' && <>
         <h3>Stories</h3><p className="connect-subtitle">Share moments and updates with the EcoLoop community. Stories disappear after 24 hours.</p>
         <details className="connect-find"><summary>＋ Share a Story</summary>
           <label className="connect-upload">Choose a photo or video<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime" onChange={e => setStoryFile(e.target.files?.[0] || null)}/></label>
@@ -333,7 +346,7 @@ export default function CommunityGroups({ user }) {
         {!stories.length && <p className="connect-empty">No active Stories yet. Be the first to share one!</p>}
         {[...new Set(stories.map(s => s.user_id))].map(owner => {
           const first = stories.find(s => s.user_id === owner)
-          return <div className="connect-story-owner" key={owner}><MemberAvatar path={first.profile?.avatar_url}/><div><strong>{name(first.profile)}</strong><small>{stories.filter(s => s.user_id === owner).length} active Story/Stories</small></div><button onClick={() => setProfileView(first.profile)}>View profile</button><button onClick={() => viewStory(first)}>View Stories</button></div>
+          return <div className="connect-story-owner" key={owner}><MemberAvatar path={first.profile?.avatar_url} name={name(first.profile)}/><div><strong>{name(first.profile)}</strong><small>{stories.filter(s => s.user_id === owner).length} active Story/Stories</small></div><button onClick={() => setProfileView(first.profile)}>View profile</button><button onClick={() => viewStory(first)}>View Stories</button></div>
         })}
         {storyUser && <div className="connect-story-viewer"><button className="connect-back" onClick={() => setStoryUser(null)}>← Back to Stories</button>
           <h3>{name(stories.find(s => s.user_id === storyUser)?.profile)}</h3>
@@ -366,18 +379,36 @@ function StoryItem({ story, own, onDelete, onReply }) {
 }
 
 
-function MemberAvatar({ path }) {
+function MemberAvatar({ path, name = 'Community member', size = 44 }) {
   const [url, setUrl] = useState('')
+  const initials = String(name).replace(/^@/, '').trim().split(/\s+/)
+    .filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase() || 'EC'
+
   useEffect(() => {
     let active = true
-    if (!path) { setUrl(''); return () => { active = false } }
-    if (path.startsWith('http')) { setUrl(path); return () => { active = false } }
-    supabase.storage.from(BUCKET).createSignedUrl(path, 3600)
-      .then(({ data }) => { if (active) setUrl(data?.signedUrl || '') })
-      .catch(() => { if (active) setUrl('') })
+    if (!path) {
+      setUrl('')
+      return () => { active = false }
+    }
+    if (/^https?:\/\//i.test(path)) {
+      setUrl(path)
+      return () => { active = false }
+    }
+    const { data } = supabase.storage.from(BUCKET).getPublicUrl(path)
+    if (active) setUrl(data?.publicUrl || '')
     return () => { active = false }
   }, [path])
+
+  const style = {
+    width:size, height:size, minWidth:size, borderRadius:'50%',
+    objectFit:'cover', flex:'0 0 auto'
+  }
+
   return url
-    ? <img src={url} alt="Member avatar" style={{width:44,height:44,borderRadius:'50%',objectFit:'cover'}}/>
-    : <span style={{width:44,height:44,borderRadius:'50%',background:'#DDEBE5',color:'#075E54',display:'inline-flex',alignItems:'center',justifyContent:'center',fontWeight:800}}>EC</span>
+    ? <img src={url} alt={`${name} profile picture`} style={style}/>
+    : <span aria-label={`${name} initials`} style={{
+        ...style, background:'#DDEBE5', color:'#075E54',
+        display:'inline-flex', alignItems:'center',
+        justifyContent:'center', fontWeight:800
+      }}>{initials}</span>
 }
