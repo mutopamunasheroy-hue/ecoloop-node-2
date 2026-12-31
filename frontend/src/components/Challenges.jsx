@@ -33,17 +33,17 @@ export default function Challenges({ user, role = user?.role || 'user' }) {
   async function load() {
     const [a,b,c,d,e] = await Promise.all([
       supabase.from('community_challenges').select('*').eq('is_active',true).eq('approval_status','approved').order('created_at',{ascending:false}),
-      supabase.from('challenge_participants').select('*').eq('user_id',uid),
-      supabase.from('challenge_submissions').select('*').eq('user_id',uid).order('created_at',{ascending:false}),
-      supabase.from('community_challenges').select('*').eq('submitted_by',uid).order('created_at',{ascending:false}),
-      admin ? supabase.from('community_challenges').select('*').eq('approval_status','pending').order('created_at',{ascending:false}) : Promise.resolve({data:[]})
+      uid ? supabase.from('challenge_participants').select('*').eq('user_id',uid) : Promise.resolve({data:[]}),
+      uid ? supabase.from('challenge_submissions').select('*').eq('user_id',uid).order('created_at',{ascending:false}) : Promise.resolve({data:[]}),
+      uid ? supabase.from('community_challenges').select('*').eq('submitted_by',uid).order('created_at',{ascending:false}) : Promise.resolve({data:[]}),
+      admin && uid ? supabase.from('community_challenges').select('*').eq('approval_status','pending').order('created_at',{ascending:false}) : Promise.resolve({data:[]})
     ])
     for (const x of [a,b,c,d,e]) if (x.error) throw x.error
     setChallenges(a.data||[]); setParticipations(b.data||[])
     setSubmissions(c.data||[]); setMine(d.data||[]); setPending(e.data||[])
   }
 
-  useEffect(() => { if(uid) load().catch(e=>setNotice(e.message)) },[uid,admin])
+  useEffect(() => { load().catch(e=>setNotice(e.message)) },[uid,admin])
 
   function updateForm(key,value) { setForm(old=>({...old,[key]:value})) }
 
@@ -149,18 +149,16 @@ export default function Challenges({ user, role = user?.role || 'user' }) {
   })
   const completed=participations.filter(p=>p.completed===true).length
 
-  if(!uid)return <p>Please log in to access Environmental Challenges.</p>
-
   return <main className="challenge-page">
     <header className="challenge-hero"><h2>🌱 Environmental Challenges</h2><p>Take action. Join a movement. Create measurable environmental impact.</p></header>
     {notice&&<div className="challenge-notice">{notice}<button onClick={()=>setNotice('')}>×</button></div>}
     <div className="challenge-stats">
       <div><strong>{challenges.length}</strong><span>Published</span></div>
-      <div><strong>{participations.length}</strong><span>Joined</span></div>
-      <div><strong>{completed}</strong><span>Completed</span></div>
+      <div><strong>{uid ? participations.length : '—'}</strong><span>Joined</span></div>
+      <div><strong>{uid ? completed : '—'}</strong><span>Completed</span></div>
     </div>
 
-    <details className="challenge-panel">
+    {uid && <details className="challenge-panel">
       <summary>➕ Create and Submit a Challenge</summary>
       <p>Have an environmental idea? Submit a challenge for the EcoLoop community to participate in.</p>
       <form onSubmit={saveChallenge}>
@@ -176,9 +174,9 @@ export default function Challenges({ user, role = user?.role || 'user' }) {
         <button className="challenge-primary" disabled={busy}>{edit?'Resubmit for Approval':'Submit Challenge for Approval'}</button>
         {edit&&<button type="button" onClick={()=>setEdit(null)}>Cancel edit</button>}
       </form>
-    </details>
+    </details>}
 
-    <details className="challenge-panel">
+    {uid && <details className="challenge-panel">
       <summary>📋 My Challenge Submissions ({mine.length})</summary>
       {!mine.length&&<p>You haven't submitted any challenges yet.</p>}
       {mine.map(c=><article className="challenge-card" key={c.id}>
@@ -187,7 +185,7 @@ export default function Challenges({ user, role = user?.role || 'user' }) {
         {c.review_feedback&&<p><strong>Reviewer feedback:</strong> {c.review_feedback}</p>}
         {c.approval_status==='changes_requested'&&<button onClick={()=>{setEdit(c);setForm({title:c.title,description:c.description,type:c.challenge_type,target:c.target_quantity,reward:c.points_reward,start:c.start_date?.slice(0,10)||'',end:c.end_date?.slice(0,10)||''});window.scrollTo({top:0,behavior:'smooth'})}}>✏️ Edit and resubmit</button>}
       </article>)}
-    </details>
+    </details>}
 
     {admin&&<details className="challenge-panel">
       <summary>🛡️ Challenge Approval Centre ({pending.length})</summary>
@@ -222,7 +220,7 @@ export default function Challenges({ user, role = user?.role || 'user' }) {
           <small>Participation: {c.challenge_type} · Reward: {c.points_reward||0} points</small>
           <small>Starts: {c.start_date||'Not specified'} · Ends: {c.end_date||'Not specified'}</small>
           {c.target_quantity!=null&&<small>Target: {c.target_quantity}</small>}
-          {!participant ? c.challenge_type==='group'?<p>This challenge is for groups. Group joining is not enabled in the original database workflow.</p>:<button className="challenge-primary" disabled={busy} onClick={()=>join(c)}>Join Challenge</button>:
+          {!participant ? !uid ? <p>Log in or register to join this challenge.</p> : c.challenge_type==='group'?<p>This challenge is for groups. Group joining is not enabled in the original database workflow.</p>:<button className="challenge-primary" disabled={busy} onClick={()=>join(c)}>Join Challenge</button>:
             <>
               <Status status="approved" text="You have joined this challenge."/>
               <progress max={Number(c.target_quantity)||1} value={Math.min(Number(participant.progress)||0,Number(c.target_quantity)||1)}/>
