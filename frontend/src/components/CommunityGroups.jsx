@@ -4,6 +4,21 @@ import './CommunityGroups.css'
 
 const BUCKET = 'community-media'
 
+const getMediaMimeType = file => {
+  const reported = String(file?.type || '').split(';')[0].trim().toLowerCase()
+  if (reported) return reported
+
+  const ext = String(file?.name || '').split('.').pop().toLowerCase()
+  const types = {
+    jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
+    webp: 'image/webp', gif: 'image/gif',
+    webm: 'audio/webm', m4a: 'audio/mp4',
+    mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg',
+    mp4: 'video/mp4', mov: 'video/quicktime'
+  }
+  return types[ext] || 'application/octet-stream'
+}
+
 export default function CommunityGroups({ user }) {
   const uid = user?.id
   const [tab, setTab] = useState('EcoLoop Connect')
@@ -40,8 +55,10 @@ export default function CommunityGroups({ user }) {
   async function mediaUrl(path) {
     if (!path) return ''
     if (path.startsWith('http')) return path
-    const { data } = await supabase.storage.from(BUCKET).createSignedUrl(path, 3600)
-    return data?.signedUrl || ''
+    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 3600)
+    if (error) throw new Error(`Could not load message attachment: ${error.message}`)
+    if (!data?.signedUrl) throw new Error('Could not create a link for this message attachment.')
+    return data.signedUrl
   }
 
   async function loadChats() {
@@ -261,12 +278,19 @@ export default function CommunityGroups({ user }) {
       let path = null
       if (attachment) {
         path = `${uid}/direct-messages/${crypto.randomUUID()}.${attachment.name.split('.').pop()}`
-        const { error } = await supabase.storage.from(BUCKET).upload(path, attachment, { contentType: attachment.type, upsert: false })
-        if (error) throw error
+        const attachmentMime = getMediaMimeType(attachment)
+        if (attachmentMime === 'application/octet-stream') {
+          throw new Error('This file type is not supported. Please choose a JPEG, PNG, WEBP, GIF, MP4 or MOV file, or record a voice note.')
+        }
+        const { error } = await supabase.storage.from(BUCKET).upload(path, attachment, {
+          contentType: attachmentMime,
+          upsert: false
+        })
+        if (error) throw new Error(`Media upload failed: ${error.message}`)
       }
       const { error } = await supabase.from('direct_messages').insert({
         conversation_id: chat.id, sender_id: uid, message_text: message.trim(),
-        attachment_path: path, attachment_type: path ? attachment.type : null,
+        attachment_path: path, attachment_type: path ? getMediaMimeType(attachment) : null,
         attachment_name: path ? attachment.name : null
       })
       if (error) throw error
