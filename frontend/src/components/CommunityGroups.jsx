@@ -17,6 +17,7 @@ export default function CommunityGroups({ user }) {
   const [chats, setChats] = useState([])
   const [chat, setChat] = useState(null)
   const [messages, setMessages] = useState([])
+  const [messageAction, setMessageAction] = useState(null)
   const [message, setMessage] = useState('')
   const [attachment, setAttachment] = useState(null)
   const [stories, setStories] = useState([])
@@ -25,10 +26,6 @@ export default function CommunityGroups({ user }) {
   const [storyUser, setStoryUser] = useState(null)
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
-  const [recording, setRecording] = useState(false)
-  const recorderRef = useRef(null)
-  const streamRef = useRef(null)
-  const attachmentInputRef = useRef(null)
 
   const name = p => p?.username ? `@${p.username}` : p?.display_name || 'Community member'
 
@@ -79,10 +76,18 @@ export default function CommunityGroups({ user }) {
     const { data, error } = await supabase.from('direct_messages').select('*')
       .eq('conversation_id', conversation.id).order('created_at')
     if (error) throw error
-    const senderIds = [...new Set((data || []).map(m => m.sender_id).filter(Boolean))]
+    const { data: hiddenRows, error: hiddenError } = await supabase
+      .from('hidden_direct_messages')
+      .select('message_id')
+      .eq('user_id', uid)
+    if (hiddenError) throw hiddenError
+
+    const hiddenIds = new Set((hiddenRows || []).map(x => x.message_id))
+    const visibleData = (data || []).filter(m => !hiddenIds.has(m.id))
+    const senderIds = [...new Set(visibleData.map(m => m.sender_id).filter(Boolean))]
     const profiles = await Promise.all(senderIds.map(async id => [id, await getProfile(id)]))
     const profileMap = Object.fromEntries(profiles)
-    const rows = await Promise.all((data || []).map(async m => ({
+    const rows = await Promise.all(visibleData.map(async m => ({
       ...m,
       profile: profileMap[m.sender_id] || null,
       url: m.attachment_path ? await mediaUrl(m.attachment_path) : ''
@@ -199,72 +204,41 @@ export default function CommunityGroups({ user }) {
     } catch (e) { setNotice(e.message) } finally { setBusy(false) }
   }
 
-  async function toggleRecording() {
-    if (recording && recorderRef.current) {
-      recorderRef.current.stop()
-      return
-    }
+  async function deleteMessageForMe(m) {
+    const { error } = await supabase.from('hidden_direct_messages')
+      .upsert({ user_id: uid, message_id: m.id }, { onConflict: 'user_id,message_id' })
+    if (error) return setNotice(error.message)
+    setMessageAction(null)
+    await loadMessages(chat)
+    setNotice('Message removed from your view.')
+  }
 
-    try {
-      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-        throw new Error('Audio recording is not supported by this browser.')
-      }
+  async function deleteMessageForEveryone(m) {
+    if (m.sender_id !== uid) return
+    const { error } = await supabase.from('direct_messages')
+      .delete().eq('id', m.id).eq('sender_id', uid)
+    if (error) return setNotice(error.message)
+    setMessageAction(null)
+    await loadMessages(chat)
+    await loadChats()
+    setNotice('Message deleted for everyone.')
+  }
 
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      streamRef.current = stream
-
-      const formats = [
-        'audio/webm;codecs=opus',
-        'audio/ogg;codecs=opus',
-        'audio/mp4'
-      ]
-      const mimeType = formats.find(type => MediaRecorder.isTypeSupported(type))
-      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined)
-      const chunks = []
-
-      recorder.ondataavailable = event => {
-        if (event.data?.size) chunks.push(event.data)
-      }
-
-      recorder.onstop = () => {
-        const type = recorder.mimeType || 'audio/webm'
-        const extension = type.includes('ogg') ? 'ogg' : type.includes('mp4') ? 'm4a' : 'webm'
-        const blob = new Blob(chunks, { type })
-        const file = new File([blob], `voice-message-${Date.now()}.${extension}`, { type })
-
-        setAttachment(file)
-        setNotice('Voice note recorded. Press Send to share it.')
-        stream.getTracks().forEach(track => track.stop())
-        streamRef.current = null
-        recorderRef.current = null
-        setRecording(false)
-      }
-
-      recorder.onerror = () => {
-        stream.getTracks().forEach(track => track.stop())
-        streamRef.current = null
-        recorderRef.current = null
-        setRecording(false)
-        setNotice('Recording failed. Please try again.')
-      }
-
-      recorderRef.current = recorder
-      recorder.start()
-      setRecording(true)
-      setNotice('Recording voice note… Press Stop when finished.')
-    } catch (e) {
-      streamRef.current?.getTracks().forEach(track => track.stop())
-      streamRef.current = null
-      recorderRef.current = null
-      setRecording(false)
-      setNotice(e.message || 'Could not access the microphone.')
-    }
+  async function clearChatForMe() {
+    if (!chat || !messages.length) return
+    const rows = messages.map(m => ({ user_id: uid, message_id: m.id }))
+    const { error } = await supabase.from('hidden_direct_messages')
+      .upsert(rows, { onConflict: 'user_id,message_id' })
+    if (error) return setNotice(error.message)
+    setMessages([])
+    setMessageAction(null)
+    setNotice('Chat cleared from your view.')
   }
 
   async function hideChat(item) {
     const { error } = await supabase.from('hidden_conversations').insert({ user_id: uid, conversation_id: item.id })
     if (error) setNotice(error.message)
-    else { setHideTarget(null); setChat(null); await loadChats(); setNotice('Chat removed from your list.') }
+    else { setHideTarget(null); setChat(null); await loadChats(); setNotice('Chat deleted from your account.') }
   }
 
   async function postStory() {
@@ -371,10 +345,10 @@ export default function CommunityGroups({ user }) {
             <MemberAvatar path={c.profile?.avatar_url} name={name(c.profile)}/>
             <span><strong>{name(c.profile)}</strong><span>{c.latest?.message_text || (c.latest?.attachment_path ? '📎 Attachment' : 'Start a conversation')}</span></span>
           </button>
-          <button type="button" className="connect-hide" onClick={() => setHideTarget(c)} aria-label="Hide conversation">⋮</button>
+          <button type="button" className="connect-hide" onClick={() => setHideTarget(c)} aria-label="Conversation options">⋮</button>
           {hideTarget?.id === c.id && <div className="connect-confirm">
-            <p>Hide your conversation with {name(c.profile)}? This only removes it from your account.</p>
-            <button type="button" onClick={() => hideChat(c)}>Confirm</button>
+            <p>Delete this chat from your account? The other participant keeps their conversation.</p>
+            <button type="button" onClick={() => hideChat(c)}>Delete chat</button>
             <button type="button" onClick={() => setHideTarget(null)}>Cancel</button>
           </div>}
         </div>)}
@@ -383,6 +357,11 @@ export default function CommunityGroups({ user }) {
       {!profileView && tab === 'EcoLoop Connect' && chat && <>
         <button className="connect-back" onClick={() => { setChat(null); loadChats() }}>← Back to conversations</button>
         <div className="connect-profile-card"><MemberAvatar path={chat.profile?.avatar_url} name={name(chat.profile)}/><strong>{name(chat.profile)}</strong><button onClick={() => setProfileView(chat.profile)}>View profile</button></div><p className="connect-subtitle">Your private conversation</p>
+        <details className="connect-find">
+          <summary>Conversation options</summary>
+          <button type="button" onClick={clearChatForMe}>Clear chat for me</button>
+          <button type="button" onClick={() => hideChat(chat)}>Delete chat for me</button>
+        </details>
         <div className="connect-messages">
           {messages.map(m => <div key={m.id} className={`connect-message ${m.sender_id === uid ? 'mine' : 'other'}`}>
             <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:6}}>
@@ -400,71 +379,17 @@ export default function CommunityGroups({ user }) {
                       📎 {m.attachment_name || 'Download attachment'}
                     </a>)}
             <small>{m.created_at ? new Date(m.created_at).toLocaleString() : ''}</small>
+            <details className="connect-message-options">
+              <summary>⋮</summary>
+              <button type="button" onClick={() => deleteMessageForMe(m)}>Delete for me</button>
+              {m.sender_id === uid && <button type="button" onClick={() => deleteMessageForEveryone(m)}>Delete for everyone</button>}
+            </details>
           </div>)}
         </div>
-        <div className="connect-composer" style={{
-          display:'flex',alignItems:'center',gap:8,padding:10,
-          border:'1px solid #D5E3DC',borderRadius:18,
-          background:'#FFFFFF',marginTop:12
-        }}>
-          <label title="Attach a photo, video or file" style={{
-            cursor:'pointer',fontSize:22,padding:8,flex:'0 0 auto'
-          }}>
-            📎
-            <input
-              ref={attachmentInputRef}
-              type="file"
-              accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip"
-              style={{display:'none'}}
-              onChange={e => setAttachment(e.target.files?.[0] || null)}
-            />
-          </label>
-
-          <textarea
-            value={message}
-            onChange={e => setMessage(e.target.value)}
-            placeholder="Write a message..."
-            rows={1}
-            style={{
-              flex:1,minWidth:0,resize:'vertical',border:0,
-              outline:'none',padding:10,margin:0
-            }}
-          />
-
-          <button
-            type="button"
-            title={recording ? 'Stop recording' : 'Record a voice note'}
-            onClick={toggleRecording}
-            disabled={busy}
-            style={{
-              border:0,borderRadius:50,padding:'10px 12px',
-              background:recording?'#FCE4E4':'#E7F2EC',
-              color:recording?'#B42318':'#075E54',
-              fontSize:19,cursor:'pointer',flex:'0 0 auto'
-            }}
-          >
-            {recording ? '■' : '🎙️'}
-          </button>
-
-          <button
-            type="button"
-            className="connect-primary"
-            disabled={busy || recording || (!message.trim() && !attachment)}
-            onClick={sendMessage}
-            style={{flex:'0 0 auto',margin:0}}
-          >
-            ➤
-          </button>
-        </div>
-
-        {recording && <small style={{display:'block',marginTop:6,color:'#B42318'}}>● Recording voice note — press Stop when finished.</small>}
-        {attachment && <div style={{display:'flex',alignItems:'center',gap:8,marginTop:8}}>
-          <small>📎 {attachment.name}</small>
-          <button type="button" onClick={() => {
-            setAttachment(null)
-            if (attachmentInputRef.current) attachmentInputRef.current.value = ''
-          }}>Remove</button>
-        </div>}
+        <textarea value={message} onChange={e => setMessage(e.target.value)} placeholder="Write a message..." />
+        <label className="connect-upload">Attach a picture or video<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime" onChange={e => setAttachment(e.target.files?.[0] || null)}/></label>
+        {attachment && <small>{attachment.name}</small>}
+        <button className="connect-primary" disabled={busy || (!message.trim() && !attachment)} onClick={sendMessage}>➤ Send message</button>
       </>}
 
 
