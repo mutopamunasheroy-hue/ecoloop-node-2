@@ -42,15 +42,9 @@ export default function MyProfile({ user }) {
     } else if (p.avatar_url.startsWith('http')) {
       setAvatar(p.avatar_url)
     } else {
-      const { data: url, error: ue } = await supabase.storage
-        .from(BUCKET).createSignedUrl(p.avatar_url, 3600)
-
-      if (ue || !url?.signedUrl) {
-        console.warn('Profile avatar unavailable:', ue?.message)
-        setAvatar('')
-      } else {
-        setAvatar(url.signedUrl)
-      }
+      const { data: publicData } = supabase.storage
+        .from(BUCKET).getPublicUrl(p.avatar_url)
+      setAvatar(publicData?.publicUrl || '')
     }
   }
 
@@ -121,14 +115,14 @@ export default function MyProfile({ user }) {
 
         avatar_url = uploaded.path
 
-        const { data: signed, error: signedError } = await supabase.storage
-          .from(BUCKET).createSignedUrl(uploaded.path, 3600)
+        const { data: publicData } = supabase.storage
+          .from(BUCKET).getPublicUrl(uploaded.path)
 
-        if (signedError || !signed?.signedUrl) {
-          throw new Error(`Picture stored at ${uploaded.path}, but Supabase could not create its display link: ${signedError?.message || 'No signed URL returned'}`)
+        if (!publicData?.publicUrl) {
+          throw new Error('Picture uploaded, but Supabase did not return its public URL.')
         }
 
-        permanentAvatar = signed.signedUrl
+        permanentAvatar = publicData.publicUrl
       }
 
       const { error: saveError } = await supabase
