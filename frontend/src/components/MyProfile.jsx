@@ -96,6 +96,7 @@ export default function MyProfile({ user }) {
       }
 
       let avatar_url = profile.avatar_url || null
+      let permanentAvatar = avatar
 
       if (photo) {
         const ext = photo.name.split('.').pop().toLowerCase()
@@ -113,6 +114,15 @@ export default function MyProfile({ user }) {
             upsert: false
           })
         if (uploadError) throw uploadError
+
+        const { data: signed, error: signedError } = await supabase.storage
+          .from(BUCKET).createSignedUrl(avatar_url, 3600)
+
+        if (signedError || !signed?.signedUrl) {
+          throw new Error(`Image uploaded, but its display link could not be created: ${signedError?.message || 'No signed URL returned'}`)
+        }
+
+        permanentAvatar = signed.signedUrl
       }
 
       const { error: saveError } = await supabase
@@ -128,15 +138,18 @@ export default function MyProfile({ user }) {
 
       if (saveError) throw saveError
 
+      setProfile(current => ({
+        ...current,
+        ...form,
+        display_name,
+        username,
+        user_id: String(uid),
+        avatar_url
+      }))
+      setAvatar(permanentAvatar || '')
       setPhoto(null)
       setTab('My Profile')
-      setNotice('Your profile has been saved successfully!')
-
-      try {
-        await load()
-      } catch (refreshError) {
-        console.warn('Profile saved but refresh failed:', refreshError)
-      }
+      setNotice('Your profile and picture have been saved successfully!')
     } catch (e) {
       setError(e.message || 'Could not save your profile.')
     } finally {
