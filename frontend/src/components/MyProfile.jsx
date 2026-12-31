@@ -107,19 +107,25 @@ export default function MyProfile({ user }) {
           throw new Error('Choose an image smaller than 5 MB.')
         }
 
-        avatar_url = `profiles/${uid}/${crypto.randomUUID()}.${ext}`
-        const { error: uploadError } = await supabase.storage
-          .from(BUCKET).upload(avatar_url, photo, {
+        const requestedPath = `profiles/${uid}/${crypto.randomUUID()}.${ext}`
+        const { data: uploaded, error: uploadError } = await supabase.storage
+          .from(BUCKET).upload(requestedPath, photo, {
             contentType: photo.type || 'application/octet-stream',
             upsert: false
           })
         if (uploadError) throw uploadError
 
+        if (!uploaded?.path) {
+          throw new Error('Supabase uploaded the picture but did not return its stored file path.')
+        }
+
+        avatar_url = uploaded.path
+
         const { data: signed, error: signedError } = await supabase.storage
-          .from(BUCKET).createSignedUrl(avatar_url, 3600)
+          .from(BUCKET).createSignedUrl(uploaded.path, 3600)
 
         if (signedError || !signed?.signedUrl) {
-          throw new Error(`Image uploaded, but its display link could not be created: ${signedError?.message || 'No signed URL returned'}`)
+          throw new Error(`Picture stored at ${uploaded.path}, but Supabase could not create its display link: ${signedError?.message || 'No signed URL returned'}`)
         }
 
         permanentAvatar = signed.signedUrl
