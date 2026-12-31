@@ -23,6 +23,7 @@ export default function MyProfile({ user }) {
   const [profile, setProfile] = useState({})
   const [form, setForm] = useState(blank)
   const [avatar, setAvatar] = useState('')
+  const [avatarOpen, setAvatarOpen] = useState(false)
   const [photo, setPhoto] = useState(null)
   const [preview, setPreview] = useState('')
   const [busy, setBusy] = useState(false)
@@ -189,7 +190,21 @@ export default function MyProfile({ user }) {
       {tab === 'My Profile' ? (
         <section className="mp-card">
           {avatar
-            ? <img className="mp-avatar" src={avatar} alt="Your profile picture" />
+            ? <img
+                className="mp-avatar mp-clickable-avatar"
+                src={avatar}
+                alt="Your profile picture"
+                role="button"
+                tabIndex={0}
+                title="Tap to view full picture"
+                onClick={() => setAvatarOpen(true)}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setAvatarOpen(true)
+                  }
+                }}
+              />
             : <div className="mp-avatar mp-initials">
                 {name.split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase() || '👤'}
               </div>}
@@ -247,6 +262,25 @@ export default function MyProfile({ user }) {
             {busy ? 'Saving...' : 'Save Profile'}
           </button>
         </form>
+      )}
+
+      {avatarOpen && avatar && (
+        <div className="mp-image-viewer" onClick={() => setAvatarOpen(false)}>
+          <button
+            type="button"
+            className="mp-image-close"
+            aria-label="Close picture"
+            onClick={() => setAvatarOpen(false)}
+          >
+            ×
+          </button>
+          <img
+            src={avatar}
+            alt="Full-size profile picture"
+            onClick={e => e.stopPropagation()}
+          />
+          <p>Tap outside the picture to close</p>
+        </div>
       )}
     </div>
   )
