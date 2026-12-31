@@ -349,12 +349,25 @@ export default function CommunityGroups({ user }) {
     if (!storyFile) return
     setBusy(true)
     try {
-      const path = `${uid}/stories/${crypto.randomUUID()}.${storyFile.name.split('.').pop()}`
-      const upload = await supabase.storage.from(BUCKET).upload(path, storyFile, { contentType: storyFile.type, upsert: false })
+      const storyMime = getMediaMimeType(storyFile)
+      if (!['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/quicktime'].includes(storyMime)) {
+        throw new Error('Please choose a supported JPG, PNG, WEBP, MP4 or MOV file.')
+      }
+      const extension = storyFile.name.includes('.') ? storyFile.name.split('.').pop().toLowerCase() :
+        ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','video/mp4':'mp4','video/quicktime':'mov'}[storyMime])
+      const path = `${uid}/stories/${crypto.randomUUID()}.${extension}`
+      const upload = await supabase.storage.from(BUCKET).upload(path, storyFile, {
+        contentType: storyMime,
+        upsert: false
+      })
       if (upload.error) throw upload.error
+
       const { error } = await supabase.from('stories').insert({
-        user_id: uid, media_url: path, media_type: storyFile.type.startsWith('video') ? 'video' : 'image',
-        caption: storyCaption.trim(), expires_at: new Date(Date.now() + 86400000).toISOString()
+        user_id: uid,
+        media_url: path,
+        media_type: storyMime.startsWith('video/') ? 'video' : 'image',
+        caption: storyCaption.trim(),
+        expires_at: new Date(Date.now() + 86400000).toISOString()
       })
       if (error) throw error
       setStoryFile(null); setStoryCaption(''); setNotice('Your Story has been posted.')
@@ -531,8 +544,8 @@ function StoryItem({ story, own, onDelete, onReply }) {
   const [views, setViews] = useState(0)
   useEffect(() => {
     let active = true
-    supabase.storage.from(BUCKET).createSignedUrl(story.media_url, 3600)
-      .then(({ data }) => { if (active) setUrl(data?.signedUrl || '') })
+    const { data } = supabase.storage.from(BUCKET).getPublicUrl(story.media_url)
+    if (active) setUrl(data?.publicUrl || '')
     if (own) supabase.from('story_views').select('viewer_id').eq('story_id', story.id)
       .then(({ data }) => { if (active) setViews(new Set((data || []).map(x => x.viewer_id)).size) })
     return () => { active = false }
