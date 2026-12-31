@@ -216,11 +216,11 @@ export default function CommunityGroups({ user }) {
 
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-          channelCount: 1,
-          sampleRate: 48000
+          echoCancellation: { ideal: true },
+          noiseSuppression: { ideal: false },
+          autoGainControl: { ideal: false },
+          channelCount: { ideal: 1 },
+          sampleRate: { ideal: 48000 }
         }
       })
       streamRef.current = stream
@@ -231,11 +231,12 @@ export default function CommunityGroups({ user }) {
         'audio/webm'
       ].find(type => MediaRecorder.isTypeSupported(type))
 
-      const recorder = mimeType
-        ? new MediaRecorder(stream, { mimeType })
-        : new MediaRecorder(stream, {
-        audioBitsPerSecond: 128000
-      })
+      const recorderOptions = {
+        audioBitsPerSecond: 64000
+      }
+      if (mimeType) recorderOptions.mimeType = mimeType
+
+      const recorder = new MediaRecorder(stream, recorderOptions)
 
       const chunks = []
       recorder.ondataavailable = event => {
@@ -267,7 +268,7 @@ export default function CommunityGroups({ user }) {
       }
 
       recorderRef.current = recorder
-      recorder.start()
+      recorder.start(1000)
       setAttachment(null)
       setRecording(true)
       setNotice('Recording audio...')
