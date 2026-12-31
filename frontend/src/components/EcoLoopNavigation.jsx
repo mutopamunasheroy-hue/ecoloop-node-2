@@ -29,7 +29,6 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
   const [page, setPage] = useState('Home')
   const [profile, setProfile] = useState(null)
   const [roleLoading, setRoleLoading] = useState(true)
-  const [signOutError, setSignOutError] = useState('')
 
   useEffect(() => {
     let active = true
@@ -137,23 +136,6 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
             <span>Powered by Next Gen Impact Hub (NGIH)</span>
             <span>Turning everyday environmental action into measurable community impact.</span>
           </div>
-        </div>
-        <div className="eco-user-controls">
-          <span>{displayName}</span>
-          <button
-            type="button"
-            onClick={async () => {
-              setSignOutError('')
-              try {
-                await onSignOut?.()
-              } catch (error) {
-                setSignOutError(error?.message || 'Could not sign out. Please try again.')
-              }
-            }}
-          >
-            Log Out
-          </button>
-          {signOutError && <span role="alert">{signOutError}</span>}
         </div>
       </header>
 
@@ -266,7 +248,7 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
           page === 'Notifications Centre' ? <NotificationsCentre user={user} role={role} /> :
           ['Browse Market','Create Listing','My Listings','Saved Listings','Wanted Materials'].includes(page) ? <EcoLoopMarket user={user} role={role} page={page} /> :
           page === 'EcoLoop Assistant' ? <EcoLoopAssistant user={user} role={role} /> :
-          page === 'My Profile' ? <MyProfile user={user} role={role} /> :
+          page === 'My Profile' ? <MyProfile user={user} role={role} onSignOut={onSignOut} /> :
           page === 'About NGIH' ? <AboutNGIH /> :
           page === 'Verify Contributions' ? <VerifyContributions user={user} role={role} /> :
           page === 'System Diagnostics' ? <SystemDiagnostics user={user} role={role} /> :

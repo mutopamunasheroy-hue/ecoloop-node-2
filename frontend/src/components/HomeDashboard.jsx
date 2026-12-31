@@ -62,8 +62,7 @@ function CommunityLeaderboard({ navigateTo }) {
   )
 }
 
-export default function HomeDashboard({ user, navigateTo, onSignOut }) {
-  const [signOutError, setSignOutError] = useState('')
+export default function HomeDashboard({ user, navigateTo }) {
   const [profile, setProfile] = useState(null)
   const [contributions, setContributions] = useState([])
   const [points, setPoints] = useState(0)
@@ -134,21 +133,6 @@ export default function HomeDashboard({ user, navigateTo, onSignOut }) {
         <span>YOUR ECOLOOP JOURNEY</span>
         <h2>Welcome back, {displayName}!</h2>
         <p>Your environmental journey, all in one place.</p>
-        <button
-          type="button"
-          className="eco-home-signout"
-          onClick={async () => {
-            setSignOutError('')
-            try {
-              await onSignOut?.()
-            } catch (error) {
-              setSignOutError(error?.message || 'Could not sign out. Please try again.')
-            }
-          }}
-        >
-          Log Out
-        </button>
-        {signOutError && <p role="alert">{signOutError}</p>}
       </section>
 
       <section className="eco-home-overview">

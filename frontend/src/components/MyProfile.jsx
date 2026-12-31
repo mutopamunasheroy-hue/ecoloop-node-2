@@ -35,7 +35,7 @@ function socialUrl(field, value) {
   return ''
 }
 
-export default function MyProfile({ user }) {
+export default function MyProfile({ user, onSignOut }) {
   const uid = user?.id
   const [tab, setTab] = useState('My Profile')
   const [profile, setProfile] = useState({})
@@ -257,6 +257,25 @@ export default function MyProfile({ user }) {
           <button className="mp-save" onClick={() => setTab('Edit Profile')}>
             Edit your profile
           </button>
+
+          <div className="mp-detail">
+            <h3>Account session</h3>
+            <p>Sign out of EcoLoop on this device. Your account, profile, points and activity records will remain safe and unchanged.</p>
+            <button
+              type="button"
+              className="mp-save"
+              onClick={async () => {
+                setError('')
+                try {
+                  await onSignOut?.()
+                } catch (e) {
+                  setError(e.message || 'Could not sign out. Please try again.')
+                }
+              }}
+            >
+              Log Out
+            </button>
+          </div>
         </section>
       ) : (
         <form className="mp-card" onSubmit={save}>
