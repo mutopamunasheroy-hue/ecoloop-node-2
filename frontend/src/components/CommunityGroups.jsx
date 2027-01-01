@@ -75,6 +75,17 @@ export default function CommunityGroups({ user }) {
 
   const name = p => p?.username ? `@${p.username}` : p?.display_name || 'Community member'
 
+  function groupUnreadCount(group) {
+    const lastRead = Number(localStorage.getItem(`ecoloop_group_read_${uid}_${group.id}`) || 0)
+    return (group.messages || []).filter(m =>
+      !m.mine && Number(m.createdAt || m.id || 0) > lastRead
+    ).length
+  }
+
+  function markGroupRead(groupId) {
+    localStorage.setItem(`ecoloop_group_read_${uid}_${groupId}`, String(Date.now()))
+  }
+
   async function getProfile(id) {
     const { data } = await supabase.from('member_profiles').select('*').eq('user_id', id).maybeSingle()
     return data
@@ -648,12 +659,18 @@ export default function CommunityGroups({ user }) {
                         onClick={() => setGroupPictureViewer(g.iconUrl)}/>
                     : <span className="connect-group-icon">👥</span>}
                   <span className="connect-group-category">{g.category}</span>
+                  {groupUnreadCount(g) > 0 && <span
+                    className="connect-group-unread-badge"
+                    style={{background:'#16834A',color:'#fff',borderRadius:999,padding:'3px 9px',fontSize:12,fontWeight:800}}
+                    aria-label={`${groupUnreadCount(g)} unread group messages`}>
+                    {groupUnreadCount(g)}
+                  </span>}
                 </div>
                 <h4>{g.name}</h4>
                 <p>{g.description}</p>
                 <small>{g.members} members {g.creator ? '· Created by you' : ''}</small>
                 <div className="connect-group-actions">
-                  <button className="connect-primary" onClick={() => setSelectedGroup(g.id)}>
+                  <button className="connect-primary" onClick={() => { markGroupRead(g.id); setSelectedGroup(g.id) }}>
                     Open Group
                   </button>
                   <button onClick={() => {
@@ -783,7 +800,7 @@ export default function CommunityGroups({ user }) {
                 e.preventDefault()
                 if (!groupMessage.trim()) return
                 setGroups(v => v.map(g => g.id === activeGroup.id
-                  ? {...g,messages:[...g.messages,{id:Date.now(),text:groupMessage.trim(),mine:true,author:name(profile),time:new Date().toLocaleString()}]}
+                  ? {...g,messages:[...g.messages,{id:Date.now(),createdAt:Date.now(),text:groupMessage.trim(),mine:true,author:name(profile),time:new Date().toLocaleString()}]}
                   : g))
                 setGroupMessage('')
               }}>
