@@ -14,11 +14,13 @@ const blankQuestion = () => ({
   explanation: '', question_order: 1, points: 1
 });
 
-export default function QuizSubmissions({ user }) {
+export default function QuizSubmissions({ user, view, onViewChange }) {
   const role = user?.role || user?.user_metadata?.role || user?.app_metadata?.role;
   const isSuperAdmin = role === 'super_admin';
   const userId = user?.id;
   const [tab, setTab] = useState('Create Quiz');
+  const activeTab = view || tab;
+  const changeTab = value => onViewChange ? onViewChange(value) : setTab(value);
   const [items, setItems] = useState([]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -83,7 +85,7 @@ export default function QuizSubmissions({ user }) {
     else {
       setMessage(editing ? 'Quiz resubmitted for review.' : 'Quiz submitted for Super Admin review.');
       resetForm();
-      setTab('My Submissions');
+      changeTab('My Submissions');
       load();
     }
   }
@@ -95,7 +97,7 @@ export default function QuizSubmissions({ user }) {
     setCategory(PILLARS.includes(item.category) ? item.category : PILLARS[0]);
     setDifficulty(DIFFICULTIES.includes(item.difficulty) ? item.difficulty : 'Easy');
     setQuestions((item.questions?.length ? item.questions : [blankQuestion()]).map(q => ({ ...q })));
-    setTab('Create Quiz');
+    changeTab('Create Quiz');
   }
 
   async function review(item, approve) {
@@ -132,16 +134,9 @@ export default function QuizSubmissions({ user }) {
 
   return (
     <section className="eco-quiz-submissions">
-      <h2>Quiz Contributions</h2>
-      <p>Create quizzes for the EcoLoop community. Submissions require Super Admin review before publication.</p>
-      <div className="eco-quiz-tabs">
-        <button onClick={() => setTab('Create Quiz')}>Create Quiz</button>
-        <button onClick={() => setTab('My Submissions')}>My Submissions</button>
-        {isSuperAdmin && <button onClick={() => setTab('Review Submissions')}>Review Submissions</button>}
-      </div>
       {message && <p role="status">{message}</p>}
 
-      {tab === 'Create Quiz' && (
+      {activeTab === 'Create Quiz' && (
         <form onSubmit={submitQuiz}>
           <h3>{editing ? 'Edit and Resubmit Quiz' : 'Create a Quiz'}</h3>
           <label>Quiz title<input value={title} onChange={e => setTitle(e.target.value)} required /></label>
@@ -168,7 +163,7 @@ export default function QuizSubmissions({ user }) {
         </form>
       )}
 
-      {tab === 'My Submissions' && (
+      {activeTab === 'My Submissions' && (
         <div>
           {items.filter(x => x.user_id === userId).map(item => (
             <article key={item.id}>
@@ -184,7 +179,7 @@ export default function QuizSubmissions({ user }) {
         </div>
       )}
 
-      {tab === 'Review Submissions' && isSuperAdmin && (
+      {activeTab === 'Review Submissions' && isSuperAdmin && (
         <div>
           {items.filter(x => x.status === 'pending').map(item => (
             <article key={item.id}>

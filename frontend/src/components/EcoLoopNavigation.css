@@ -123,6 +123,9 @@
 }
 
 .eco-main-card {
+  width: 100%;
+  min-width: 0;
+  height: 112px;
   min-height: 112px;
   padding: 16px 10px;
   border: 0;
@@ -149,9 +152,17 @@
 }
 
 .eco-main-card strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 24px;
   color: white;
   font-size: 19px;
+  line-height: 1.2;
   font-weight: 900;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .eco-home { background: #7544D8; }
@@ -261,6 +272,7 @@
   }
 
   .eco-main-card {
+    height: 100px;
     min-height: 100px;
     border-radius: 16px;
     padding: 12px 6px;
@@ -281,4 +293,604 @@
   .eco-app-footer {
     flex-direction: column;
   }
+}
+
+.eco-ad-card {
+  max-width: 1400px;
+  margin: 18px auto 24px;
+  padding: 20px;
+  border: 1px solid #C9DCC8;
+  border-radius: 18px;
+  background: #FFFFFF;
+  color: #172B20;
+  box-shadow: 0 5px 16px rgba(18,61,43,.08);
+}
+
+.eco-ad-card > small {
+  color: #526A5A;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.eco-ad-card h2 {
+  margin: 8px 0;
+  color: #176B45;
+  font-size: 22px;
+}
+
+.eco-ad-card p {
+  color: #526A5A;
+  line-height: 1.6;
+}
+
+.eco-ad-media {
+  display: block;
+  width: 100%;
+  max-height: 380px;
+  margin: 14px 0;
+  border-radius: 12px;
+  object-fit: contain;
+  background: #F3F7F1;
+}
+
+.eco-ad-actions,
+.eco-ad-report {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.eco-ad-card button {
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 15px;
+  background: #176B45;
+  color: white;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.eco-ad-card button.eco-ad-secondary {
+  border: 1px solid #C9DCC8;
+  background: white;
+  color: #176B45;
+}
+
+.eco-ad-card button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.eco-ad-report select {
+  min-width: 190px;
+  padding: 9px;
+  border: 1px solid #C9DCC8;
+  border-radius: 9px;
+  background: white;
+  color: #172B20;
+}
+
+.eco-ad-notice {
+  margin-bottom: 0;
+  font-size: 13px;
+}
+
+.eco-ad-fallback {
+  background: linear-gradient(120deg, #EAF4E6, #FFFFFF);
+}
+
+.eco-module-connection-notice {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid #C9DCC8;
+  border-radius: 15px;
+  background: #FFFFFF;
+  color: #526A5A;
+}
+
+.eco-module-connection-notice strong {
+  color: #176B45;
+}
+
+@media (max-width: 600px) {
+  .eco-ad-card {
+    padding: 15px;
+  }
+
+  .eco-ad-report {
+    align-items: stretch;
+  }
+
+  .eco-ad-report select {
+    width: 100%;
+  }
+}
+
+
+/* Original Streamlit NGIH header arrangement */
+.eco-app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.eco-brand {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.eco-brand img {
+  width: 125px;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+}
+
+.eco-brand strong {
+  font-size: 25px;
+  line-height: 1.2;
+}
+
+.eco-brand span:first-of-type {
+  font-size: 16px;
+}
+
+.eco-brand span:last-of-type {
+  font-size: 12px;
+}
+
+.eco-footer-logos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.eco-footer-logos img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+@media (max-width: 600px) {
+  .eco-brand {
+    gap: 12px;
+  }
+
+  .eco-brand img {
+    width: 95px;
+  }
+
+  .eco-brand span:first-of-type {
+    font-size: 13px;
+  }
+}
+
+/* Keep Learn & Grow dashboard title white */
+.eco-main-card.eco-learn strong {
+  color: #ffffff !important;
+}
+
+/* ECO QUIZZES — original NGIH pillar-based layout */
+.eco-quizzes-page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 10px 0 30px;
+  color: #183b2c;
+}
+
+.eco-quizzes-heading {
+  margin-bottom: 24px;
+}
+
+.eco-quizzes-kicker {
+  color: #16864b;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+.eco-quizzes-heading h2 {
+  margin: 8px 0;
+  color: #176b45;
+  font-size: clamp(25px, 4vw, 34px);
+  font-weight: 900;
+}
+
+.eco-quizzes-heading p {
+  color: #526a5a;
+  line-height: 1.6;
+}
+
+.eco-quiz-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 28px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #dce8dc;
+  border-radius: 15px;
+}
+
+.eco-quiz-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #345542;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.eco-quiz-filters select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #d4dfd5;
+  border-radius: 9px;
+  background: #fff;
+  color: #243d30;
+  font: inherit;
+}
+
+.eco-quiz-pillar {
+  margin: 26px 0;
+}
+
+.eco-quiz-pillar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #d5e3d5;
+}
+
+.eco-quiz-pillar-heading h3 {
+  margin: 0;
+  color: #176b45;
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.eco-quiz-pillar-heading span {
+  color: #718277;
+  font-size: 12px;
+}
+
+.eco-quiz-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.eco-quiz-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #dce8dc;
+  border-radius: 15px;
+  box-shadow: 0 4px 13px rgba(25, 65, 43, .06);
+}
+
+.eco-quiz-difficulty {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #edf7ee;
+  color: #176b45;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.eco-quiz-card h4 {
+  margin: 13px 0 7px;
+  color: #214a35;
+  font-size: 17px;
+  font-weight: 850;
+}
+
+.eco-quiz-card p {
+  flex: 1;
+  margin: 0 0 18px;
+  color: #60766a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.eco-quiz-primary,
+.eco-quiz-secondary {
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.eco-quiz-primary {
+  width: 100%;
+  background: #176b45;
+  color: #fff;
+}
+
+.eco-quiz-primary:hover {
+  background: #125638;
+}
+
+.eco-quiz-primary:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.eco-quiz-secondary {
+  margin-bottom: 16px;
+  background: #edf3ed;
+  color: #176b45;
+}
+
+.eco-quiz-empty {
+  padding: 18px;
+  border-radius: 12px;
+  background: #fff;
+  color: #60766a;
+  text-align: center;
+}
+
+@media (max-width: 650px) {
+  .eco-quiz-filters,
+  .eco-quiz-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .eco-quiz-card {
+    padding: 16px;
+  }
+
+  .eco-quiz-pillar-heading h3 {
+    font-size: 16px;
+  }
+}
+
+/* Match the original Streamlit Eco Quiz Centre layout */
+.eco-quiz-card-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+
+.eco-quiz-card {
+  width: 100% !important;
+  min-height: unset !important;
+  padding: 20px !important;
+  border: 1px solid #D9DED8 !important;
+  border-radius: 12px !important;
+  background: #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+.eco-quiz-card h4 {
+  margin: 0 0 10px !important;
+  color: #172B20 !important;
+  font-size: 20px !important;
+}
+
+.eco-quiz-card p {
+  flex: unset !important;
+  margin: 10px 0 16px !important;
+}
+
+.eco-quiz-card .eco-quiz-primary {
+  width: 100% !important;
+}
+
+.eco-quiz-pillar {
+  margin: 26px 0 !important;
+  padding-top: 18px !important;
+  border-top: 1px solid #D9DED8 !important;
+}
+
+.eco-quiz-pillar-heading h3 {
+  font-size: 23px !important;
+}
+
+.eco-quiz-filters {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+@media (max-width: 650px) {
+  .eco-quiz-filters {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+
+/* STREAMLIT-STYLE ECO QUIZ FORMS AND REVIEW */
+.eco-quiz-page {
+  color: #26382d;
+}
+
+.eco-quiz-page form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  padding: 22px;
+  margin: 18px 0;
+  background: #ffffff;
+  border: 1px solid #d5ded5;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(25, 60, 38, .06);
+}
+
+.eco-quiz-page form h3,
+.eco-quiz-page form h4,
+.eco-quiz-page form strong {
+  color: #176b45;
+}
+
+.eco-quiz-page form label {
+  display: block;
+  width: 100%;
+  margin: 5px 0;
+  color: #304638;
+  font-weight: 600;
+}
+
+.eco-quiz-page form input:not([type="radio"]):not([type="checkbox"]),
+.eco-quiz-page form select,
+.eco-quiz-page form textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 7px;
+  padding: 11px 13px;
+  border: 1px solid #cbd7cd;
+  border-radius: 8px;
+  background: #fff;
+  color: #26382d;
+  font: inherit;
+}
+
+.eco-quiz-page form textarea {
+  min-height: 105px;
+  resize: vertical;
+}
+
+.eco-quiz-page form input:focus,
+.eco-quiz-page form select:focus,
+.eco-quiz-page form textarea:focus {
+  outline: 2px solid rgba(22, 131, 74, .16);
+  border-color: #16834a;
+}
+
+.eco-quiz-page form button,
+.eco-quiz-page button[type="submit"] {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #176b45;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.eco-quiz-page form button:hover,
+.eco-quiz-page button[type="submit"]:hover {
+  background: #105637;
+}
+
+.eco-quiz-page form h4 {
+  margin: 22px 0 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e1e9e2;
+  font-size: 17px;
+}
+
+.eco-quiz-page article {
+  padding: 20px;
+  margin: 16px 0;
+  border: 1px solid #d5ded5;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(25, 60, 38, .06);
+}
+
+.eco-quiz-page article h3,
+.eco-quiz-page article h4 {
+  color: #176b45;
+}
+
+.eco-quiz-page details {
+  margin: 14px 0;
+  padding: 15px;
+  border: 1px solid #d5ded5;
+  border-radius: 9px;
+  background: #f7faf7;
+}
+
+.eco-quiz-page details summary {
+  color: #176b45;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.eco-quiz-page article textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 90px;
+  padding: 11px 13px;
+  border: 1px solid #cbd7cd;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+}
+
+.eco-quiz-page article button {
+  min-height: 43px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.eco-quiz-page button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .eco-quiz-page form,
+  .eco-quiz-page article {
+    padding: 15px;
+  }
+}
+
+/* Eco Quizzes: remove the duplicate contribution block */
+.eco-quiz-page .eco-quiz-duplicate-contributions {
+  display: none !important;
+}
+
+/* Larger, easier-to-tap quiz navigation buttons */
+.eco-quiz-page button {
+  min-height: 46px !important;
+  padding: 12px 17px !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  border-radius: 10px !important;
+  margin: 4px 3px !important;
+  cursor: pointer;
+}
+
+/* Keep navigation usable on smaller screens */
+@media (max-width: 600px) {
+  .eco-quiz-page button {
+    min-height: 48px !important;
+    padding: 12px 13px !important;
+    font-size: 15px !important;
+    white-space: normal !important;
+  }
+}
+
+/* Final fix: hide the duplicate Quiz Contributions section */
+.eco-quiz-duplicate-contributions {
+  display: none !important;
 }

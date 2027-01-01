@@ -1,0 +1,21 @@
+.collection-stations{max-width:900px;margin:0 auto;padding:12px 0 40px;color:var(--text-color,#29232a)}
+.stations-hero{background:linear-gradient(120deg,#075E54,#087F70);color:white;padding:24px;border-radius:19px;margin:10px 0 18px}.stations-hero h2{color:white;margin:0;font-size:26px;font-weight:850}.stations-hero p{color:#D9FDD3;margin:8px 0 0}
+.collection-stations h3{font-size:20px;font-weight:800}.collection-stations label{display:block;font-size:13px;font-weight:650;margin:12px 0}
+.collection-stations input:not([type=checkbox]),.collection-stations select,.collection-stations textarea{box-sizing:border-box;width:100%;display:block;margin-top:6px;padding:11px;border:1px solid #d2ddd7;border-radius:9px;background:var(--input-bg,white);color:var(--text-color,#29232a);font:inherit}
+.collection-stations button{border:1px solid #dce5e0;border-radius:9px;padding:9px 13px;background:var(--card-bg,transparent);color:var(--text-color,#29232a);font-weight:650;cursor:pointer}
+.stations-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.stations-stats>div{border:1px solid #e3e9e5;border-radius:12px;padding:15px;text-align:center}.stations-stats strong{display:block;font-size:25px;color:#087F70}.stations-stats span{font-size:12px;color:#75818a}
+.stations-refresh,.station-primary{background:#087F70!important;color:white!important;border:0!important}.stations-refresh{width:100%;padding:12px!important}
+.stations-register,.stations-directory{border:1px solid rgba(8,127,112,.2);border-radius:14px;padding:17px;margin:17px 0}
+.stations-register details>summary{cursor:pointer;font-weight:750;padding:10px 0}
+.stations-register form{margin-top:12px}.stations-register fieldset{border:1px solid #dce5e0;border-radius:10px;padding:12px}.stations-register legend{font-weight:700;font-size:13px}
+.collection-stations .station-check{display:flex;align-items:center;gap:8px;font-weight:500;margin:9px 0}.station-check input{width:17px;height:17px;accent-color:#087F70}
+.station-coordinates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.station-primary{width:100%;padding:12px!important;margin-top:12px}.station-danger{background:#fff0f0!important;color:#a32929!important;border-color:#e8caca!important}
+.stations-heading{display:flex;justify-content:space-between;align-items:center}.stations-heading h3{margin-top:0}
+.stations-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.station-card{border:1px solid #e1e8e3;border-radius:13px;padding:15px;min-width:0;overflow-wrap:anywhere}
+.station-card h3{margin:0 0 8px}.station-card p{font-size:13px;line-height:1.5;margin:8px 0}.station-card code{display:inline-block;background:rgba(8,127,112,.08);padding:5px 8px;border-radius:6px;color:#087F70}
+.station-card-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.station-status{font-size:11px;font-weight:750;padding:5px 8px;border-radius:20px}.station-status.active{background:#e4f5e9;color:#176c37}.station-status.inactive{background:#fff0e4;color:#a45117}
+.station-qr{border-top:1px solid #e3e9e5;margin-top:13px;padding-top:12px}.station-qr summary{cursor:pointer;font-weight:700;font-size:13px}.station-qr img{display:block;width:220px;max-width:100%;margin:12px auto;background:white;padding:8px;border-radius:8px}.station-qr a{display:block;text-align:center;color:#087F70;font-weight:700;font-size:13px}.station-qr small{display:block;color:#75818a;font-size:11px;margin-top:9px}
+.station-card>button{width:100%;margin-top:12px}.stations-empty,.stations-error,.stations-notice{padding:13px;border-radius:9px;background:rgba(8,127,112,.06);margin:12px 0}.stations-notice{display:flex;justify-content:space-between;gap:10px}.stations-notice button{border:0;background:transparent}.stations-footer{text-align:center;color:#75818a;font-size:12px;margin-top:25px}
+@media(max-width:600px){.stations-hero{padding:19px}.stations-stats{gap:5px}.stations-stats>div{padding:11px 4px}.stations-stats strong{font-size:21px}.stations-grid{grid-template-columns:1fr}.station-coordinates{grid-template-columns:1fr}}

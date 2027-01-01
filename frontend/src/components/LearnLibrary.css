@@ -1,0 +1,239 @@
+.eco-learn {
+  width: 100%;
+  color: var(--text-primary, inherit);
+  padding: 4px 0 22px;
+}
+.eco-learn-intro { margin-bottom: 20px; }
+.eco-learn-eyebrow {
+  color: #2875b9;
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  margin-bottom: 8px;
+}
+.eco-learn-intro h2 { margin: 0 0 8px; }
+.eco-learn-intro > p { margin: 0 0 14px; line-height: 1.6; }
+.eco-learn-banner {
+  border-left: 4px solid #2875b9;
+  background: rgba(40,117,185,.09);
+  border-radius: 7px;
+  padding: 14px 16px;
+  line-height: 1.55;
+}
+.eco-learn-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-color, #d9e0e8);
+  margin: 18px 0;
+}
+.eco-learn-tabs button {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  padding: 12px 16px;
+  font-weight: 650;
+  cursor: pointer;
+  color: inherit;
+}
+.eco-learn-tabs button.active {
+  color: #2875b9;
+  border-bottom-color: #2875b9;
+}
+.eco-learn-filters {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 14px;
+  margin: 16px 0;
+}
+.eco-learn label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-weight: 600;
+  font-size: .92rem;
+}
+.eco-learn input, .eco-learn select, .eco-learn textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid var(--border-color, #cbd5df);
+  border-radius: 7px;
+  background: var(--input-background, transparent);
+  color: inherit;
+  font: inherit;
+}
+.eco-learn textarea { min-height: 100px; resize: vertical; }
+.eco-learn-list { display: grid; gap: 13px; }
+.eco-learn-card {
+  border: 1px solid var(--border-color, #d9e0e8);
+  border-radius: 9px;
+  padding: 17px;
+  margin: 12px 0;
+  background: var(--card-background, transparent);
+}
+.eco-learn-card h3 { margin: 0 0 7px; }
+.eco-learn-card p { line-height: 1.6; }
+.eco-learn-meta, .eco-learn-muted {
+  color: var(--text-secondary, #687789);
+  font-size: .88rem;
+}
+.eco-learn-primary {
+  background: #2875b9;
+  border: 1px solid #2875b9;
+  color: white;
+  border-radius: 7px;
+  padding: 10px 16px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.eco-learn button:disabled { opacity: .55; cursor: not-allowed; }
+.eco-learn-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+.eco-learn-pagination button, .eco-learn-back, .eco-learn-review-actions button,
+.eco-learn-resources article > button {
+  border: 1px solid var(--border-color, #cbd5df);
+  background: transparent;
+  color: inherit;
+  border-radius: 7px;
+  padding: 9px 13px;
+  cursor: pointer;
+}
+.eco-learn-detail { max-width: 900px; }
+.eco-learn-back { margin-bottom: 12px; }
+.eco-learn-content { margin: 22px 0; }
+.eco-learn-content p { line-height: 1.75; white-space: pre-wrap; }
+.eco-learn-action {
+  background: rgba(40,117,185,.09);
+  border-left: 4px solid #2875b9;
+  padding: 14px;
+  border-radius: 7px;
+  line-height: 1.6;
+  margin: 20px 0;
+}
+.eco-learn-discussion, .eco-learn-submit, .eco-learn-approval {
+  border-top: 1px solid var(--border-color, #d9e0e8);
+  margin-top: 25px;
+  padding-top: 18px;
+}
+.eco-learn-comment {
+  border: 1px solid var(--border-color, #d9e0e8);
+  border-radius: 8px;
+  padding: 12px;
+  margin: 10px 0;
+}
+.eco-learn-comment p { margin: 8px 0; }
+.eco-learn form { display: grid; gap: 13px; margin-top: 14px; }
+.eco-learn-group { max-width: 500px; margin: 16px 0; }
+.eco-learn-review-actions { display: flex; gap: 9px; margin-top: 12px; }
+.eco-learn-message {
+  padding: 10px 13px;
+  border-left: 3px solid #2875b9;
+  background: rgba(40,117,185,.08);
+  border-radius: 5px;
+}
+.eco-learn-footer {
+  border-top: 1px solid var(--border-color, #d9e0e8);
+  margin-top: 30px;
+  padding: 18px 8px;
+  text-align: center;
+  display: grid;
+  gap: 5px;
+}
+.eco-learn-footer small { color: var(--text-secondary, #687789); }
+@media (max-width: 650px) {
+  .eco-learn-filters { grid-template-columns: 1fr; }
+  .eco-learn-tabs button { padding: 11px 9px; font-size: .9rem; }
+  .eco-learn-pagination { align-items: stretch; }
+  .eco-learn-pagination span { width: 100%; text-align: center; order: -1; }
+}
+
+.eco-learn-banner { color: #ffffff; }
+.eco-learn-banner p { color: rgba(255,255,255,.95) !important; }
+
+.eco-learn-banner { color: #ffffff; }
+.eco-learn-banner p { color: rgba(255,255,255,.95) !important; }
+
+.eco-learn-banner {
+  background: linear-gradient(135deg, #581c87, #9333ea) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+.eco-learn-banner h1,
+.eco-learn-banner h2,
+.eco-learn-banner h3,
+.eco-learn-banner p,
+.eco-learn-banner span {
+  color: #ffffff !important;
+}
+
+[class*="eco-learn"] {
+  color: #1f2937;
+}
+
+[class*="eco-learn"] :is(h1,h2,h3,h4,p,label,span,small,strong) {
+  color: #1f2937 !important;
+}
+
+.eco-learn-banner,
+.eco-learn-banner * {
+  color: #ffffff !important;
+}
+
+[class*="eco-learn"] input,
+[class*="eco-learn"] select,
+[class*="eco-learn"] textarea {
+  color: #1f2937 !important;
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+
+[class*="eco-learn"] button {
+  color: #1f2937;
+}
+
+[class*="eco-learn"] {
+  color: #1f2937;
+}
+
+[class*="eco-learn"] :is(h1,h2,h3,h4,p,label,span,small,strong) {
+  color: #1f2937 !important;
+}
+
+.eco-learn-banner,
+.eco-learn-banner * {
+  color: #ffffff !important;
+}
+
+[class*="eco-learn"] input,
+[class*="eco-learn"] select,
+[class*="eco-learn"] textarea {
+  color: #1f2937 !important;
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+
+[class*="eco-learn"] button {
+  color: #1f2937;
+}
+
+/* Readability on blue Learn & Grow elements */
+.eco-learn-banner,
+.eco-learn-banner *,
+.eco-learn button,
+.eco-learn [style*="background: #2875b9"],
+.eco-learn [style*="background-color: #2875b9"] {
+  color: #ffffff;
+}
+
+/* Keep text readable on white content cards */
+.eco-learn [class*="card"],
+.eco-learn [class*="lesson"],
+.eco-learn [class*="resource"] {
+  color: #26352d;
+}

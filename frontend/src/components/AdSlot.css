@@ -1,0 +1,107 @@
+.eco-ad-slot {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 24px 0;
+  padding: 24px;
+  border-radius: 20px;
+  color: #fff;
+  background: linear-gradient(120deg, #123D2B, #176B45 60%, #105E59);
+  box-shadow: 0 8px 24px rgba(18,61,43,.16);
+}
+
+.eco-ad-slot h2 {
+  margin: 14px 0 8px;
+  color: #fff;
+  font-size: clamp(21px, 3vw, 28px);
+}
+
+.eco-ad-slot p {
+  color: #fff;
+  line-height: 1.6;
+}
+
+.eco-ad-slot-label {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.17);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .8px;
+}
+
+.eco-ad-slot-media {
+  overflow: hidden;
+  margin-top: 16px;
+  border-radius: 15px;
+  background: #10271c;
+}
+
+.eco-ad-slot-media img,
+.eco-ad-slot-media video {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+}
+
+.eco-ad-slot button {
+  min-height: 40px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #A8D94F;
+  color: #123D2B;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.eco-ad-slot .eco-ad-muted-button {
+  border: 1px solid rgba(255,255,255,.55);
+  background: rgba(255,255,255,.14);
+  color: #fff;
+}
+
+.eco-ad-slot-controls,
+.eco-ad-report {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.eco-ad-report select {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 8px;
+  border: 1px solid #d5e3d2;
+  border-radius: 9px;
+  background: #fff;
+  color: #172B20;
+}
+
+.eco-ad-message {
+  font-weight: 700;
+}
+
+@media(max-width:600px) {
+  .eco-ad-slot {
+    padding: 19px 16px;
+  }
+
+  .eco-ad-slot-controls,
+  .eco-ad-report {
+    align-items: stretch;
+  }
+
+  .eco-ad-report {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .eco-ad-report select {
+    width: 100%;
+  }
+}

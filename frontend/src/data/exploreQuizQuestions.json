@@ -1,0 +1,652 @@
+[
+  {
+    "category": "Climate Action & Environment",
+    "difficulty": "Beginner",
+    "question": "What can happen when waste blocks drainage systems?",
+    "options": [
+      "It can contribute to flooding",
+      "It improves water quality",
+      "It creates more drainage space",
+      "It makes waste disappear"
+    ],
+    "answer": 0,
+    "explanation": "Blocked drains prevent water from flowing properly."
+  },
+  {
+    "category": "Climate Action & Environment",
+    "difficulty": "Beginner",
+    "question": "Which material can commonly be recycled?",
+    "options": [
+      "Clean paper",
+      "Dirty wastewater",
+      "Chemical waste",
+      "Contaminated medical waste"
+    ],
+    "answer": 0,
+    "explanation": "Clean paper can be processed into new paper products."
+  },
+  {
+    "category": "Climate Action & Environment",
+    "difficulty": "Beginner",
+    "question": "What is biodiversity?",
+    "options": [
+      "The variety of living organisms",
+      "The number of buildings",
+      "The amount of plastic",
+      "The study of machines"
+    ],
+    "answer": 0,
+    "explanation": "Biodiversity includes the variety of living organisms."
+  },
+  {
+    "category": "Climate Action & Environment",
+    "difficulty": "Intermediate",
+    "question": "Which activity contributes directly to human-caused climate change?",
+    "options": [
+      "Burning fossil fuels",
+      "Separating recyclables",
+      "Planting trees",
+      "Collecting rainwater"
+    ],
+    "answer": 0,
+    "explanation": "Burning fossil fuels releases greenhouse gases."
+  },
+  {
+    "category": "Climate Action & Environment",
+    "difficulty": "Beginner",
+    "question": "What are the 3Rs?",
+    "options": [
+      "Reduce, Reuse, Recycle",
+      "Remove, Replace, Repair",
+      "Reuse, Remove, Release",
+      "Recover, Reject, Rebuild"
+    ],
+    "answer": 0,
+    "explanation": "The 3Rs encourage waste prevention and recovery."
+  },
+  {
+    "category": "Climate Action & Environment",
+    "difficulty": "Intermediate",
+    "question": "Why are wetlands important?",
+    "options": [
+      "They regulate water and support wildlife",
+      "They increase plastic pollution",
+      "They prevent all rainfall",
+      "They eliminate clean water needs"
+    ],
+    "answer": 0,
+    "explanation": "Wetlands support biodiversity and water regulation."
+  },
+  {
+    "category": "Climate Action & Environment",
+    "difficulty": "Intermediate",
+    "question": "Why separate waste at source?",
+    "options": [
+      "To make recovery and recycling easier",
+      "To increase mixed waste",
+      "To make materials hazardous",
+      "To prevent collection"
+    ],
+    "answer": 0,
+    "explanation": "Separation makes recovery easier."
+  },
+  {
+    "category": "Climate Action & Environment",
+    "difficulty": "Beginner",
+    "question": "Which energy source is renewable?",
+    "options": [
+      "Solar energy",
+      "Coal",
+      "Diesel",
+      "Petrol"
+    ],
+    "answer": 0,
+    "explanation": "Solar energy comes from sunlight."
+  },
+  {
+    "category": "Climate Action & Environment",
+    "difficulty": "Intermediate",
+    "question": "How can indigenous trees benefit Zimbabwe?",
+    "options": [
+      "Support biodiversity and ecosystems",
+      "Increase soil erosion",
+      "Eliminate all insects",
+      "Reduce oxygen"
+    ],
+    "answer": 0,
+    "explanation": "Indigenous trees support local ecosystems."
+  },
+  {
+    "category": "Climate Action & Environment",
+    "difficulty": "Advanced",
+    "question": "What is climate adaptation?",
+    "options": [
+      "Adjusting to climate impacts",
+      "Stopping all weather changes",
+      "Increasing fossil fuel use",
+      "Ignoring climate risks"
+    ],
+    "answer": 0,
+    "explanation": "Adaptation helps communities prepare for climate impacts."
+  },
+  {
+    "category": "Climate Action & Environment",
+    "difficulty": "Intermediate",
+    "question": "Why handle electronic waste carefully?",
+    "options": [
+      "It may contain hazardous substances",
+      "It decomposes within days",
+      "It is safe to burn",
+      "It has no reusable materials"
+    ],
+    "answer": 0,
+    "explanation": "Electronic waste can contain hazardous substances."
+  },
+  {
+    "category": "Climate Action & Environment",
+    "difficulty": "Advanced",
+    "question": "What is the difference between mitigation and adaptation?",
+    "options": [
+      "Mitigation reduces causes; adaptation manages impacts",
+      "Both increase pollution",
+      "They mean exactly the same thing",
+      "Neither relates to climate"
+    ],
+    "answer": 0,
+    "explanation": "Mitigation addresses causes; adaptation addresses impacts."
+  },
+  {
+    "category": "Climate Action & Environment",
+    "difficulty": "Advanced",
+    "question": "What is a circular economy?",
+    "options": [
+      "Keeping materials and products in use longer",
+      "An economy based on dumping",
+      "Using every product once",
+      "Discouraging repairs"
+    ],
+    "answer": 0,
+    "explanation": "Circular systems reduce waste through reuse and recovery."
+  },
+  {
+    "category": "Governance & Civic Education",
+    "difficulty": "Beginner",
+    "question": "Who has a role in keeping communities clean?",
+    "options": [
+      "Only government",
+      "Only schools",
+      "Only collectors",
+      "Individuals, communities, businesses and institutions"
+    ],
+    "answer": 3,
+    "explanation": "Environmental responsibility is shared."
+  },
+  {
+    "category": "Governance & Civic Education",
+    "difficulty": "Beginner",
+    "question": "What is civic responsibility?",
+    "options": [
+      "Contributing positively to society",
+      "Ignoring community problems",
+      "Avoiding public discussion",
+      "Leaving all responsibility to businesses"
+    ],
+    "answer": 0,
+    "explanation": "Civic responsibility involves contributing to society."
+  },
+  {
+    "category": "Governance & Civic Education",
+    "difficulty": "Intermediate",
+    "question": "Why should communities participate in local decisions?",
+    "options": [
+      "They understand local needs",
+      "They replace every institution",
+      "They should silence others",
+      "They have no role"
+    ],
+    "answer": 0,
+    "explanation": "Participation helps decisions reflect people's needs."
+  },
+  {
+    "category": "Governance & Civic Education",
+    "difficulty": "Intermediate",
+    "question": "What is accountability?",
+    "options": [
+      "Leaders being answerable for actions",
+      "Leaders avoiding questions",
+      "Keeping all decisions secret",
+      "Allowing pollution without consequences"
+    ],
+    "answer": 0,
+    "explanation": "Accountability requires decision-makers to take responsibility."
+  },
+  {
+    "category": "Governance & Civic Education",
+    "difficulty": "Beginner",
+    "question": "Why report illegal dumping?",
+    "options": [
+      "To help address environmental problems",
+      "To encourage dumping",
+      "To hide pollution",
+      "To prevent monitoring"
+    ],
+    "answer": 0,
+    "explanation": "Reporting helps identify environmental violations."
+  },
+  {
+    "category": "Governance & Civic Education",
+    "difficulty": "Advanced",
+    "question": "What does environmental justice focus on?",
+    "options": [
+      "Fair treatment and meaningful participation",
+      "Protection only for wealthy areas",
+      "Ignoring disadvantaged areas",
+      "Removing communities from decisions"
+    ],
+    "answer": 0,
+    "explanation": "Environmental justice concerns fairness."
+  },
+  {
+    "category": "Governance & Civic Education",
+    "difficulty": "Intermediate",
+    "question": "Why are public consultations important?",
+    "options": [
+      "They allow affected people to contribute",
+      "They prevent questions",
+      "They guarantee agreement",
+      "They remove transparency"
+    ],
+    "answer": 0,
+    "explanation": "Consultations give people an opportunity to express views."
+  },
+  {
+    "category": "Governance & Civic Education",
+    "difficulty": "Beginner",
+    "question": "Which action demonstrates environmental citizenship?",
+    "options": [
+      "Joining a community clean-up",
+      "Dumping rubbish in a river",
+      "Damaging public trees",
+      "Encouraging pollution"
+    ],
+    "answer": 0,
+    "explanation": "Environmental citizenship involves responsible action."
+  },
+  {
+    "category": "Governance & Civic Education",
+    "difficulty": "Advanced",
+    "question": "Why is transparency important in waste programmes?",
+    "options": [
+      "It helps people understand decisions and resource use",
+      "It prevents monitoring",
+      "It removes reporting",
+      "It hides public spending"
+    ],
+    "answer": 0,
+    "explanation": "Transparency supports public trust."
+  },
+  {
+    "category": "Governance & Civic Education",
+    "difficulty": "Intermediate",
+    "question": "What is a role of local authorities in waste management?",
+    "options": [
+      "Supporting services and environmental management",
+      "Encouraging illegal dumping",
+      "Preventing recycling",
+      "Removing participation"
+    ],
+    "answer": 0,
+    "explanation": "Local authorities support public services."
+  },
+  {
+    "category": "Governance & Civic Education",
+    "difficulty": "Advanced",
+    "question": "What is participatory governance?",
+    "options": [
+      "Involving citizens in decisions affecting them",
+      "One leader making every decision",
+      "Preventing public access to information",
+      "Ignoring affected people"
+    ],
+    "answer": 0,
+    "explanation": "Participatory governance includes citizens."
+  },
+  {
+    "category": "Governance & Civic Education",
+    "difficulty": "Intermediate",
+    "question": "Why should environmental information be accessible to young people?",
+    "options": [
+      "It supports informed participation",
+      "It prevents questions",
+      "It makes action unnecessary",
+      "It discourages education"
+    ],
+    "answer": 0,
+    "explanation": "Reliable information supports responsible participation."
+  },
+  {
+    "category": "Business & Entrepreneurship",
+    "difficulty": "Beginner",
+    "question": "Which is an example of a green business?",
+    "options": [
+      "Illegal dumping",
+      "Collecting recyclable materials",
+      "Burning waste",
+      "Throwing reusable items away"
+    ],
+    "answer": 1,
+    "explanation": "Recycling collection can create value and reduce waste."
+  },
+  {
+    "category": "Business & Entrepreneurship",
+    "difficulty": "Beginner",
+    "question": "What is entrepreneurship?",
+    "options": [
+      "Identifying opportunities and creating ventures",
+      "Avoiding every opportunity",
+      "Copying without research",
+      "Waiting for others"
+    ],
+    "answer": 0,
+    "explanation": "Entrepreneurship involves creating value."
+  },
+  {
+    "category": "Business & Entrepreneurship",
+    "difficulty": "Intermediate",
+    "question": "How can recycling create employment?",
+    "options": [
+      "Collection, sorting, processing and sales",
+      "Eliminating business activity",
+      "Preventing repairs",
+      "Making materials unusable"
+    ],
+    "answer": 0,
+    "explanation": "Different stages can support jobs."
+  },
+  {
+    "category": "Business & Entrepreneurship",
+    "difficulty": "Beginner",
+    "question": "What is a business customer?",
+    "options": [
+      "A person or organisation buying a product or service",
+      "Someone who never uses products",
+      "Only the owner",
+      "A regulation"
+    ],
+    "answer": 0,
+    "explanation": "Customers are those whose needs a business serves."
+  },
+  {
+    "category": "Business & Entrepreneurship",
+    "difficulty": "Intermediate",
+    "question": "What is a value proposition?",
+    "options": [
+      "The value a product or service offers",
+      "The owner's biography",
+      "Unrelated expenses",
+      "Competitors' addresses"
+    ],
+    "answer": 0,
+    "explanation": "It explains why customers might choose an offer."
+  },
+  {
+    "category": "Business & Entrepreneurship",
+    "difficulty": "Intermediate",
+    "question": "Why conduct market research?",
+    "options": [
+      "To understand needs, demand and competitors",
+      "To guarantee profit",
+      "To remove all risks",
+      "To avoid planning"
+    ],
+    "answer": 0,
+    "explanation": "Research helps entrepreneurs understand the market."
+  },
+  {
+    "category": "Business & Entrepreneurship",
+    "difficulty": "Beginner",
+    "question": "What is revenue?",
+    "options": [
+      "Money earned from sales",
+      "Number of employees",
+      "Amount of waste",
+      "Business expenses"
+    ],
+    "answer": 0,
+    "explanation": "Revenue is income generated through sales."
+  },
+  {
+    "category": "Business & Entrepreneurship",
+    "difficulty": "Advanced",
+    "question": "What is profit?",
+    "options": [
+      "Revenue remaining after expenses",
+      "The number of customers",
+      "All unpaid invoices",
+      "The total number of products"
+    ],
+    "answer": 0,
+    "explanation": "Profit is calculated after costs are deducted."
+  },
+  {
+    "category": "Business & Entrepreneurship",
+    "difficulty": "Intermediate",
+    "question": "What is one benefit of a cooperative?",
+    "options": [
+      "Members pool resources and negotiate collectively",
+      "Members never communicate",
+      "Members cannot share information",
+      "No responsibilities are needed"
+    ],
+    "answer": 0,
+    "explanation": "Cooperatives support collective action."
+  },
+  {
+    "category": "Business & Entrepreneurship",
+    "difficulty": "Advanced",
+    "question": "What does a sustainable business model aim to achieve?",
+    "options": [
+      "Long-term economic viability with social and environmental consideration",
+      "Sales regardless of harm",
+      "Growth without customers",
+      "Unlimited resource waste"
+    ],
+    "answer": 0,
+    "explanation": "Sustainability considers economic, social and environmental effects."
+  },
+  {
+    "category": "Business & Entrepreneurship",
+    "difficulty": "Intermediate",
+    "question": "Why can repairing products support a circular economy?",
+    "options": [
+      "It extends product life",
+      "It guarantees waste",
+      "It increases unnecessary disposal",
+      "It prevents reuse"
+    ],
+    "answer": 0,
+    "explanation": "Repair keeps products useful for longer."
+  },
+  {
+    "category": "Business & Entrepreneurship",
+    "difficulty": "Advanced",
+    "question": "What is the break-even point?",
+    "options": [
+      "Revenue equals total costs",
+      "A business has no customers",
+      "Expenses are zero",
+      "Sales are not recorded"
+    ],
+    "answer": 0,
+    "explanation": "At break-even, revenue covers costs."
+  },
+  {
+    "category": "Technology, Innovation, Media & Arts",
+    "difficulty": "Beginner",
+    "question": "How can technology support environmental protection?",
+    "options": [
+      "Monitoring and organising waste collection",
+      "Encouraging dumping",
+      "Preventing information sharing",
+      "Making recycling impossible"
+    ],
+    "answer": 0,
+    "explanation": "Digital tools can support environmental coordination."
+  },
+  {
+    "category": "Technology, Innovation, Media & Arts",
+    "difficulty": "Beginner",
+    "question": "What is digital innovation?",
+    "options": [
+      "Using digital technology in new or improved ways",
+      "Avoiding technology",
+      "Decoration only",
+      "Preventing information sharing"
+    ],
+    "answer": 0,
+    "explanation": "Digital innovation improves products and processes."
+  },
+  {
+    "category": "Technology, Innovation, Media & Arts",
+    "difficulty": "Intermediate",
+    "question": "How can QR codes help an environmental project?",
+    "options": [
+      "Linking users to digital information",
+      "Automatically removing waste",
+      "Replacing education",
+      "Blocking websites"
+    ],
+    "answer": 0,
+    "explanation": "QR codes provide quick access to information."
+  },
+  {
+    "category": "Technology, Innovation, Media & Arts",
+    "difficulty": "Intermediate",
+    "question": "Why collect data in a waste-management app?",
+    "options": [
+      "To track activities and support decisions",
+      "To make reports inaccurate",
+      "To hide progress",
+      "To remove verification"
+    ],
+    "answer": 0,
+    "explanation": "Reliable data supports better decisions."
+  },
+  {
+    "category": "Technology, Innovation, Media & Arts",
+    "difficulty": "Beginner",
+    "question": "What is digital literacy?",
+    "options": [
+      "Using digital tools and information responsibly",
+      "Operating one phone only",
+      "Avoiding all information",
+      "Creating passwords for others"
+    ],
+    "answer": 0,
+    "explanation": "Digital literacy includes responsible technology use."
+  },
+  {
+    "category": "Technology, Innovation, Media & Arts",
+    "difficulty": "Advanced",
+    "question": "Why is data verification important?",
+    "options": [
+      "It helps make information accurate and trustworthy",
+      "It guarantees every claim",
+      "It makes evidence unnecessary",
+      "It protects incorrect records"
+    ],
+    "answer": 0,
+    "explanation": "Verification helps identify errors."
+  },
+  {
+    "category": "Technology, Innovation, Media & Arts",
+    "difficulty": "Intermediate",
+    "question": "What is citizen science?",
+    "options": [
+      "Public participation in research and data collection",
+      "Research only by companies",
+      "Preventing public observations",
+      "Technology without information"
+    ],
+    "answer": 0,
+    "explanation": "The public can contribute observations to research."
+  },
+  {
+    "category": "Technology, Innovation, Media & Arts",
+    "difficulty": "Beginner",
+    "question": "How can environmental storytelling help?",
+    "options": [
+      "Making issues understandable through stories",
+      "Hiding problems",
+      "Discouraging awareness",
+      "Replacing evidence with rumours"
+    ],
+    "answer": 0,
+    "explanation": "Stories can make issues relatable."
+  },
+  {
+    "category": "Technology, Innovation, Media & Arts",
+    "difficulty": "Intermediate",
+    "question": "What should you do before sharing an environmental claim?",
+    "options": [
+      "Check reliable sources",
+      "Share immediately",
+      "Remove the source",
+      "Change the facts"
+    ],
+    "answer": 0,
+    "explanation": "Checking sources reduces misinformation."
+  },
+  {
+    "category": "Technology, Innovation, Media & Arts",
+    "difficulty": "Advanced",
+    "question": "What is artificial intelligence?",
+    "options": [
+      "Computer systems performing tasks requiring human-like intelligence",
+      "A machine that is always perfect",
+      "Renewable energy",
+      "A system without data"
+    ],
+    "answer": 0,
+    "explanation": "AI systems perform tasks such as pattern recognition."
+  },
+  {
+    "category": "Technology, Innovation, Media & Arts",
+    "difficulty": "Advanced",
+    "question": "How can mapping help waste management?",
+    "options": [
+      "Identifying collection points and service gaps",
+      "Making locations impossible to identify",
+      "Preventing route planning",
+      "Removing participation"
+    ],
+    "answer": 0,
+    "explanation": "Mapping helps visualise locations and service needs."
+  },
+  {
+    "category": "Technology, Innovation, Media & Arts",
+    "difficulty": "Intermediate",
+    "question": "Why is user feedback important in app design?",
+    "options": [
+      "It helps improve the app for users",
+      "It guarantees perfection",
+      "It removes testing",
+      "It prevents problem reports"
+    ],
+    "answer": 0,
+    "explanation": "Feedback identifies problems and improvements."
+  },
+  {
+    "category": "Technology, Innovation, Media & Arts",
+    "difficulty": "Advanced",
+    "question": "What is an important responsibility when collecting user data?",
+    "options": [
+      "Protecting personal information",
+      "Publishing private information",
+      "Collecting unnecessary information",
+      "Sharing passwords"
+    ],
+    "answer": 0,
+    "explanation": "Responsible data practices protect privacy."
+  }
+]

@@ -1,0 +1,21 @@
+.challenge-page{max-width:850px;margin:0 auto;padding:12px 0 38px;color:var(--text-color,#29232a)}
+.challenge-hero{background:linear-gradient(120deg,#087F70,#075E54);padding:24px;border-radius:19px;color:white;margin:10px 0 20px}
+.challenge-hero h2{color:white;margin:0;font-size:27px;font-weight:850}.challenge-hero p{color:#D9FDD3;margin:7px 0 0}
+.challenge-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.challenge-stats div{border:1px solid #d9e5e0;border-radius:14px;padding:16px;text-align:center;background:rgba(8,127,112,.05)}
+.challenge-stats strong,.challenge-stats span{display:block}.challenge-stats strong{font-size:25px;color:#087F70}.challenge-stats span{font-size:12px;color:#75818a}
+.challenge-panel,.challenge-card{border:1px solid #dce6e1;border-radius:14px;padding:15px;margin:13px 0;background:var(--card-bg,transparent)}
+.challenge-panel summary{font-weight:750;color:#075E54;cursor:pointer}
+.challenge-page label{display:block;font-size:13px;font-weight:650;margin:12px 0}
+.challenge-page input,.challenge-page textarea,.challenge-page select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #cfdad5;border-radius:10px;background:var(--input-bg,white);color:var(--text-color,#29232a);font:inherit;margin-top:6px}
+.challenge-page textarea{min-height:85px;resize:vertical}
+.challenge-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.challenge-primary{background:#087F70!important;color:white!important;border:0!important;border-radius:10px;padding:11px 16px;font-weight:750;cursor:pointer}
+.challenge-page button{border:1px solid #d5e1db;border-radius:10px;padding:9px 13px;cursor:pointer}
+.challenge-card{padding:17px}.challenge-card h3{margin:0 0 9px;color:var(--text-color,#29232a)}.challenge-card p{line-height:1.5}.challenge-card small{display:block;color:#75818a;margin:5px 0}
+.challenge-status{display:inline-block;border-radius:8px;padding:6px 9px;font-size:12px;font-weight:700;margin:6px 0}
+.challenge-status.approved{background:#e1f4e7;color:#176b38}.challenge-status.pending{background:#fff4d9;color:#8a6410}.challenge-status.rejected{background:#fde8e8;color:#a32929}.challenge-status.changes_requested{background:#fff0df;color:#98540d}
+.challenge-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.challenge-actions button:first-child{background:#e1f4e7;color:#176b38}.challenge-actions button:last-child{background:#fde8e8;color:#a32929}
+.challenge-card progress{width:100%;height:12px;accent-color:#087F70}.challenge-history{background:rgba(8,127,112,.05);border-radius:10px;padding:12px;margin-top:14px}.challenge-history>div{border-top:1px solid #dce6e1;padding:8px 0}
+.challenge-notice{background:#eaf5ef;border-left:4px solid #087F70;padding:12px;border-radius:8px;margin:12px 0;display:flex;justify-content:space-between;gap:10px}.challenge-footer{text-align:center;color:#75818a;font-size:12px;margin-top:24px}
+@media(max-width:560px){.challenge-form-grid{grid-template-columns:1fr}.challenge-hero{padding:19px}.challenge-hero h2{font-size:23px}.challenge-actions button{flex:1}}

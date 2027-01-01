@@ -77,7 +77,7 @@ export default function App() {
     <main className="auth-page">
       <section className="auth-panel">
         <header className="brand-header">
-          <img className="ecoloop-logo" src="/ecoloop-icon-512.png" alt="EcoLoop icon" />
+          <img className="ecoloop-logo" src="/IMG-20261028-WA0000.jpg" alt="EcoLoop icon" />
           <h1>EcoLoop</h1>
           <p>Turning everyday environmental action into measurable community impact.</p>
         </header>

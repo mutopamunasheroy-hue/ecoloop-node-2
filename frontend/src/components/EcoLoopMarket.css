@@ -1,0 +1,27 @@
+.eco-market{max-width:1000px;margin:auto;padding:12px 0 40px;color:var(--text-color,#29232a)}
+.market-hero{background:linear-gradient(125deg,#064e3b,#087f5b,#10a078);color:white;padding:27px 24px;border-radius:20px;margin:12px 0 20px}
+.market-hero h1{color:white;font-size:30px;font-weight:800;margin:0}.market-hero p{color:#d1fae5;margin:7px 0 0;font-size:14px}
+.eco-market h2{font-size:23px;font-weight:800;margin:8px 0}.eco-market p{line-height:1.5}.market-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}
+.market-stats>div{background:rgba(128,128,128,.09);border:1px solid rgba(128,128,128,.15);border-radius:14px;padding:13px;min-height:60px}
+.market-stats strong{display:block;font-size:23px;font-weight:800}.market-stats span{font-size:12px;opacity:.72}
+.market-tabs{display:flex;gap:7px;overflow-x:auto;padding:5px 0 13px;border-bottom:1px solid #dfe8e2}
+.market-tabs button,.eco-market button{border:1px solid #dce5e0;border-radius:10px;padding:10px 13px;background:var(--card-bg,transparent);color:var(--text-color,#29232a);font-weight:650;cursor:pointer;white-space:nowrap}
+.market-tabs button.selected,.eco-market .market-primary{background:#087f5b;color:white;border-color:#087f5b}
+.market-notice,.market-error{padding:12px;border-radius:10px;background:rgba(16,185,129,.1);margin:12px 0;display:flex;justify-content:space-between;gap:10px}
+.market-error{background:#fff0ed;color:#a32929}
+.market-filter-grid,.market-two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.eco-market label{display:block;font-size:13px;font-weight:650;margin:12px 0}
+.eco-market input:not([type=checkbox]):not([type=file]),.eco-market select,.eco-market textarea{display:block;box-sizing:border-box;width:100%;margin-top:6px;padding:11px;border:1px solid #d2ddd7;border-radius:9px;background:var(--input-bg,white);color:var(--text-color,#29232a);font:inherit}
+.eco-market input[type=file]{display:block;margin-top:8px;max-width:100%}
+.eco-market input:disabled,.eco-market select:disabled{opacity:.55}
+.market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:15px}
+.market-card{border:1px solid rgba(128,128,128,.2);border-radius:15px;padding:14px;min-width:0;overflow-wrap:anywhere}
+.market-photo{width:100%;height:180px;object-fit:cover;border-radius:10px;margin-bottom:10px}
+.market-tags{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 9px}.market-tags span{background:rgba(16,185,129,.13);color:#0d9668;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:650}
+.market-card h3{font-size:18px;margin:8px 0}.market-card p{font-size:13px;margin:8px 0}.market-price{font-size:20px;font-weight:800;color:#0d9668}.market-description{opacity:.8}
+.market-card-actions{display:flex;gap:8px;margin-top:13px}.market-card-actions button{flex:1;white-space:normal}
+.market-empty{text-align:center;padding:30px 16px;border:1px dashed rgba(128,128,128,.4);border-radius:16px;margin:15px 0}
+.market-form-section,.market-detail{padding:12px 0}.market-form{max-width:760px}.market-form h3{margin:20px 0 5px}.market-check{display:flex!important;align-items:center;gap:9px}.market-check input{width:18px;height:18px;accent-color:#087f5b}
+.market-form>.market-primary{width:100%;padding:13px;margin-top:15px}.market-delete{border-top:1px solid #ddd;margin-top:25px;padding-top:18px}.market-danger{background:#fff0ed!important;color:#a32929!important;border-color:#e7c5bf!important}
+.market-detail-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.market-detail-photos img{width:100%;max-height:280px;object-fit:cover;border-radius:12px}.market-report{margin:18px 0}.market-report summary{cursor:pointer;font-weight:700;padding:10px 0}.market-footer{text-align:center;font-size:12px;opacity:.65;margin-top:30px}
+@media(max-width:620px){.market-grid{grid-template-columns:1fr}.market-filter-grid,.market-two-col{grid-template-columns:1fr}.market-hero{padding:20px}.market-hero h1{font-size:25px}.market-stats{gap:6px}.market-stats>div{padding:10px 7px}.market-card-actions{flex-wrap:wrap}}

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101D5C"/><stop offset=".55" stop-color="#432A91"/><stop offset="1" stop-color="#087E91"/></linearGradient>
+ <linearGradient id="inf" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#28D7C5"/><stop offset=".48" stop-color="#7A65FF"/><stop offset="1" stop-color="#FF68B5"/></linearGradient>
+ <linearGradient id="earth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#55E3C0"/><stop offset="1" stop-color="#1685C8"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="1024" height="1024" rx="210" fill="url(#bg)"/>
+<circle cx="512" cy="485" r="390" fill="#FFFFFF" opacity=".055"/>
+<!-- recycling mark -->
+<g transform="translate(512 190)" fill="none" stroke="#7CE8C5" stroke-width="27" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M-90 -18 L-43 -100 L-4 -33 M-43 -100 L-126 -100"/>
+ <path d="M91 -18 L139 64 L61 64 M139 64 L180 -8"/>
+ <path d="M-1 93 L-96 93 L-56 24 M-96 93 L-55 166"/>
+</g>
+<!-- youth figures -->
+<g stroke="#fff" stroke-width="8" stroke-linejoin="round">
+ <circle cx="365" cy="345" r="48" fill="#F4B18D"/>
+ <path d="M318 344 Q325 283 376 293 Q419 302 413 350 Q386 322 350 332Z" fill="#20234E" stroke="none"/>
+ <path d="M292 478 Q298 397 365 394 Q432 397 441 478Z" fill="#FF6CA8"/>
+ <circle cx="654" cy="345" r="48" fill="#9A644E"/>
+ <path d="M605 342 Q609 282 657 293 Q707 300 704 355 Q677 324 640 330Z" fill="#171B43" stroke="none"/>
+ <path d="M583 478 Q590 397 654 394 Q720 397 733 478Z" fill="#39C9B7"/>
+ <circle cx="510" cy="320" r="55" fill="#D9956F"/>
+ <path d="M455 318 Q462 246 517 259 Q567 267 566 326 Q535 289 485 304Z" fill="#171B43" stroke="none"/>
+ <path d="M430 478 Q438 376 510 373 Q585 377 592 478Z" fill="#6E79FF"/>
+</g>
+<!-- infinity symbol -->
+<path d="M350 570 C270 480 180 560 258 640 C318 700 404 625 512 560 C620 495 706 420 766 500 C844 600 750 700 670 640 C600 585 550 530 512 560 C455 604 410 665 350 570Z"
+ fill="none" stroke="url(#inf)" stroke-width="35" stroke-linecap="round"/>
+<!-- name -->
+<text x="512" y="760" text-anchor="middle" font-family="Arial, sans-serif" font-size="112" font-weight="800" letter-spacing="-5" fill="#FFFFFF">EcoLoop</text>
+<rect x="190" y="792" width="644" height="64" rx="32" fill="#FFFFFF" opacity=".13"/>
+<text x="512" y="835" text-anchor="middle" font-family="Arial, sans-serif" font-size="31" font-weight="700" letter-spacing="2.5" fill="#D8FFF5">INNOVATE. PARTICIPATE. IMPACT.</text>
+<!-- earth and foliage -->
+<circle cx="512" cy="947" r="106" fill="url(#earth)" stroke="#B5FFF0" stroke-width="7"/>
+<path d="M430 925 Q465 890 496 917 Q520 938 545 908 Q577 881 608 912 L622 960 Q580 986 545 973 Q500 1002 454 973Z" fill="#2FBA78"/>
+<path d="M486 1000 Q467 948 421 937 Q437 918 468 928 Q468 892 497 875 Q509 914 496 939 Q540 913 573 932 Q544 949 510 950 Q524 979 513 1008Z" fill="#83E68B"/>
+<path d="M385 990 Q360 948 378 912 Q405 929 407 962 Q433 927 458 929 Q450 970 414 995Z" fill="#2BD0A4"/>
+<path d="M638 990 Q664 948 646 912 Q619 929 617 962 Q591 927 566 929 Q574 970 610 995Z" fill="#2BD0A4"/>
+</svg>

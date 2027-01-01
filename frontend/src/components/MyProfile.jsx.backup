@@ -1,0 +1,125 @@
+import { useEffect,useState } from 'react'
+import { supabase } from '../lib/supabase'
+import './MyProfile.css'
+
+const BUCKET='community-media'
+const socials=[['Instagram','instagram_handle'],['Facebook','facebook_handle'],['TikTok','tiktok_handle'],['LinkedIn','linkedin_handle']]
+
+export default function MyProfile({user}){
+ const uid=user?.id||user?.user?.id
+ const [profile,setProfile]=useState({})
+ const [form,setForm]=useState({})
+ const [avatar,setAvatar]=useState('')
+ const [photo,setPhoto]=useState(null)
+  const [photoPreview,setPhotoPreview]=useState('')
+ const [loading,setLoading]=useState(true)
+ const [saving,setSaving]=useState(false)
+ const [notice,setNotice]=useState('')
+ const [tab,setTab]=useState('My Profile')
+
+ async function load(){
+  if(!uid)return
+  setLoading(true)
+  const {data,error}=await supabase.from('member_profiles').select('*').eq('user_id',uid).maybeSingle()
+  if(error){setNotice(error.message);setLoading(false);return}
+  const p=data||{}
+  setProfile(p)
+  setForm({
+   display_name:p.display_name||user?.user_metadata?.full_name||'',
+   username:p.username||'',bio:p.bio||'',location:p.location||'',
+   country_of_origin:p.country_of_origin||p.country||'',
+   interests:p.interests||'',instagram_handle:p.instagram_handle||p.instagram||'',
+   facebook_handle:p.facebook_handle||p.facebook||'',
+   tiktok_handle:p.tiktok_handle||p.tiktok||'',
+   linkedin_handle:p.linkedin_handle||p.linkedin||''
+  })
+  if(p.avatar_url){
+   if(/^https?:\/\//i.test(p.avatar_url))setAvatar(p.avatar_url)
+   else{
+    const {data:signed}=await supabase.storage.from(BUCKET).createSignedUrl(p.avatar_url,3600)
+    setAvatar(signed?.signedUrl||'')
+   }
+  }else setAvatar('')
+  setLoading(false)
+ }
+ useEffect(()=>{load()},[uid])
+ function change(k,v){setForm(old=>({...old,[k]:v}))}
+
+ async function save(e){
+  e.preventDefault()
+  const username=form.username.trim().toLowerCase()
+  if(!form.display_name.trim()){setNotice('Please enter your display name.');return}
+  if(username.length<3||username.length>25||!/^[a-z0-9_.]+$/.test(username)){setNotice('Username must contain 3–25 characters. Use lowercase letters, numbers, underscores and full stops.');return}
+  setSaving(true);setNotice('')
+  try{
+   const {data:matches,error:checkError}=await supabase.from('member_profiles').select('user_id').eq('username',username)
+   if(checkError)throw checkError
+   if((matches||[]).some(x=>String(x.user_id)!==String(uid)))throw new Error('That username is already taken.')
+   let avatarPath=profile.avatar_url||''
+   if(photo){
+    const ext=photo.name.split('.').pop().toLowerCase()
+    if(!['jpg','jpeg','png','webp'].includes(ext))throw new Error('Use a JPG, PNG or WEBP profile picture.')
+    const path=`${uid}/avatars/${crypto.randomUUID()}.${ext}`
+    const {error:uploadError}=await supabase.storage.from(BUCKET).upload(path,photo,{contentType:photo.type,upsert:false})
+    if(uploadError)throw uploadError
+    avatarPath=path
+   }
+   const payload={
+    user_id:uid,display_name:form.display_name.trim(),username,
+    bio:form.bio.trim(),location:form.location.trim(),
+    country_of_origin:form.country_of_origin.trim(),interests:form.interests.trim(),
+    instagram_handle:form.instagram_handle.trim(),facebook_handle:form.facebook_handle.trim(),
+    tiktok_handle:form.tiktok_handle.trim(),linkedin_handle:form.linkedin_handle.trim(),
+    updated_at:new Date().toISOString()
+   }
+   if(avatarPath)payload.avatar_url=avatarPath
+   const {error}=await supabase.from('member_profiles').upsert(payload,{onConflict:'user_id'})
+   if(error)throw error
+   setPhoto(null);setNotice('Profile saved successfully!');await load();setTab('My Profile')
+  }catch(err){setNotice(`Could not save profile: ${err.message}`)}
+  finally{setSaving(false)}
+ }
+
+ if(!uid)return <main className="my-profile"><h2>👤 My EcoLoop Profile</h2><p>Please sign in to view your profile.</p></main>
+ return <main className="my-profile">
+  <header className="profile-hero"><h2>👤 My EcoLoop Profile</h2><p>Manage your identity and connections in EcoLoop Node.</p></header>
+  {notice&&<div className="profile-notice">{notice}<button onClick={()=>setNotice('')}>×</button></div>}
+  <nav className="profile-tabs"><button className={tab==='My Profile'?'active':''} onClick={()=>setTab('My Profile')}>My Profile</button><button className={tab==='Edit Profile'?'active':''} onClick={()=>setTab('Edit Profile')}>Edit Profile</button></nav>
+  {loading?<p>Loading your profile...</p>:tab==='My Profile'?<section className="profile-view">
+   <div className="profile-card">
+    {avatar?<img className="profile-avatar" src={avatar} alt="Profile" onLoad={()=>console.log("PROFILE PHOTO DISPLAYED")} onError={()=>{console.error("PROFILE PHOTO FAILED TO LOAD",avatar);setNotice("Uploaded photo could not be displayed. Check image URL and Storage access.")}}/>:<div className="profile-avatar profile-placeholder">👤</div>}
+    <h1>{profile.display_name||'Your Name'}</h1>
+    {profile.username&&<strong>@{profile.username}</strong>}
+    {profile.location&&<p>📍 {profile.location}</p>}
+    {(profile.country_of_origin||profile.country)&&<p>🌍 From {profile.country_of_origin||profile.country}</p>}
+    <hr/><h3>About</h3><p>{profile.bio||'Tell the community about yourself.'}</p>
+    <h3>Interests</h3><p>{profile.interests||'No interests added yet.'}</p>
+    <hr/><h3>Social links</h3>
+    {socials.some(([,k])=>profile[k]||profile[k.replace('_handle','')])?socials.map(([name,k])=>{
+     const value=profile[k]||profile[k.replace('_handle','')]
+     if(!value)return null
+     const clean=String(value).replace(/^@/,'')
+     const urls={Instagram:`https://instagram.com/${clean}`,Facebook:`https://facebook.com/${clean}`,TikTok:`https://tiktok.com/@${clean}`,LinkedIn:clean.startsWith('http')?clean:`https://linkedin.com/in/${clean}`}
+     return <p key={k}><b>{name}:</b> <a href={String(value).startsWith('http')?value:urls[name]} target="_blank" rel="noreferrer">{value}</a></p>
+    }):<p>Add your social media accounts in Edit Profile.</p>}
+   </div>
+   <button className="profile-primary" onClick={()=>setTab('Edit Profile')}>Edit Profile</button>
+  </section>:<section className="profile-edit">
+   <h3>Edit your profile</h3><p>Your public identity in the EcoLoop community.</p>
+   {avatar&&<img className="profile-avatar profile-edit-avatar" src={avatar} alt="Current profile"/>}
+   <form onSubmit={save}>
+    <label>Display name<input maxLength={60} required value={form.display_name||''} onChange={e=>change('display_name',e.target.value)}/></label>
+    <label>Username<input maxLength={25} required value={form.username||''} onChange={e=>change('username',e.target.value)} placeholder="your_username"/><small>3–25 characters. Lowercase letters, numbers, underscores and full stops.</small></label>
+    <label>Current location<input maxLength={100} value={form.location||''} onChange={e=>change('location',e.target.value)} placeholder="City, province or region"/></label>
+    <label>Country of origin<input maxLength={100} value={form.country_of_origin||''} onChange={e=>change('country_of_origin',e.target.value)}/></label>
+    <label>Bio<textarea maxLength={300} rows={4} value={form.bio||''} onChange={e=>change('bio',e.target.value)} placeholder="Tell the community a little about yourself."/></label>
+    <label>Interests<input maxLength={300} value={form.interests||''} onChange={e=>change('interests',e.target.value)} placeholder="Climate action, technology, entrepreneurship..."/></label>
+    <h3>Social media (optional)</h3>
+    {socials.map(([name,k])=><label key={k}>{name}<input value={form[k]||''} onChange={e=>change(k,e.target.value)} placeholder="@username or profile link"/></label>)}
+    <label>Profile picture<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setPhoto(e.target.files?.[0]||null)}/></label>
+    {photo&&<p>{photo.name} selected</p>}
+    <button className="profile-primary" disabled={saving}>{saving?'Saving...':'Save Profile'}</button>
+   </form>
+  </section>}
+ </main>
+}

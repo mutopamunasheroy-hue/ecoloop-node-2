@@ -40,7 +40,7 @@ export const MAIN_NAVIGATION = [
   },
   {
     id: 'market',
-    label: 'Market',
+    label: 'EcoLoop Market',
     icon: '🛍️',
     category: 'EcoLoop Market',
     pages: [
@@ -53,7 +53,7 @@ export const MAIN_NAVIGATION = [
   },
   {
     id: 'assistant',
-    label: 'AI Assistant',
+    label: 'EcoLoop Assistant',
     icon: '🤖',
     directPage: 'EcoLoop Assistant',
     pages: ['EcoLoop Assistant'],
