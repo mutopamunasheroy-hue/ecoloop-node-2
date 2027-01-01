@@ -14,6 +14,54 @@
     <title>EcoLoop</title>
   </head>
   <body>
+
+    <style>
+      #ecoloop-launch-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+        background: #FFFFFF;
+        color: #176B45;
+        font-family: Arial, sans-serif;
+      }
+      #ecoloop-launch-splash img {
+        width: 112px;
+        height: 112px;
+        object-fit: contain;
+      }
+      #ecoloop-launch-splash h1 {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 800;
+      }
+      #ecoloop-launch-splash p {
+        margin: 0;
+        font-size: 14px;
+        opacity: .9;
+      }
+      #ecoloop-launch-splash .loader {
+        width: 25px;
+        height: 25px;
+        border: 3px solid rgba(255,255,255,.25);
+        border-top-color: #176B45;
+        border-radius: 50%;
+        animation: eco-spin .8s linear infinite;
+      }
+      @keyframes eco-spin {
+        to { transform: rotate(360deg); }
+      }
+    </style>
+    <div id="ecoloop-launch-splash">
+      <img src="/ecoloop-icon-512.png" alt="EcoLoop logo" />
+      <h1>EcoLoop</h1>
+      <p>Loading EcoLoop...</p>
+      <div class="loader" aria-label="Loading"></div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

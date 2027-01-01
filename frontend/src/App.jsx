@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuthContext } from './context/AuthContext'
 import EcoLoopNavigation from './components/EcoLoopNavigation'
 import './App.css'
@@ -25,6 +25,12 @@ const initialForm = {
 
 export default function App() {
   const { user, loading, signIn, registerAccount, signOut } = useAuthContext()
+
+  useEffect(() => {
+    if (!loading) {
+      document.getElementById('ecoloop-launch-splash')?.remove()
+    }
+  }, [loading])
   const [mode, setMode] = useState('login')
   const [form, setForm] = useState(initialForm)
   const [message, setMessage] = useState('')
