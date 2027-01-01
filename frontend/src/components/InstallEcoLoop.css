@@ -1,0 +1,102 @@
+.eco-install-banner {
+  max-width: 1400px;
+  margin: 0 auto 22px;
+  padding: 16px 20px;
+  border-radius: 17px;
+  background: #176B45;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  box-shadow: 0 5px 15px rgba(18, 61, 43, .14);
+}
+
+.eco-install-copy {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.eco-install-lightning {
+  font-size: 34px;
+  line-height: 1;
+}
+
+.eco-install-copy h2 {
+  margin: 0 0 4px;
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.eco-install-copy p {
+  margin: 0;
+  color: #FFFFFF;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.eco-install-button {
+  min-height: 43px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #A8D94F;
+  color: #123D2B;
+  font: inherit;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.eco-install-button:hover {
+  filter: brightness(1.06);
+}
+
+.eco-install-instructions {
+  flex-basis: 100%;
+  padding: 13px;
+  border-radius: 10px;
+  background: rgba(255,255,255,.13);
+  color: #FFFFFF;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.eco-install-instructions p {
+  margin: 6px 0 10px;
+}
+
+.eco-install-instructions button {
+  padding: 7px 12px;
+  border: 1px solid rgba(255,255,255,.65);
+  border-radius: 7px;
+  background: transparent;
+  color: #FFFFFF;
+  cursor: pointer;
+}
+
+.eco-install-notice {
+  max-width: 1400px;
+  margin: 0 auto 18px;
+  padding: 13px 16px;
+  border: 1px solid #176B45;
+  border-radius: 12px;
+  background: #E7F0E2;
+  color: #123D2B;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+@media (max-width: 600px) {
+  .eco-install-banner {
+    align-items: stretch;
+    padding: 15px;
+  }
+
+  .eco-install-button {
+    width: 100%;
+  }
+}

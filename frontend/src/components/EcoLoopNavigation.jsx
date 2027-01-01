@@ -4,6 +4,7 @@ import { MAIN_NAVIGATION, SECTION_DETAILS, PAGE_DETAILS } from '../data/navigati
 import AdSlot from './AdSlot'
 import EcoQuizzes from './EcoQuizzes'
 import HomeDashboard from './HomeDashboard'
+import InstallEcoLoop from './InstallEcoLoop'
 import LearnLibrary from './LearnLibrary'
 import AdCenter from './AdCenter'
 import AboutNGIH from './AboutNGIH'
@@ -138,6 +139,8 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
           </div>
         </div>
       </header>
+
+      {!section && page === 'Home' && <InstallEcoLoop />}
 
       {/* ORIGINAL HOME DASHBOARD ENTRY */}
       {!section && page === 'Home' && (
