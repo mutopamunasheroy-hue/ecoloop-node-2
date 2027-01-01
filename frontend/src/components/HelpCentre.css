@@ -1,0 +1,311 @@
+.eco-help-centre {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 10px 0 35px;
+  color: #172B20;
+}
+
+.eco-help-hero {
+  padding: clamp(22px, 4vw, 38px);
+  border-radius: 20px;
+  background: linear-gradient(120deg, #123D2B, #176B45 65%, #168C83);
+  color: white;
+}
+
+.eco-help-kicker {
+  color: #C8E9D0;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+.eco-help-hero h2 {
+  margin: 12px 0 8px;
+  color: white;
+  font-size: clamp(27px, 4vw, 38px);
+  font-weight: 900;
+}
+
+.eco-help-hero > p {
+  max-width: 760px;
+  color: white;
+  line-height: 1.7;
+}
+
+.eco-help-search {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  max-width: 760px;
+  min-height: 54px;
+  margin-top: 23px;
+  padding: 0 15px;
+  border-radius: 11px;
+  background: white;
+  color: #176B45;
+}
+
+.eco-help-search input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #172B20;
+  font: inherit;
+}
+
+.eco-help-search button {
+  border: 0;
+  background: transparent;
+  color: #526A5A;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.eco-help-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.eco-help-stats span {
+  padding: 6px 10px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 20px;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.eco-help-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  margin: 22px 0;
+  padding: 20px;
+  border: 1px solid #D9E5D8;
+  border-radius: 14px;
+  background: white;
+}
+
+.eco-help-intro > span {
+  font-size: 28px;
+}
+
+.eco-help-intro h3,
+.eco-help-contact h3 {
+  margin: 0 0 8px;
+  color: #176B45;
+  font-size: 18px;
+}
+
+.eco-help-intro p,
+.eco-help-contact p {
+  margin: 0;
+  color: #526A5A;
+  line-height: 1.7;
+}
+
+.eco-help-category-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 25px 0 13px;
+}
+
+.eco-help-category-heading h3 {
+  margin: 0;
+  color: #176B45;
+  font-size: 21px;
+}
+
+.eco-help-category-heading button,
+.eco-help-category-list button {
+  border: 1px solid #D4E1D4;
+  border-radius: 9px;
+  padding: 9px 12px;
+  background: white;
+  color: #345542;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.eco-help-category-heading button.active,
+.eco-help-category-list button.active {
+  border-color: #176B45;
+  background: #176B45;
+  color: white;
+}
+
+.eco-help-category-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 25px;
+}
+
+.eco-help-category-list button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.eco-help-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.eco-help-group {
+  min-width: 0;
+  padding: 19px;
+  border: 1px solid #D9E5D8;
+  border-radius: 14px;
+  background: white;
+}
+
+.eco-help-group-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-bottom: 12px;
+}
+
+.eco-help-group-heading > span {
+  font-size: 25px;
+}
+
+.eco-help-group-heading h3 {
+  margin: 2px 0 5px;
+  color: #176B45;
+  font-size: 17px;
+}
+
+.eco-help-group-heading p {
+  margin: 0;
+  color: #718277;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.eco-help-question {
+  border-top: 1px solid #E5ECE5;
+}
+
+.eco-help-question summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  color: #263D30;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.5;
+  cursor: pointer;
+  list-style: none;
+}
+
+.eco-help-question summary::-webkit-details-marker {
+  display: none;
+}
+
+.eco-help-question summary span {
+  flex: 0 0 auto;
+  color: #16864B;
+  font-size: 18px;
+}
+
+.eco-help-question[open] summary span {
+  transform: rotate(45deg);
+}
+
+.eco-help-question > p {
+  margin: 0 0 15px;
+  color: #526A5A;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.eco-help-empty {
+  grid-column: 1 / -1;
+  padding: 30px;
+  border: 1px solid #D9E5D8;
+  border-radius: 14px;
+  background: white;
+  text-align: center;
+}
+
+.eco-help-empty > span {
+  display: block;
+  font-size: 28px;
+}
+
+.eco-help-empty strong {
+  display: block;
+  margin: 10px 0;
+  color: #176B45;
+}
+
+.eco-help-empty p {
+  color: #526A5A;
+}
+
+.eco-help-empty button,
+.eco-help-contact a {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 9px;
+  background: #176B45;
+  color: white;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.eco-help-contact {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  margin-top: 22px;
+  padding: 22px;
+  border: 1px solid #D9E5D8;
+  border-radius: 14px;
+  background: white;
+}
+
+.eco-help-contact > span {
+  font-size: 28px;
+}
+
+.eco-help-contact small {
+  display: block;
+  margin-top: 8px;
+  color: #718277;
+}
+
+@media (max-width: 750px) {
+  .eco-help-results {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 500px) {
+  .eco-help-group {
+    padding: 15px;
+  }
+
+  .eco-help-intro,
+  .eco-help-contact {
+    padding: 15px;
+  }
+}

@@ -44,6 +44,34 @@ export default function CommunityGroups({ user }) {
   const [storyUser, setStoryUser] = useState(null)
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const [groups, setGroups] = useState([
+    {
+      id: 'demo-climate',
+      name: 'Climate Action Zimbabwe',
+      description: 'A community for environmental action, climate awareness and local initiatives.',
+      category: 'Climate Action',
+      members: 24,
+      joined: false,
+      messages: []
+    },
+    {
+      id: 'demo-recycling',
+      name: 'Waste to Wealth',
+      description: 'Sharing recycling ideas, collection opportunities and circular economy projects.',
+      category: 'Recycling',
+      members: 18,
+      joined: false,
+      messages: []
+    }
+  ])
+  const [selectedGroup, setSelectedGroup] = useState(null)
+  const [groupSearch, setGroupSearch] = useState('')
+  const [groupDraft, setGroupDraft] = useState({name:'', description:'', category:'Climate Action'})
+  const [groupMessage, setGroupMessage] = useState('')
+  const [groupIconPreview, setGroupIconPreview] = useState('')
+  const [groupPictureViewer, setGroupPictureViewer] = useState('')
+  const [groupInviteUsername, setGroupInviteUsername] = useState('')
+
 
   const name = p => p?.username ? `@${p.username}` : p?.display_name || 'Community member'
 
@@ -173,6 +201,7 @@ export default function CommunityGroups({ user }) {
       await supabase.from('hidden_conversations').delete().eq('user_id', uid).eq('conversation_id', conversation.id)
       const p = await getProfile(otherId)
       setChat({ ...conversation, other: otherId, profile: p })
+      localStorage.setItem(`ecoloop_chat_read_${uid}_${conversation.id}`, new Date().toISOString())
       await loadChats()
       setTab('EcoLoop Connect')
     } catch (e) { setNotice(e.message) } finally { setBusy(false) }
@@ -194,6 +223,7 @@ export default function CommunityGroups({ user }) {
 
       setTab('EcoLoop Connect')
       setChat(selectedConversation)
+      localStorage.setItem(`ecoloop_chat_read_${uid}_${selectedConversation.id}`, new Date().toISOString())
       await loadMessages(selectedConversation)
     } catch (e) {
       setNotice(e.message || 'Could not open this conversation.')
@@ -419,7 +449,7 @@ export default function CommunityGroups({ user }) {
       <div className="connect-hero"><h2>EcoLoop Connect</h2><p>Connect privately and share moments with the EcoLoop community.</p></div>
       {notice && <div className="connect-notice">{notice}<button onClick={() => setNotice('')}>×</button></div>}
       <div className="connect-tabs">
-        {['EcoLoop Connect', 'Stories'].map(t => <button key={t} className={tab === t ? 'active' : ''} onClick={() => { setTab(t); setChat(null); setStoryUser(null) }}>{t}</button>)}
+        {['EcoLoop Connect', 'Groups', 'Stories'].map(t => <button key={t} className={tab === t ? 'active' : ''} onClick={() => { setTab(t); setChat(null); setStoryUser(null) }}>{t}</button>)}
       </div>
 
       {profileView && <section className="connect-profile-card">
@@ -516,6 +546,270 @@ export default function CommunityGroups({ user }) {
       </>}
 
 
+
+
+      {!profileView && tab === 'Groups' && <>
+        <section className="connect-groups-intro">
+          <div>
+            <h3>EcoLoop Community Groups</h3>
+            <p>Find people with shared interests, build communities and take environmental action together.</p>
+          </div>
+          <span>👥</span>
+        </section>
+
+        <div className="connect-groups-notice">
+          <strong>Groups preview</strong>
+          <p>Group activity is currently a local preview. Group creation, membership and messages will be saved permanently when the Supabase database setup is completed.</p>
+        </div>
+
+        {!selectedGroup && <>
+          <details className="connect-find connect-create-group">
+            <summary>＋ Create a Group</summary>
+            <label>Group name
+              <input maxLength="60" value={groupDraft.name}
+                onChange={e => setGroupDraft(v => ({...v,name:e.target.value}))}
+                placeholder="e.g. Bulawayo Green Champions"/>
+            </label>
+            <label>Description
+              <textarea maxLength="300" value={groupDraft.description}
+                onChange={e => setGroupDraft(v => ({...v,description:e.target.value}))}
+                placeholder="What is this group about?"/>
+            </label>
+            <label>Category
+              <select value={groupDraft.category}
+                onChange={e => setGroupDraft(v => ({...v,category:e.target.value}))}>
+                <option>Climate Action</option>
+                <option>Recycling</option>
+                <option>Community Clean-ups</option>
+                <option>Environmental Education</option>
+                <option>Entrepreneurship</option>
+                <option>Technology and Innovation</option>
+                <option>Other</option>
+              </select>
+            </label>
+            <label>Group profile picture
+              <input type="file" accept="image/jpeg,image/png,image/webp"
+                onChange={e => {
+                  const file = e.target.files?.[0]
+                  if (!file) return
+                  if (file.size > 5 * 1024 * 1024) {
+                    setNotice('Please choose an image smaller than 5 MB.')
+                    e.target.value = ''
+                    return
+                  }
+                  setGroupIconPreview(URL.createObjectURL(file))
+                }}/>
+            </label>
+            {groupIconPreview && <div className="connect-group-icon-preview">
+              <img src={groupIconPreview} alt="Group picture preview"
+                onClick={() => setGroupPictureViewer(groupIconPreview)}/>
+              <button type="button" onClick={() => setGroupIconPreview('')}>Remove picture</button>
+            </div>}
+            <button className="connect-primary"
+              disabled={!groupDraft.name.trim() || !groupDraft.description.trim()}
+              onClick={() => {
+                const created = {
+                  id: `local-${Date.now()}`,
+                  name: groupDraft.name.trim(),
+                  description: groupDraft.description.trim(),
+                  category: groupDraft.category,
+                  members: 1,
+                  joined: true,
+                  creator: true,
+                  iconUrl: groupIconPreview,
+                  memberNames: [name(profile) || 'Group creator'],
+                  messages: []
+                }
+                setGroups(v => [created, ...v])
+                setGroupDraft({name:'',description:'',category:'Climate Action'})
+                setNotice('Your group has been created in this preview.')
+              }}>
+              Create Group
+            </button>
+          </details>
+
+          <div className="connect-group-search">
+            <input value={groupSearch} onChange={e => setGroupSearch(e.target.value)}
+              placeholder="Search groups by name, description or category..."/>
+          </div>
+
+          <div className="connect-groups-heading">
+            <h3>Discover Groups</h3>
+            <span>{groups.length} groups</span>
+          </div>
+
+          <div className="connect-groups-list">
+            {groups.filter(g => `${g.name} ${g.description} ${g.category}`.toLowerCase().includes(groupSearch.toLowerCase())).map(g =>
+              <article className="connect-group-card" key={g.id}>
+                <div className="connect-group-card-top">
+                  {g.iconUrl
+                    ? <img className="connect-group-avatar" src={g.iconUrl}
+                        alt={`${g.name} group picture`}
+                        onClick={() => setGroupPictureViewer(g.iconUrl)}/>
+                    : <span className="connect-group-icon">👥</span>}
+                  <span className="connect-group-category">{g.category}</span>
+                </div>
+                <h4>{g.name}</h4>
+                <p>{g.description}</p>
+                <small>{g.members} members {g.creator ? '· Created by you' : ''}</small>
+                <div className="connect-group-actions">
+                  <button className="connect-primary" onClick={() => setSelectedGroup(g.id)}>
+                    Open Group
+                  </button>
+                  <button onClick={() => {
+                    setGroups(v => v.map(x => x.id === g.id
+                      ? {...x, joined:!x.joined, members:Math.max(0,x.members + (x.joined ? -1 : 1))}
+                      : x))
+                  }}>
+                    {g.joined ? 'Leave Group' : 'Join Group'}
+                  </button>
+                </div>
+              </article>
+            )}
+            {!groups.filter(g => `${g.name} ${g.description} ${g.category}`.toLowerCase().includes(groupSearch.toLowerCase())).length &&
+              <p className="connect-empty">No groups match your search. Try another name or create a group.</p>}
+          </div>
+        </>}
+
+        {selectedGroup && (() => {
+          const activeGroup = groups.find(g => g.id === selectedGroup)
+          if (!activeGroup) return null
+          return <section className="connect-group-room">
+            <button className="connect-back" onClick={() => setSelectedGroup(null)}>← Back to Groups</button>
+            <div className="connect-group-room-header">
+              {activeGroup.iconUrl
+                ? <img className="connect-group-avatar connect-group-avatar-large"
+                    src={activeGroup.iconUrl} alt={`${activeGroup.name} group picture`}
+                    onClick={() => setGroupPictureViewer(activeGroup.iconUrl)}/>
+                : <span className="connect-group-icon">👥</span>}
+              <div>
+                <h3>{activeGroup.name}</h3>
+                <p>{activeGroup.category} · {activeGroup.members} members</p>
+              </div>
+            </div>
+            <p>{activeGroup.description}</p>
+            {!activeGroup.joined &&
+              <button className="connect-primary" onClick={() => setGroups(v => v.map(g => g.id === activeGroup.id ? {...g,joined:true,members:g.members+1} : g))}>
+                Join this group to participate
+              </button>}
+            {activeGroup.joined && <>
+              <details className="connect-group-info-panel">
+                <summary>Group Info · Members and invitations</summary>
+              <section className="connect-group-members">
+                <h4>Group members ({activeGroup.memberNames?.length || activeGroup.members})</h4>
+                {(activeGroup.memberNames || []).map((member, index) =>
+                  <div className="connect-group-member" key={`${member}-${index}`}>
+                    <span className="connect-group-member-avatar">
+                      {String(member).trim().charAt(0).toUpperCase() || 'E'}
+                    </span>
+                    <span>{member}</span>
+                    {index === 0 && activeGroup.creator && <small>Creator</small>}
+                  </div>
+                )}
+                <h4>Invite members</h4>
+                <form className="connect-group-invite" onSubmit={e => {
+                  e.preventDefault()
+                  const username = groupInviteUsername.trim().replace(/^@/, '')
+                  if (!username) return
+                  const current = activeGroup.memberNames || []
+                  if (current.some(x => x.toLowerCase() === username.toLowerCase())) {
+                    setNotice('That username is already listed in this group.')
+                    return
+                  }
+                  setGroups(v => v.map(g => g.id === activeGroup.id
+                    ? {...g, memberNames:[...current, '@' + username], members:g.members + 1}
+                    : g))
+                  setGroupInviteUsername('')
+                  setNotice('Username added to this local preview. Account invitations will be connected to Supabase later.')
+                }}>
+                  <input value={groupInviteUsername}
+                    onChange={e => setGroupInviteUsername(e.target.value)}
+                    placeholder="Enter EcoLoop username"/>
+                  <button type="submit" className="connect-primary"
+                    disabled={!groupInviteUsername.trim()}>Add member</button>
+                </form>
+                <button type="button" className="connect-group-share"
+                  onClick={() => {
+                    const link = `${window.location.origin}/?group=${encodeURIComponent(activeGroup.id)}`
+                    if (navigator.clipboard?.writeText) {
+                      navigator.clipboard.writeText(link)
+                        .then(() => setNotice('Group invitation link copied.'))
+                        .catch(() => setNotice(link))
+                    } else {
+                      setNotice('Copy this group link: ' + link)
+                    }
+                  }}>
+                  🔗 Copy group invitation link
+                </button>
+                <small className="connect-group-invite-note">
+                  Username invitations and invitation links are preview-only until database invitations are connected.
+                </small>
+              </section>
+              </details>
+              <div className="connect-group-chat">
+                {!activeGroup.messages.length &&
+                  <p className="connect-empty">Welcome to the group! Start the conversation.</p>}
+                {activeGroup.messages.map(m =>
+                  <div className={`connect-group-message ${m.mine ? 'mine' : ''}`} key={m.id}>
+                    <div className="connect-group-message-sender">
+                      <MemberAvatar
+                        path={m.mine ? profile?.avatar_url : m.profile?.avatar_url}
+                        name={m.mine ? name(profile) : (m.author || 'Group member')}
+                        size={32}
+                      />
+                      <strong>{m.mine ? name(profile) : (m.author || 'Group member')}</strong>
+                    </div>
+                    <p>{m.text}</p>
+                    <small>{m.time}</small>
+                    <details className="connect-message-options">
+                      <summary>⋮</summary>
+                      <button type="button" onClick={() => {
+                        if (!window.confirm('Delete this message from your view?')) return
+                        setGroups(v => v.map(g => g.id === activeGroup.id
+                          ? {...g, messages:g.messages.filter(x => x.id !== m.id)}
+                          : g))
+                      }}>Delete for me</button>
+                      {m.mine && <button type="button" onClick={() => {
+                        if (!window.confirm('Delete this message for everyone in the group?')) return
+                        setGroups(v => v.map(g => g.id === activeGroup.id
+                          ? {...g, messages:g.messages.filter(x => x.id !== m.id)}
+                          : g))
+                        setNotice('Message deleted for everyone in this preview.')
+                      }}>Delete for everyone</button>}
+                    </details>
+                  </div>)}
+              </div>
+              <form className="connect-group-compose" onSubmit={e => {
+                e.preventDefault()
+                if (!groupMessage.trim()) return
+                setGroups(v => v.map(g => g.id === activeGroup.id
+                  ? {...g,messages:[...g.messages,{id:Date.now(),text:groupMessage.trim(),mine:true,author:name(profile),time:new Date().toLocaleString()}]}
+                  : g))
+                setGroupMessage('')
+              }}>
+                <textarea value={groupMessage} onChange={e => setGroupMessage(e.target.value)}
+                  placeholder="Write a message to the group..." rows="2"/>
+                <button className="connect-primary" type="submit" disabled={!groupMessage.trim()}>
+                  Send Message
+                </button>
+              </form>
+              <button className="connect-group-leave" onClick={() => {
+                setGroups(v => v.map(g => g.id === activeGroup.id ? {...g,joined:false,members:Math.max(0,g.members-1)} : g))
+                setSelectedGroup(null)
+              }}>Leave Group</button>
+            </>}
+          </section>
+        })()}
+      </>}
+
+      {groupPictureViewer && <div className="connect-group-picture-viewer"
+        onClick={() => setGroupPictureViewer('')}>
+        <button type="button" aria-label="Close picture viewer"
+          onClick={() => setGroupPictureViewer('')}>✕</button>
+        <img src={groupPictureViewer} alt="Full-size group profile picture"
+          onClick={e => e.stopPropagation()}/>
+        <p>Tap outside the picture to close</p>
+      </div>}
 
       {!profileView && tab === 'Stories' && <>
         <h3>Stories</h3><p className="connect-subtitle">Share moments and updates with the EcoLoop community. Stories disappear after 24 hours.</p>

@@ -894,3 +894,47 @@
 .eco-quiz-duplicate-contributions {
   display: none !important;
 }
+
+/* Account options: keep all three options aligned in one row on wider screens */
+.eco-account-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 700px) {
+  .eco-account-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* ecoloop-attention-badges-v1 */
+.eco-main-card,
+.eco-subsection-card {
+  position: relative;
+}
+.eco-attention-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 23px;
+  min-height: 23px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #1677e8;
+  color: #fff !important;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.eco-main-card > .eco-attention-badge {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+}
+.eco-subsection-card .eco-attention-badge {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.eco-attention-orange { background: #e58a19; }
+.eco-attention-green { background: #16864b; }

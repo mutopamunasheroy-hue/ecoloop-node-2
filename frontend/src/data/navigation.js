@@ -65,6 +65,7 @@ export const MAIN_NAVIGATION = [
     pages: [
       'My Profile',
       'About NGIH',
+      'Help Centre',
     ],
   },
   {
@@ -134,6 +135,7 @@ export const PAGE_DETAILS = {
   'EcoLoop Assistant': { icon: '🤖', description: 'Get help from your EcoLoop Assistant.' },
   'My Profile': { icon: '👤', description: 'View and manage your profile.' },
   'About NGIH': { icon: '🌱', description: 'Learn about Next Gen Impact Hub.' },
+  'Help Centre': { icon: '❔', description: 'Find guidance and answers about using EcoLoop.' },
   'Verify Contributions': { icon: '✅', description: 'Review and verify contributions.' },
   'System Diagnostics': { icon: '⚙️', description: 'Monitor application systems.' },
   'Admin Studio': { icon: '🛠️', description: 'Manage authorised administration tools.' },

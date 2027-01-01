@@ -8,6 +8,7 @@ import InstallEcoLoop from './InstallEcoLoop'
 import LearnLibrary from './LearnLibrary'
 import AdCenter from './AdCenter'
 import AboutNGIH from './AboutNGIH'
+import HelpCentre from './HelpCentre'
 import SystemDiagnostics from './SystemDiagnostics'
 import AdminStudio from './AdminStudio'
 import EnvironmentalImpact from './EnvironmentalImpact'
@@ -30,6 +31,80 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
   const [page, setPage] = useState('Home')
   const [profile, setProfile] = useState(null)
   const [roleLoading, setRoleLoading] = useState(true)
+  // ecoloop-attention-badges-v1
+  const [attention, setAttention] = useState({
+    chats: 0, notifications: 0, gallery: 0, verification: 0
+  })
+
+  useEffect(() => {
+    let active = true
+
+    async function loadAttention() {
+      try {
+        const uid = user.id
+        const [conversations, personal, announcements, reads, pending, posts] =
+          await Promise.all([
+            supabase.from('direct_conversations').select('id,user_one_id,user_two_id')
+              .or(`user_one_id.eq.${uid},user_two_id.eq.${uid}`),
+            supabase.from('notifications').select('id')
+              .eq('user_id', uid).eq('is_announcement', false),
+            supabase.from('notifications').select('id')
+              .is('user_id', null).eq('is_announcement', true),
+            supabase.from('notification_reads').select('notification_id')
+              .eq('user_id', uid),
+            ['admin','super_admin','super_user'].includes(String(role).toLowerCase())
+              ? supabase.from('waste_contributions').select('id', {count:'exact',head:true})
+                  .eq('verification_status','pending')
+              : Promise.resolve({count:0}),
+            supabase.from('action_posts').select('id,created_at')
+              .eq('status','published').order('created_at',{ascending:false}).limit(100)
+          ])
+
+        const readIds = new Set((reads.data || []).map(x => String(x.notification_id)))
+        const unreadNotifications = [
+          ...(personal.data || []), ...(announcements.data || [])
+        ].filter(x => !readIds.has(String(x.id))).length
+
+        let unreadChats = 0
+        for (const c of conversations.data || []) {
+          const latest = await supabase.from('direct_messages')
+            .select('sender_id,created_at')
+            .eq('conversation_id', c.id)
+            .order('created_at', {ascending:false}).limit(50)
+
+          const key = `ecoloop_chat_read_${uid}_${c.id}`
+          const lastRead = localStorage.getItem(key) || ''
+          const unread = (latest.data || []).filter(m =>
+            m.sender_id !== uid && String(m.created_at || '') > lastRead
+          ).length
+          unreadChats += unread
+        }
+
+        const galleryKey = `ecoloop_gallery_seen_${uid}`
+        const gallerySeen = localStorage.getItem(galleryKey) || new Date().toISOString()
+        const newPosts = (posts.data || []).filter(p =>
+          String(p.created_at || '') > gallerySeen
+        ).length
+
+        if (active) setAttention({
+          chats: unreadChats,
+          notifications: unreadNotifications,
+          gallery: newPosts,
+          verification: pending.count || 0
+        })
+      } catch (error) {
+        console.warn('EcoLoop attention indicators could not refresh:', error)
+      }
+    }
+
+    loadAttention()
+    const timer = window.setInterval(loadAttention, 30000)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+    }
+  }, [user.id, role])
+
 
   useEffect(() => {
     let active = true
@@ -95,6 +170,10 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
   }
 
   function openPage(name) {
+    if (name === 'Action Gallery') {
+      localStorage.setItem(`ecoloop_gallery_seen_${user.id}`, new Date().toISOString())
+      setAttention(old => ({...old, gallery: 0}))
+    }
     const currentRole = String(role || 'user').toLowerCase()
     const isAdminRole = ['admin', 'super_admin', 'super_user'].includes(currentRole)
     const canManageAds = ['super_admin', 'super_user'].includes(currentRole)
@@ -163,6 +242,10 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
                 >
                   <span>{item.icon}</span>
                   <strong>{item.label}</strong>
+                  {item.id === 'community' && attention.chats > 0 &&
+                    <span className="eco-attention-badge">{attention.chats > 99 ? '99+' : attention.chats}</span>}
+                  {item.id === 'administration' && attention.verification > 0 &&
+                    <span className="eco-attention-badge eco-attention-orange">{attention.verification > 99 ? '99+' : attention.verification}</span>}
                 </button>
               ))}
             </div>
@@ -207,6 +290,14 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
                   <span>
                     <strong>{displayName}</strong>
                     <small>{details.description || 'Open this section.'}</small>
+                    {name === 'Community Groups' && attention.chats > 0 &&
+                      <span className="eco-attention-badge">{attention.chats} unread</span>}
+                    {name === 'Notifications Centre' && attention.notifications > 0 &&
+                      <span className="eco-attention-badge">{attention.notifications} unread</span>}
+                    {name === 'Action Gallery' && attention.gallery > 0 &&
+                      <span className="eco-attention-badge eco-attention-green">NEW · {attention.gallery}</span>}
+                    {name === 'Verify Contributions' && attention.verification > 0 &&
+                      <span className="eco-attention-badge eco-attention-orange">{attention.verification} pending</span>}
                   </span>
                 </button>
               )
@@ -253,6 +344,7 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
           page === 'EcoLoop Assistant' ? <EcoLoopAssistant user={user} role={role} /> :
           page === 'My Profile' ? <MyProfile user={user} role={role} onSignOut={onSignOut} /> :
           page === 'About NGIH' ? <AboutNGIH /> :
+          page === 'Help Centre' ? <HelpCentre /> :
           page === 'Verify Contributions' ? <VerifyContributions user={user} role={role} /> :
           page === 'System Diagnostics' ? <SystemDiagnostics user={user} role={role} /> :
           page === 'Admin Studio' ? <AdminStudio user={user} role={role} profile={profile} /> :
