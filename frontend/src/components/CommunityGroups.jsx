@@ -19,7 +19,7 @@ const getMediaMimeType = file => {
   return types[ext] || 'application/octet-stream'
 }
 
-export default function CommunityGroups({ user }) {
+export default function CommunityGroups({ user, initialChatUserId, onInitialChatHandled }) {
   const uid = user?.id
   const [tab, setTab] = useState('EcoLoop Connect')
   const [profile, setProfile] = useState(null)
@@ -37,6 +37,7 @@ export default function CommunityGroups({ user }) {
   const [attachment, setAttachment] = useState(null)
   const [recording, setRecording] = useState(false)
   const recorderRef = useRef(null)
+  const handledMarketChat = useRef(null)
   const streamRef = useRef(null)
   const [stories, setStories] = useState([])
   const [storyFile, setStoryFile] = useState(null)
@@ -217,6 +218,15 @@ export default function CommunityGroups({ user }) {
       setTab('EcoLoop Connect')
     } catch (e) { setNotice(e.message) } finally { setBusy(false) }
   }
+
+
+  useEffect(() => {
+    if (!initialChatUserId || !uid || handledMarketChat.current === initialChatUserId) return
+    handledMarketChat.current = initialChatUserId
+    openChat(initialChatUserId).finally(() => {
+      onInitialChatHandled?.()
+    })
+  }, [initialChatUserId, uid])
 
   async function openExistingChat(conversation) {
     setBusy(true)

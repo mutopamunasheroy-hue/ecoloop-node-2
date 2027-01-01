@@ -29,6 +29,7 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
   const [role, setRole] = useState('user')
   const [section, setSection] = useState(null)
   const [page, setPage] = useState('Home')
+  const [marketContactUser, setMarketContactUser] = useState(null)
   const [profile, setProfile] = useState(null)
   const [roleLoading, setRoleLoading] = useState(true)
   // ecoloop-attention-badges-v1
@@ -197,6 +198,12 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
     setPage('Home')
   }
 
+  function contactMarketSeller(sellerId) {
+    setMarketContactUser(sellerId)
+    setSection(null)
+    setPage('Community Groups')
+  }
+
   function navigateTo(name) {
     setSection(null)
     setPage(name)
@@ -337,10 +344,10 @@ export default function EcoLoopNavigation({ user, onSignOut }) {
           ['EcoLoop Nodes','Collection Management'].includes(page) ? <CollectionStations user={user} role={role} /> :
           page === 'Record Waste' ? <WasteContribution user={user} role={role} /> :
           page === 'Environmental Impact' ? <EnvironmentalImpact user={user} role={role} /> :
-          page === 'Community Groups' ? <CommunityGroups user={user} role={role} /> :
+          page === 'Community Groups' ? <CommunityGroups user={user} role={role} initialChatUserId={marketContactUser} onInitialChatHandled={() => setMarketContactUser(null)} /> :
           page === 'Challenges' ? <Challenges user={user} role={role} /> :
           page === 'Notifications Centre' ? <NotificationsCentre user={user} role={role} /> :
-          ['Browse Market','Create Listing','My Listings','Saved Listings','Wanted Materials'].includes(page) ? <EcoLoopMarket user={user} role={role} page={page} /> :
+          ['Browse Market','Create Listing','My Listings','Saved Listings','Wanted Materials'].includes(page) ? <EcoLoopMarket user={user} role={role} page={page} onContactSeller={contactMarketSeller} /> :
           page === 'EcoLoop Assistant' ? <EcoLoopAssistant user={user} role={role} /> :
           page === 'My Profile' ? <MyProfile user={user} role={role} onSignOut={onSignOut} /> :
           page === 'About NGIH' ? <AboutNGIH /> :

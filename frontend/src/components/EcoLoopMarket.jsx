@@ -8,7 +8,7 @@ const STATUSES=['Available','Reserved','Sold','Unavailable']
 const SECTIONS=['Browse Market','Create Listing','My Listings','Saved Listings','Wanted Materials']
 const CURRENCIES=['USD','ZIG','ZAR','BWP','Other']
 
-export default function EcoLoopMarket({user}){
+export default function EcoLoopMarket({user, onContactSeller}){
   const uid=user?.id||user?.user?.id
   const [section,setSection]=useState('Browse Market')
   const [listings,setListings]=useState([])
@@ -137,18 +137,16 @@ export default function EcoLoopMarket({user}){
   }
 
   async function contactSeller(item){
-    const seller=String(item.seller_id||'')
-    if(!seller||seller===String(uid)){setNotice('You cannot contact yourself.');return}
-    const {data:existing,error}=await supabase.from('direct_conversations').select('*').or(`and(user_one_id.eq.${uid},user_two_id.eq.${seller}),and(user_one_id.eq.${seller},user_two_id.eq.${uid})`)
-    if(error){setNotice(error.message);return}
-    let conversation=existing?.[0]
-    if(!conversation){
-      const created=await supabase.from('direct_conversations').insert({user_one_id:uid,user_two_id:seller}).select().single()
-      if(created.error){setNotice(created.error.message);return}
-      conversation=created.data
+    const seller = String(item?.seller_id || '')
+    if (!seller || seller === String(uid)) {
+      setNotice('You cannot contact yourself.')
+      return
     }
-    await supabase.from('hidden_conversations').delete().eq('user_id',uid).eq('conversation_id',conversation.id)
-    setNotice('Conversation opened. Go to Community Groups to continue messaging the seller.')
+    if (typeof onContactSeller !== 'function') {
+      setNotice('Messaging navigation is not available. Please open EcoLoop Connect.')
+      return
+    }
+    onContactSeller(seller)
   }
 
   async function reportListing(item){
