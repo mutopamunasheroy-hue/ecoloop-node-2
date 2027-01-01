@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import './InstallEcoLoop.css'
 
 export default function InstallEcoLoop() {
-  const [installPrompt, setInstallPrompt] = useState(null)
+  const [installPrompt, setInstallPrompt] = useState(() => window.__ecoInstallPrompt || null)
   const [installed, setInstalled] = useState(
     window.matchMedia('(display-mode: standalone)').matches ||
     window.navigator.standalone === true
@@ -27,6 +27,7 @@ export default function InstallEcoLoop() {
     }
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstall)
+    window.addEventListener('ecoloop-beforeinstallprompt', () => setInstallPrompt(window.__ecoInstallPrompt || null))
     window.addEventListener('appinstalled', handleInstalled)
 
     return () => {

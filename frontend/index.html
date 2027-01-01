@@ -63,6 +63,14 @@
       <div class="loader" aria-label="Loading"></div>
     </div>
     <div id="root"></div>
+
+    <script>
+      window.addEventListener('beforeinstallprompt', function(event) {
+        event.preventDefault();
+        window.__ecoInstallPrompt = event;
+        window.dispatchEvent(new Event('ecoloop-beforeinstallprompt'));
+      });
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
