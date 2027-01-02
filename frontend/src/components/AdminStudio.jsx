@@ -12,9 +12,9 @@ export default function AdminStudio({user,profile,role:roleProp}){
  const uid=user?.id||user?.user?.id
  const role=roleProp||profile?.role||'user'
  const primary=role==='super_admin'&&profile?.is_primary_super_admin===true
- const permitted=['super_admin','super_user','admin'].includes(role)&& (role!=='super_admin'||primary)
+ const permitted=['super_admin','super_user','admin','coordinator'].includes(role)&& (role!=='super_admin'||primary)
  const canRoles=['super_admin','super_user'].includes(role)&&permitted
- const canContent=['super_admin','super_user','admin'].includes(role)&&permitted
+ const canContent=['super_admin','super_user','admin','coordinator'].includes(role)&&permitted
  const canStations=canContent
  const [section,setSection]=useState('Platform Overview')
  const [notice,setNotice]=useState('')
@@ -26,13 +26,52 @@ export default function AdminStudio({user,profile,role:roleProp}){
  const [newRole,setNewRole]=useState('user')
  const [materials,setMaterials]=useState([])
  const [submissions,setSubmissions]=useState([])
+ const [publishedQuizzes,setPublishedQuizzes]=useState([])
  const [stations,setStations]=useState([])
  const [form,setForm]=useState({title:'',description:'',category:PILLARS[0],licence:'',resource_url:''})
  const [resourceFile,setResourceFile]=useState(null)
  const [quizNote,setQuizNote]=useState({})
  const [stationForm,setStationForm]=useState({station_name:'',station_type:'EcoLoop-owned',country:'Zimbabwe',region:'',city:'',address:'',capacity_kg:500,accepted_materials:[],latitude:'',longitude:''})
  const [auditMessage,setAuditMessage]=useState('Administrative activity records are protected. Secure read access must be configured through a restricted database mechanism.')
+ const [featureSettings,setFeatureSettings]=useState([])
+ const [featureMessages,setFeatureMessages]=useState({})
+ const [featureLoading,setFeatureLoading]=useState(false)
 
+
+
+ async function loadFeatures(){
+  setFeatureLoading(true)
+  const {data,error}=await supabase.from('platform_feature_settings').select('*').order('feature_key')
+  if(error)setNotice(error.message)
+  else{
+   setFeatureSettings(data||[])
+   setFeatureMessages(Object.fromEntries((data||[]).map(f=>[f.feature_key,f.maintenance_message||''])))
+  }
+  setFeatureLoading(false)
+ }
+ async function saveFeature(feature){
+  if(!primary)return
+  setFeatureLoading(true)
+  const {error}=await supabase.from('platform_feature_settings').update({
+   maintenance_message:featureMessages[feature.feature_key]||'',
+   updated_by:uid,
+   updated_at:new Date().toISOString()
+  }).eq('feature_key',feature.feature_key)
+  setNotice(error?error.message:'Maintenance message saved.')
+  setFeatureLoading(false)
+ }
+ async function toggleFeature(feature){
+  if(!primary)return
+  setFeatureLoading(true)
+  const {error}=await supabase.from('platform_feature_settings').update({
+   is_active:!feature.is_active,
+   updated_by:uid,
+   updated_at:new Date().toISOString()
+  }).eq('feature_key',feature.feature_key)
+  if(error)setNotice(error.message)
+  else{setNotice('Feature status updated.');await loadFeatures()}
+  setFeatureLoading(false)
+ }
  const primaryOnly=()=>primary
  async function loadMetrics(){
   const values=await Promise.all(TABLES.map(async([label,table])=>{
@@ -53,6 +92,13 @@ export default function AdminStudio({user,profile,role:roleProp}){
   const {data,error}=await supabase.from('quiz_submissions').select('*').eq('status','pending').order('created_at',{ascending:false}).limit(100)
   if(error)setNotice(error.message);else setSubmissions(data||[])
  }
+
+ async function loadPublishedQuizzes(){
+  const {data,error}=await supabase.from('quizzes').select('*').order('created_at',{ascending:false})
+  if(error)setNotice('Published quizzes could not be loaded: '+error.message)
+  else setPublishedQuizzes(data||[])
+ }
+
  async function loadStations(){
   const {data,error}=await supabase.from('collection_stations').select('*').order('created_at',{ascending:false})
   if(error)setNotice(error.message);else setStations(data||[])
@@ -62,8 +108,10 @@ export default function AdminStudio({user,profile,role:roleProp}){
   if(section==='Platform Overview')loadMetrics()
   if(section==='Member Role Management'&&canRoles)loadMembers()
   if(section==='Learning Materials'&&canContent)loadMaterials()
-  if(section==='Quiz Management'&&canContent)loadQuizzes()
+  if(section==='Quiz Management'&&canQuizManagement)loadQuizzes()
+  if(section==='Quiz Management'&&canContent)loadPublishedQuizzes()
   if(section==='Node Station Management'&&canStations)loadStations()
+  if(section==='Feature Management'&&primary)loadFeatures()
  },[section,permitted])
  function change(k,v){setStationForm(old=>({...old,[k]:v}))}
  async function audit(action,type,id,details={}){
@@ -108,6 +156,25 @@ export default function AdminStudio({user,profile,role:roleProp}){
    setNotice('Reading material submitted for review.')
    setForm({title:'',description:'',category:PILLARS[0],licence:'',resource_url:''});setResourceFile(null)
   }catch(err){setNotice(err.message)}
+  setLoading(false)
+ }
+
+ async function deletePublishedQuiz(quiz){
+  if(!canContent)return
+  if(!window.confirm(`Permanently delete "${quiz.title}" and its questions? This cannot be undone.`))return
+  setLoading(true);setNotice('')
+  const {error:questionError}=await supabase.from('quiz_questions').delete().eq('quiz_id',quiz.id)
+  if(questionError){
+   setNotice('Quiz questions could not be deleted: '+questionError.message)
+   setLoading(false);return
+  }
+  const {error}=await supabase.from('quizzes').delete().eq('id',quiz.id)
+  if(error)setNotice('Quiz could not be deleted: '+error.message)
+  else{
+   await audit('published_quiz_deleted','quizzes',quiz.id,{title:quiz.title})
+   setNotice('Quiz and its questions deleted.')
+   await loadPublishedQuizzes()
+  }
   setLoading(false)
  }
  async function reviewQuiz(item,approve){
@@ -161,7 +228,7 @@ export default function AdminStudio({user,profile,role:roleProp}){
  }
  if(!uid)return <main className="admin-studio"><h2>Admin Studio</h2><p>Please sign in.</p></main>
  if(!permitted)return <main className="admin-studio"><h2>Admin Studio</h2><p className="admin-denied">Access denied. Administrative permissions are required. Super Admin access requires the configured Primary Super Admin account.</p></main>
- const sections=['Platform Overview',...(canRoles?['Member Role Management']:[]),...(canContent?['Learning Materials','Quiz Management']:[]),...(canStations?['Node Station Management']:[]),'Administrative Activity']
+ const sections=['Platform Overview',...(canRoles?['Member Role Management']:[]),...(canContent?['Learning Materials']:[]),...(canQuizManagement?['Quiz Management']:[]),...(canStations?['Node Station Management']:[]),...(primary?['Feature Management']:[]),'Administrative Activity']
  const filtered=members.filter(m=>[m.full_name,m.username,m.email].join(' ').toLowerCase().includes(search.toLowerCase()))
  return <main className="admin-studio">
   <header className="admin-hero"><h2>⚙️ Admin Studio</h2><p>Central administration and operational management for EcoLoop Node.</p><strong>Welcome, {profile?.full_name||profile?.username||'EcoLoop Administrator'}</strong><small>Your account role: {ROLE_LABELS[role]||role}</small></header>
@@ -170,8 +237,33 @@ export default function AdminStudio({user,profile,role:roleProp}){
   {section==='Platform Overview'&&<section><h3>Platform Overview</h3><div className="admin-metrics">{metrics.map(([name,value])=><article key={name}><small>{name}</small><strong>{value}</strong></article>)}</div><h3>Administrative Authority</h3><p>Your account role: <b>{ROLE_LABELS[role]||role}</b></p><p>Administrative actions are subject to the platform role hierarchy and database security policies.</p></section>}
   {section==='Member Role Management'&&canRoles&&<section><h3>Member Role Management</h3><input className="admin-search" placeholder="Search by name, username or email..." value={search} onChange={e=>setSearch(e.target.value)}/><label>Select an account<select value={target} onChange={e=>{setTarget(e.target.value);const m=members.find(x=>x.id===e.target.value);setNewRole(m?.role||'user')}}><option value="">Choose member</option>{filtered.map(m=><option key={m.id} value={m.id}>{m.full_name||m.username||'Unnamed Member'} — {ROLE_LABELS[m.role]||m.role} — {String(m.id).slice(0,8)}</option>)}</select></label>{members.filter(m=>m.id===target).map(m=><article className="admin-card" key={m.id}><p><b>Name:</b> {m.full_name||m.username}</p><p><b>Username:</b> {m.username||'Not available'}</p><p><b>Email:</b> {m.email||'Not available'}</p><p><b>Current role:</b> {ROLE_LABELS[m.role]||m.role}</p>{m.id===uid||m.is_primary_super_admin||m.id===profile?.primary_super_admin_id?<p>Protected account. Role changes are disabled.</p>:<><label>Assign account role<select value={newRole} onChange={e=>setNewRole(e.target.value)}>{(primary?['user','admin','super_user']:['user','admin']).map(r=><option key={r} value={r}>{ROLE_LABELS[r]}</option>)}</select></label><button className="admin-primary" disabled={loading||newRole===m.role} onClick={changeRole}>Save Role Changes</button></>}</article>)}</section>}
   {section==='Learning Materials'&&canContent&&<section><h3>Learning Materials</h3><h4>Pending Submissions</h4>{materials.length?materials.map(m=><article className="admin-card" key={m.id}><h4>{m.title||'Untitled Material'}</h4><p>{m.description}</p><p>Category: {m.category||'Uncategorised'} · Licence: {m.licence||'Not specified'}</p><p>Submitted by: {m.submitted_by||'Unknown'}</p>{m.resource_url&&<a href={m.resource_url} target="_blank" rel="noreferrer">Open resource</a>}{m.file_path&&<p>File path: {m.file_path}</p>}<div className="admin-actions"><button disabled={loading} onClick={()=>reviewMaterial(m,'approved')}>Approve</button><button disabled={loading} onClick={()=>reviewMaterial(m,'rejected')}>Reject</button></div></article>):<p>There are no pending reading materials.</p>}<div className="admin-card"><h4>Add Reading Material</h4><p>Submit a PDF or an external learning-resource link for review.</p><form onSubmit={submitMaterial}><label>Material title<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label><label>Description<textarea value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label><label>Learning category<select value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{PILLARS.map(x=><option key={x}>{x}</option>)}</select></label><label>Resource licence<input required value={form.licence} onChange={e=>setForm({...form,licence:e.target.value})} placeholder="Creative Commons, Open Access..."/></label><label>External resource URL (optional)<input type="url" value={form.resource_url} onChange={e=>setForm({...form,resource_url:e.target.value})}/></label><label>Upload reading material (optional)<input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx" onChange={e=>setResourceFile(e.target.files?.[0]||null)}/></label><button className="admin-primary" disabled={loading}>Submit Reading Material</button></form></div></section>}
-  {section==='Quiz Management'&&canContent&&<section><h3>Quiz Management</h3><p>Questions submitted by members are reviewed through the original quiz workflow.</p>{role==='super_admin'&&!primary?<p>Only the configured Primary Super Admin can review and publish quiz submissions.</p>:submissions.length?submissions.map(item=><article className="admin-card" key={item.id}><h4>{item.title||'Untitled Quiz Submission'}</h4><p>{item.description}</p><p>Pillar: {item.category} · Difficulty: {item.difficulty} · Submitted by: {item.user_id}</p>{(Array.isArray(item.questions)?item.questions:[]).map((q,i)=><div key={i}><hr/><b>Question {i+1}: {q.question_text}</b>{['a','b','c','d'].map(k=><p key={k}>{k.toUpperCase()}: {q[`option_${k}`]}</p>)}<p>Correct option: {q.correct_option}</p><p>Explanation: {q.explanation}</p></div>)}{primary&&<><label>Review note<textarea value={quizNote[item.id]||''} onChange={e=>setQuizNote(old=>({...old,[item.id]:e.target.value}))}/></label><div className="admin-actions"><button disabled={loading} onClick={()=>reviewQuiz(item,true)}>Approve and Publish</button><button disabled={loading} onClick={()=>reviewQuiz(item,false)}>Reject Submission</button></div></>}</article>):<p>There are no pending quiz submissions.</p>}</section>}
+  {section==='Quiz Management'&&canQuizManagement&&<section><h3>Quiz Management</h3><p>Questions submitted by members are reviewed through the original quiz workflow.</p>{!canQuizManagement?<p>You do not have permission to manage quizzes.</p>:submissions.length?submissions.map(item=><article className="admin-card" key={item.id}><h4>{item.title||'Untitled Quiz Submission'}</h4><p>{item.description}</p><p>Pillar: {item.category} · Difficulty: {item.difficulty} · Submitted by: {item.user_id}</p>{(Array.isArray(item.questions)?item.questions:[]).map((q,i)=><div key={i}><hr/><b>Question {i+1}: {q.question_text}</b>{['a','b','c','d'].map(k=><p key={k}>{k.toUpperCase()}: {q[`option_${k}`]}</p>)}<p>Correct option: {q.correct_option}</p><p>Explanation: {q.explanation}</p></div>)}{canQuizManagement&&<><label>Review note<textarea value={quizNote[item.id]||''} onChange={e=>setQuizNote(old=>({...old,[item.id]:e.target.value}))}/></label><div className="admin-actions"><button disabled={loading} onClick={()=>reviewQuiz(item,true)}>Approve and Publish</button><button disabled={loading} onClick={()=>reviewQuiz(item,false)}>Reject Submission</button></div></>}</article>):<p>There are no pending quiz submissions.</p>}</section>}
   {section==='Node Station Management'&&canStations&&<section><h3>EcoLoop Node Station Management</h3><div className="admin-card"><h4>Register Station</h4><form onSubmit={createStation}><label>Station Name<input required value={stationForm.station_name} onChange={e=>change('station_name',e.target.value)}/></label><label>Station Type<select value={stationForm.station_type} onChange={e=>change('station_type',e.target.value)}>{['EcoLoop-owned','Partner station','Community collection point'].map(x=><option key={x}>{x}</option>)}</select></label><label>Country<select value={stationForm.country} onChange={e=>change('country',e.target.value)}>{Object.keys(COUNTRIES).map(x=><option key={x}>{x}</option>)}</select></label>{['region','city','address'].map(k=><label key={k}>{k==='region'?'Region / Province':k==='city'?'City':'Physical Address'}{k==='address'?<textarea required value={stationForm[k]} onChange={e=>change(k,e.target.value)}/>:<input required value={stationForm[k]} onChange={e=>change(k,e.target.value)}/>}</label>)}<label>Maximum Capacity (kg)<input type="number" min="1" required value={stationForm.capacity_kg} onChange={e=>change('capacity_kg',e.target.value)}/></label><fieldset><legend>Accepted Materials</legend>{MATERIALS.map(m=><label className="admin-check" key={m}><input type="checkbox" checked={stationForm.accepted_materials.includes(m)} onChange={e=>change('accepted_materials',e.target.checked?[...stationForm.accepted_materials,m]:stationForm.accepted_materials.filter(x=>x!==m))}/>{m}</label>)}</fieldset><label>Latitude (optional)<input type="number" min="-90" max="90" step="any" value={stationForm.latitude} onChange={e=>change('latitude',e.target.value)}/></label><label>Longitude (optional)<input type="number" min="-180" max="180" step="any" value={stationForm.longitude} onChange={e=>change('longitude',e.target.value)}/></label><button className="admin-primary" disabled={loading}>Register Station</button></form></div><h4>Existing Stations</h4><div className="admin-metrics"><article><small>Total Stations</small><strong>{stations.length}</strong></article><article><small>Active Stations</small><strong>{stations.filter(s=>s.is_active).length}</strong></article><article><small>Inactive Stations</small><strong>{stations.filter(s=>!s.is_active).length}</strong></article></div>{stations.map(s=><article className="admin-card" key={s.station_code}><h4>{s.station_name} — {s.station_code}</h4><p>Country: {s.country} · Region: {s.region} · City: {s.city}</p><p>Address: {s.address}</p><p>Type: {s.station_type} · Capacity: {s.capacity_kg} kg</p><p>Accepted Materials: {(s.accepted_materials||[]).join(', ')}</p><p>Status: {s.is_active?'Active':'Inactive'} · QR Enabled: {s.qr_enabled?'Yes':'No'} · Sensor: {s.sensor_status||'not_installed'}</p>{primary&&<button disabled={loading} onClick={()=>toggleStation(s)}>{s.is_active?'Deactivate Station':'Activate Station'}</button>}</article>)}</section>}
+  {section==='Feature Management'&&primary&&<section>
+   <h3>Feature Management</h3>
+   <p>Only the Primary Super Admin can activate or deactivate platform features.</p>
+   {featureLoading&&<p>Loading feature settings...</p>}
+   {!featureLoading&&featureSettings.length===0&&<p>No feature records found or database access was denied.</p>}
+   {featureSettings.map(f=><article className="admin-card" key={f.feature_key}>
+    <h4>{f.feature_name||f.feature_key}</h4>
+    <p>Status: <b>{f.is_active?'Active':'Inactive'}</b></p>
+    <label>Maintenance message<textarea value={featureMessages[f.feature_key]??''} onChange={e=>setFeatureMessages(old=>({...old,[f.feature_key]:e.target.value}))}/></label>
+    <div className="admin-actions">
+     <button disabled={featureLoading} onClick={()=>saveFeature(f)}>Save Message</button>
+     <button disabled={featureLoading} onClick={()=>toggleFeature(f)}>{f.is_active?'Deactivate Feature':'Activate Feature'}</button>
+    </div>
+   </article>)}
+  </section>}
+
+  {section==='Quiz Management'&&canQuizManagement&&<section>
+   <h3>Published Quiz Management</h3>
+   <p>Manage quizzes currently available in EcoLoop.</p>
+   {publishedQuizzes.length===0?<p>No published quizzes found.</p>:publishedQuizzes.map(quiz=><article className="admin-card" key={quiz.id}>
+    <h4>{quiz.title}</h4>
+    <p>{quiz.category} · {quiz.difficulty} · {quiz.is_active?'Active':'Inactive'}</p>
+    <button disabled={loading} onClick={()=>deletePublishedQuiz(quiz)}>Delete Quiz</button>
+   </article>)}
+  </section>}
   {section==='Administrative Activity'&&<section><h3>Administrative Activity</h3><p>{auditMessage}</p></section>}
  </main>
 }
