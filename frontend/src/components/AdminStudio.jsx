@@ -13,6 +13,7 @@ export default function AdminStudio({user,profile,role:roleProp}){
  const role=roleProp||profile?.role||'user'
  const primary=role==='super_admin'&&profile?.is_primary_super_admin===true
  const permitted=['super_admin','super_user','admin','coordinator'].includes(role)&& (role!=='super_admin'||primary)
+  const canQuizManagement=['super_admin','super_user'].includes(role)||(role==='admin'&&permitted)
  const canRoles=['super_admin','super_user'].includes(role)&&permitted
  const canContent=['super_admin','super_user','admin','coordinator'].includes(role)&&permitted
  const canStations=canContent
