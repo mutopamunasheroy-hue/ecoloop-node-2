@@ -110,7 +110,7 @@ export default function AdminStudio({user,profile,role:roleProp}){
   if(section==='Member Role Management'&&canRoles)loadMembers()
   if(section==='Learning Materials'&&canContent)loadMaterials()
   if(section==='Quiz Management'&&canQuizManagement)loadQuizzes()
-  if(section==='Quiz Management'&&canContent)loadPublishedQuizzes()
+  if(section==='Quiz Management'&&canQuizManagement)loadPublishedQuizzes()
   if(section==='Node Station Management'&&canStations)loadStations()
   if(section==='Feature Management'&&primary)loadFeatures()
  },[section,permitted])
