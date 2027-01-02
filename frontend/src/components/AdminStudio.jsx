@@ -161,7 +161,7 @@ export default function AdminStudio({user,profile,role:roleProp}){
  }
 
  async function deletePublishedQuiz(quiz){
-  if(!canContent)return
+  if(!canQuizManagement)return
   if(!window.confirm(`Permanently delete "${quiz.title}" and its questions? This cannot be undone.`))return
   setLoading(true);setNotice('')
   const {error:questionError}=await supabase.from('quiz_questions').delete().eq('quiz_id',quiz.id)
