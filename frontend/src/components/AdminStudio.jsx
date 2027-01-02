@@ -163,20 +163,36 @@ export default function AdminStudio({user,profile,role:roleProp}){
  async function deletePublishedQuiz(quiz){
   if(!canQuizManagement)return
   if(!window.confirm(`Permanently delete "${quiz.title}" and its questions? This cannot be undone.`))return
-  setLoading(true);setNotice('')
-  const {error:questionError}=await supabase.from('quiz_questions').delete().eq('quiz_id',quiz.id)
-  if(questionError){
-   setNotice('Quiz questions could not be deleted: '+questionError.message)
-   setLoading(false);return
-  }
-  const {error}=await supabase.from('quizzes').delete().eq('id',quiz.id)
-  if(error)setNotice('Quiz could not be deleted: '+error.message)
-  else{
+  setLoading(true)
+  setNotice('')
+  try{
+   const {data:deletedQuestions,error:questionError}=await supabase
+    .from('quiz_questions')
+    .delete()
+    .eq('quiz_id',quiz.id)
+    .select('id')
+   if(questionError)throw new Error('Question deletion failed: '+questionError.message)
+
+   const {data:deletedQuiz,error}=await supabase
+    .from('quizzes')
+    .delete()
+    .eq('id',quiz.id)
+    .select('id')
+   if(error)throw new Error('Quiz deletion failed: '+error.message)
+
+   if(!deletedQuiz?.length){
+    setNotice('Quiz was NOT deleted. Supabase affected zero quiz rows. The quizzes DELETE permission (RLS) may be blocking this account.')
+    return
+   }
+
    await audit('published_quiz_deleted','quizzes',quiz.id,{title:quiz.title})
-   setNotice('Quiz and its questions deleted.')
+   setNotice(`Quiz deleted successfully. ${deletedQuestions?.length||0} question row(s) deleted.`)
    await loadPublishedQuizzes()
+  }catch(err){
+   setNotice('Deletion failed: '+(err?.message||String(err)))
+  }finally{
+   setLoading(false)
   }
-  setLoading(false)
  }
  async function reviewQuiz(item,approve){
   setLoading(true);setNotice('')
